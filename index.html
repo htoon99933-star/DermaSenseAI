@@ -33,7 +33,9 @@ button{font-family:inherit}
 .nav-links li button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;background:transparent;color:var(--text-muted);border-radius:10px;font-weight:500;font-size:.88rem;cursor:pointer;text-align:right;transition:.3s}
 .nav-links li button:hover,.nav-links li button.active{background:var(--primary-light);color:var(--primary-color);font-weight:600}
 .main-content{flex:1;overflow-y:auto;padding:25px 35px;display:flex;flex-direction:column;gap:20px}
-.top-bar{display:flex;justify-content:space-between;align-items:center}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top-bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-select{background:#fff;color:#4a235a;border:1px solid var(--primary-color);padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:600;font-size:.84rem;outline:none}
 .page-section{display:none;flex-direction:column;gap:20px}
 .page-section.active-section{display:flex;animation:fade .4s}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -103,7 +105,7 @@ button{font-family:inherit}
 .chat-input input{flex:1;padding:11px;border-radius:10px;border:1px solid #ccc}
 .icon-btn{border:1px solid var(--primary-color);background:#fff;color:var(--primary-color);border-radius:10px;padding:0 14px;cursor:pointer;font-size:1.1rem}
 .icon-btn.rec{background:#ef4444;color:#fff;border-color:#ef4444}
-/* Scanner */
+/* Scanner & Diet Routine */
 .scanner-box{border:2px dashed var(--primary-color);padding:25px;border-radius:14px;text-align:center;background:var(--primary-light)}
 .scanner-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
 .scanner-inputs input,.scanner-inputs select{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%}
@@ -120,13 +122,29 @@ button{font-family:inherit}
 .schedule-table th,.schedule-table td{border:1px solid #e5e7eb;padding:9px;text-align:center}
 .schedule-table th{background:var(--primary-light);color:#4a235a}
 .schedule-table td.special{background:#fff7ed}
+.diet-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
+.meal-card{background:var(--primary-light);border:1px solid var(--border-color);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.meal-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meal-top b{color:#4a235a;font-size:.95rem}
+.meal-counter{font-size:.75rem;color:var(--text-muted);font-weight:600}
+.meal-text{font-size:.88rem;line-height:1.7;color:var(--text-main);min-height:44px}
+.meal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn-mini{background:#fff;color:var(--primary-color);border:1px solid var(--primary-color);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.78rem;font-weight:600}
+.btn-mini.chosen{background:var(--primary-color);color:#fff}
+.selected-meals-box{margin-top:12px;background:#fafafa;border:1px solid var(--border-color);border-radius:12px;padding:12px 14px;font-size:.86rem;line-height:1.9}
 .theme-picker-grid{display:flex;gap:12px;margin-top:10px}
 .theme-btn{width:35px;height:35px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 5px rgba(0,0,0,.2)}
 /* Toast */
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(80px);background:#4a235a;color:#fff;padding:12px 22px;border-radius:30px;font-size:.88rem;z-index:3000;opacity:0;transition:.4s;max-width:90%;text-align:center}
 #toast.show{transform:translateX(-50%);opacity:1}
-@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
-@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid{grid-template-columns:1fr}.scanner-inputs{grid-template-columns:1fr}}
+/* LTR support when English or Russian is selected */
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .sidebar{border-left:none;border-right:1px solid var(--border-color)}
+html[dir="ltr"] .nav-links li button,.quick-card,.auth-form,.result-card,.solution-list,.selected-meals-box{text-align:left}
+html[dir="ltr"] .solution-list{padding-right:0;padding-left:20px}
+html[dir="ltr"] .discount-badge{left:auto;right:10px}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
+@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid{grid-template-columns:1fr}.scanner-inputs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -138,26 +156,26 @@ button{font-family:inherit}
   <div class="auth-box">
     <div style="font-size:2.2rem;margin-bottom:8px">🌸</div>
     <h2 style="color:#4a235a;margin-bottom:5px">DermaSenseAI</h2>
-    <p style="font-size:.8rem;color:#888;margin-bottom:20px">Smart Skin Type Analytics & Healthcare</p>
+    <p style="font-size:.8rem;color:#888;margin-bottom:20px" data-i18n="auth_sub">تحليلات ذكية لنوع البشرة والعناية الصحية</p>
     <div class="auth-tabs">
-      <button class="auth-tab-btn active" onclick="switchAuthTab('login',this)">تسجيل الدخول</button>
-      <button class="auth-tab-btn" onclick="switchAuthTab('signup',this)">حساب جديد</button>
+      <button class="auth-tab-btn active" onclick="switchAuthTab('login',this)" data-i18n="auth_login_tab">تسجيل الدخول</button>
+      <button class="auth-tab-btn" onclick="switchAuthTab('signup',this)" data-i18n="auth_signup_tab">حساب جديد</button>
     </div>
     <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
-      <label>البريد الإلكتروني</label>
+      <label data-i18n="lbl_email">البريد الإلكتروني</label>
       <input type="email" id="login-email" placeholder="example@gmail.com" required>
-      <label>كلمة المرور</label>
+      <label data-i18n="lbl_password">كلمة المرور</label>
       <input type="password" id="login-pass" placeholder="••••••••" required>
-      <button type="submit">تسجيل الدخول (Login)</button>
+      <button type="submit" data-i18n="btn_login">تسجيل الدخول</button>
     </form>
     <form class="auth-form" id="signup-form" onsubmit="handleSignUp(event)">
-      <label>الاسم الكامل</label>
-      <input type="text" id="signup-name" placeholder="اسم المستخدم" required>
-      <label>البريد الإلكتروني</label>
+      <label data-i18n="lbl_fullname">الاسم الكامل</label>
+      <input type="text" id="signup-name" data-i18n-placeholder="ph_username" placeholder="اسم المستخدم" required>
+      <label data-i18n="lbl_email">البريد الإلكتروني</label>
       <input type="email" id="signup-email" placeholder="user@gmail.com" required>
-      <label>كلمة المرور</label>
+      <label data-i18n="lbl_password">كلمة المرور</label>
       <input type="password" id="signup-pass" placeholder="••••••••" required minlength="6">
-      <button type="submit">إنشاء حساب جديد (Register)</button>
+      <button type="submit" data-i18n="btn_signup">إنشاء حساب جديد</button>
     </form>
   </div>
 </div>
@@ -167,25 +185,32 @@ button{font-family:inherit}
   <div>
     <div class="logo-area"><span style="font-size:1.5rem">🌸</span><h2>DermaSenseAI</h2></div>
     <ul class="nav-links">
-      <li><button class="nav-btn active" data-section="home" onclick="showSection('home')">🏠 الصفحة الرئيسية</button></li>
-      <li><button class="nav-btn" data-section="ai-scanner" onclick="showSection('ai-scanner')">📸 فحص الوجه بالذكاء الاصطناعي</button></li>
-      <li><button class="nav-btn" data-section="daily" onclick="showSection('daily')">💧 الماء وروتيني اليومي</button></li>
-      <li><button class="nav-btn" data-section="doctors" onclick="showSection('doctors')">👨‍⚕️ عيادة الأطباء (10 دكاترة)</button></li>
-      <li><button class="nav-btn" data-section="store" onclick="showSection('store')">🛍️ المتجر (خصم 50%)</button></li>
-      <li><button class="nav-btn" data-section="history" onclick="showSection('history')">📜 سجل الاستخدام (History)</button></li>
-      <li><button class="nav-btn" data-section="settings" onclick="showSection('settings')">⚙️ الإعدادات (Settings)</button></li>
-      <li><button class="nav-btn" data-section="about" onclick="showSection('about')">ℹ️ عن المشروع (About Us)</button></li>
+      <li><button class="nav-btn active" data-section="home" onclick="showSection('home')" data-i18n="nav_home">🏠 الصفحة الرئيسية</button></li>
+      <li><button class="nav-btn" data-section="ai-scanner" onclick="showSection('ai-scanner')" data-i18n="nav_scanner">📸 فحص الوجه بالذكاء الاصطناعي</button></li>
+      <li><button class="nav-btn" data-section="daily" onclick="showSection('daily')" data-i18n="nav_daily">💧 الماء وروتيني اليومي</button></li>
+      <li><button class="nav-btn" data-section="doctors" onclick="showSection('doctors')" data-i18n="nav_doctors">👨‍⚕️ عيادة الأطباء</button></li>
+      <li><button class="nav-btn" data-section="store" onclick="showSection('store')" data-i18n="nav_store">🛍️ المتجر (خصم 50%)</button></li>
+      <li><button class="nav-btn" data-section="history" onclick="showSection('history')" data-i18n="nav_history">📜 سجل الاستخدام</button></li>
+      <li><button class="nav-btn" data-section="settings" onclick="showSection('settings')" data-i18n="nav_settings">⚙️ الإعدادات</button></li>
+      <li><button class="nav-btn" data-section="about" onclick="showSection('about')" data-i18n="nav_about">ℹ️ عن المشروع</button></li>
     </ul>
   </div>
   <div style="text-align:center;margin-top:15px">
-    <button onclick="logout()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;font-size:.8rem">🚪 تسجيل الخروج</button>
+    <button onclick="logout()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;font-size:.8rem" data-i18n="btn_logout">🚪 تسجيل الخروج</button>
   </div>
 </aside>
 
 <main class="main-content">
   <div class="top-bar">
-    <span id="user-badge" style="font-weight:600;color:#4a235a">👤 زائر</span>
-    <button class="cart-btn-trigger" onclick="toggleCartModal()">🛒 السلة (<span class="cart-count">0</span>)</button>
+    <span id="user-badge" style="font-weight:600;color:#4a235a">👤 <span data-i18n="guest">زائر</span></span>
+    <div class="top-bar-actions">
+      <select id="lang-switcher" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+      </select>
+      <button class="cart-btn-trigger" onclick="toggleCartModal()">🛒 <span data-i18n="cart_label">السلة</span> (<span class="cart-count">0</span>)</button>
+    </div>
   </div>
 
   <!-- HOME -->
@@ -193,48 +218,48 @@ button{font-family:inherit}
     <div class="hero">
       <div>
         <h1 id="home-greeting">مرحباً 🌸</h1>
-        <p>حلّلي بشرتك بالكاميرا، احصلي على جدول عناية أسبوعي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
+        <p data-i18n="hero_desc">حلّلي بشرتك بالكاميرا، احصلي على جدول عناية أسبوعي وروتين غذائي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
         <div class="btn-row" style="justify-content:flex-start">
-          <button class="btn-primary" onclick="showSection('ai-scanner')">📸 ابدئي الفحص</button>
-          <button class="btn-secondary" onclick="showSection('store')">🛍️ تسوقي بخصم 50%</button>
+          <button class="btn-primary" onclick="showSection('ai-scanner')" data-i18n="btn_start_scan">📸 ابدئي الفحص</button>
+          <button class="btn-secondary" onclick="showSection('store')" data-i18n="btn_shop_50">🛍️ تسوقي بخصم 50%</button>
         </div>
       </div>
       <div class="blob">🌺</div>
     </div>
 
     <div class="grid-4">
-      <div class="stat-card"><div class="n" id="st-water">0</div><div class="l">أكواب الماء اليوم</div></div>
-      <div class="stat-card"><div class="n" id="st-streak">0</div><div class="l">أيام الالتزام المتتالية 🔥</div></div>
-      <div class="stat-card"><div class="n" id="st-scans">0</div><div class="l">عدد الفحوصات</div></div>
-      <div class="stat-card"><div class="n cart-count">0</div><div class="l">منتجات في السلة</div></div>
+      <div class="stat-card"><div class="n" id="st-water">0</div><div class="l" data-i18n="st_water_lbl">أكواب الماء اليوم</div></div>
+      <div class="stat-card"><div class="n" id="st-streak">0</div><div class="l" data-i18n="st_streak_lbl">أيام الالتزام المتتالية 🔥</div></div>
+      <div class="stat-card"><div class="n" id="st-scans">0</div><div class="l" data-i18n="st_scans_lbl">عدد الفحوصات</div></div>
+      <div class="stat-card"><div class="n cart-count">0</div><div class="l" data-i18n="st_cart_lbl">منتجات في السلة</div></div>
     </div>
 
     <div class="grid-3">
-      <div class="quick-card" onclick="showSection('ai-scanner')"><div class="ic">📸</div><h4>فحص الوجه</h4><p>كاميرا أو صورة + حلول وجدول أسبوعي.</p></div>
-      <div class="quick-card" onclick="showSection('daily')"><div class="ic">💧</div><h4>الماء والروتين</h4><p>تذكير بالماء وقائمة روتينك اليومي.</p></div>
-      <div class="quick-card" onclick="showSection('doctors')"><div class="ic">💬</div><h4>تحدثي مع دكتور</h4><p>محادثة كتابية أو صوتية مع المساعد الذكي.</p></div>
-      <div class="quick-card" onclick="showSection('store')"><div class="ic">🛍️</div><h4>المتجر</h4><p>منتجات عناية معروفة بخصم 50%.</p></div>
-      <div class="quick-card" onclick="showSection('history')"><div class="ic">📜</div><h4>سجلي</h4><p>كل فحوصاتك وطلباتك وتقييماتك.</p></div>
-      <div class="quick-card" onclick="showSection('settings')"><div class="ic">🎨</div><h4>الإعدادات</h4><p>غيّري الثيم والبيانات.</p></div>
+      <div class="quick-card" onclick="showSection('ai-scanner')"><div class="ic">📸</div><h4 data-i18n="qc_scan_t">فحص الوجه</h4><p data-i18n="qc_scan_d">كاميرا أو صورة + جدول روتين يومي وروتين غذائي.</p></div>
+      <div class="quick-card" onclick="showSection('daily')"><div class="ic">💧</div><h4 data-i18n="qc_daily_t">الماء وروتيني اليومي</h4><p data-i18n="qc_daily_d">تذكير بالماء وقائمة روتينك اليومي.</p></div>
+      <div class="quick-card" onclick="showSection('doctors')"><div class="ic">💬</div><h4 data-i18n="qc_doc_t">عيادة الأطباء</h4><p data-i18n="qc_doc_d">محادثة كتابية أو صوتية مع المساعد الذكي.</p></div>
+      <div class="quick-card" onclick="showSection('store')"><div class="ic">🛍️</div><h4 data-i18n="qc_store_t">المتجر</h4><p data-i18n="qc_store_d">منتجات عناية معروفة بخصم 50%.</p></div>
+      <div class="quick-card" onclick="showSection('history')"><div class="ic">📜</div><h4 data-i18n="qc_hist_t">سجل الاستخدام</h4><p data-i18n="qc_hist_d">كل فحوصاتك وطلباتك وتقييماتك.</p></div>
+      <div class="quick-card" onclick="showSection('settings')"><div class="ic">🎨</div><h4 data-i18n="qc_set_t">الإعدادات</h4><p data-i18n="qc_set_d">غيّري الثيم والبيانات.</p></div>
     </div>
 
     <div class="grid-2">
       <div class="card-box">
-        <h3>✨ نصيحة اليوم</h3>
+        <h3 data-i18n="tip_title">✨ نصيحة اليوم</h3>
         <div class="tip-box" id="tip-of-day"></div>
       </div>
       <div class="card-box">
-        <h3>💧 تابعي مياهك</h3>
+        <h3 data-i18n="water_home_title">💧 تابعي مياهك</h3>
         <div style="display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap">
           <div style="font-size:2.4rem">🥤</div>
-          <div><b class="water-cups-text">0 / 8</b> كوب<div class="meter" style="width:160px"><div class="water-bar"></div></div></div>
-          <button class="btn-primary" onclick="addWater(1)">+ كوب</button>
+          <div><b class="water-cups-text">0 / 8</b> <span data-i18n="cup_word">كوب</span><div class="meter" style="width:160px"><div class="water-bar"></div></div></div>
+          <button class="btn-primary" onclick="addWater(1)" data-i18n="btn_plus_cup">+ كوب</button>
         </div>
       </div>
     </div>
 
     <div class="card-box">
-      <div class="store-header"><h3 style="margin:0">⭐ منتجات مقترحة</h3><button class="btn-secondary" onclick="showSection('store')">كل المنتجات ←</button></div>
+      <div class="store-header"><h3 style="margin:0" data-i18n="home_prod_title">⭐ منتجات مقترحة</h3><button class="btn-secondary" onclick="showSection('store')" data-i18n="btn_all_prods">كل المنتجات ←</button></div>
       <div class="store-grid" id="home-products"></div>
     </div>
   </section>
@@ -242,58 +267,63 @@ button{font-family:inherit}
   <!-- SCANNER -->
   <section class="page-section" id="ai-scanner">
     <div class="card-box">
-      <h3>📸 فحص الوجه بالذكاء الاصطناعي</h3>
+      <h3 data-i18n="scan_title">📸 فحص الوجه بالذكاء الاصطناعي</h3>
       <div class="scanner-box">
         <div class="scanner-inputs">
-          <input type="number" id="scan-age" placeholder="العمر" min="10" max="90">
+          <input type="number" id="scan-age" data-i18n-placeholder="ph_age" placeholder="العمر" min="10" max="90">
           <select id="scan-sensitivity">
-            <option value="no">بشرتي غير حساسة</option>
-            <option value="yes">بشرتي حساسة</option>
+            <option value="no" data-i18n="sens_no">بشرتي غير حساسة</option>
+            <option value="yes" data-i18n="sens_yes">بشرتي حساسة</option>
           </select>
           <select id="scan-concern">
-            <option value="none">أهم مشكلة: لا يوجد</option>
-            <option value="acne">حبوب</option>
-            <option value="dark">تصبغات / هالات</option>
-            <option value="aging">خطوط دقيقة</option>
+            <option value="none" data-i18n="con_none">أهم مشكلة: لا يوجد</option>
+            <option value="acne" data-i18n="con_acne">حبوب</option>
+            <option value="dark" data-i18n="con_dark">تصبغات / هالات</option>
+            <option value="aging" data-i18n="con_aging">خطوط دقيقة</option>
           </select>
         </div>
         <div class="btn-row">
-          <button class="btn-primary" onclick="startCamera()">📷 فتح الكاميرا</button>
-          <label class="btn-secondary" style="display:inline-block">🖼️ رفع صورة
+          <button class="btn-primary" onclick="startCamera()" data-i18n="btn_open_cam">📷 فتح الكاميرا</button>
+          <label class="btn-secondary" style="display:inline-block">🖼️ <span data-i18n="btn_upload_img">رفع صورة</span>
             <input type="file" id="scan-file" accept="image/*" hidden onchange="loadImageFile(event)">
           </label>
         </div>
         <div class="media-wrap" id="video-wrap"><video id="scan-video" autoplay playsinline muted></video></div>
         <div class="btn-row" id="camera-controls" style="display:none">
-          <button class="btn-primary" onclick="captureAndAnalyze()">✨ التقاط وتحليل</button>
-          <button class="btn-secondary" onclick="stopCamera()">إيقاف الكاميرا</button>
+          <button class="btn-primary" onclick="captureAndAnalyze()" data-i18n="btn_capture">✨ التقاط وتحليل</button>
+          <button class="btn-secondary" onclick="stopCamera()" data-i18n="btn_stop_cam">إيقاف الكاميرا</button>
         </div>
-        <div class="media-wrap" id="img-wrap"><img id="scan-img" alt="صورة الوجه"></div>
+        <div class="media-wrap" id="img-wrap"><img id="scan-img" alt="Face"></div>
         <canvas id="work-canvas" style="display:none"></canvas>
         <p class="status-msg" id="scan-status">جاري تجهيز نموذج كشف الوجه...</p>
       </div>
 
       <div class="result-card" id="scan-result">
-        <h3>📊 نتيجة التحليل</h3>
-        <p><strong>نوع البشرة المتوقع: </strong><span id="res-type"></span></p>
+        <h3 data-i18n="res_title">📊 نتيجة التحليل</h3>
+        <p><strong data-i18n="res_type_lbl">نوع البشرة المتوقع: </strong><span id="res-type"></span></p>
         <div style="margin-top:10px">
-          <small>اللمعان / الدهون</small><div class="meter"><div id="m-oil"></div></div>
-          <small>الاحمرار / التهيج</small><div class="meter"><div id="m-red"></div></div>
-          <small>الجفاف / عدم الانتظام</small><div class="meter"><div id="m-dry"></div></div>
+          <small data-i18n="m_oil_lbl">اللمعان / الدهون</small><div class="meter"><div id="m-oil"></div></div>
+          <small data-i18n="m_red_lbl">الاحمرار / التهيج</small><div class="meter"><div id="m-red"></div></div>
+          <small data-i18n="m_dry_lbl">الجفاف / عدم الانتظام</small><div class="meter"><div id="m-dry"></div></div>
         </div>
-        <h4 style="margin:10px 0">✅ الحلول المقترحة</h4>
+        <h4 style="margin:10px 0" data-i18n="res_sol_title">✅ الحلول المقترحة</h4>
         <ul class="solution-list" id="res-solutions"></ul>
 
-        <h4 style="margin:18px 0 4px">📅 جدولك الأسبوعي للعناية</h4>
+        <h4 style="margin:18px 0 4px" data-i18n="res_sched_title">📅 جدول روتينك اليومي</h4>
         <div class="table-wrap"><table class="schedule-table" id="res-schedule"></table></div>
-        <p class="disclaimer">الخانات الملونة = ليالي المنتجات الفعّالة (مقشر/ريتينول). ابدئي تدريجياً وإذا حصل تهيج قلّلي المرات.</p>
+        <p class="disclaimer" data-i18n="sched_note">الخانات الملونة = فترات المنتجات الفعّالة (مقشر/ريتينول). ابدئي تدريجياً وإذا حصل تهيج قلّلي المرات.</p>
 
-        <h4 style="margin:18px 0 10px">🛍️ منتجات مناسبة من المتجر</h4>
+        <h4 style="margin:22px 0 6px" data-i18n="diet_title">🥗 الروتين الغذائي (الفطور، الغداء، العشاء، والسناك)</h4>
+        <p class="disclaimer" style="margin:0 0 10px" data-i18n="diet_hint">تنقلي بين 10 خيارات لكل وجبة بالزر واختاري الوجبة المناسبة لكِ (والسناك اختياري).</p>
+        <div class="diet-grid" id="diet-meals-grid"></div>
+        <div class="selected-meals-box" id="selected-meals-summary"></div>
+
+        <h4 style="margin:18px 0 10px" data-i18n="res_prods_title">🛍️ منتجات مناسبة من المتجر</h4>
         <div class="btn-row" id="res-products" style="justify-content:flex-start"></div>
         <div class="btn-row" style="justify-content:flex-start;margin-top:16px">
-          <button class="btn-primary" onclick="showSection('doctors')">💬 اسألي الدكتور عن نتيجتك</button>
+          <button class="btn-primary" onclick="showSection('doctors')" data-i18n="btn_ask_doc">💬 اسألي الدكتور عن نتيجتك</button>
         </div>
-        <p class="disclaimer">⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.</p>
+        <p class="disclaimer" data-i18n="scan_disc">⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.</p>
       </div>
     </div>
   </section>
@@ -302,33 +332,33 @@ button{font-family:inherit}
   <section class="page-section" id="daily">
     <div class="grid-2">
       <div class="card-box">
-        <h3>💧 متابعة شرب الماء</h3>
+        <h3 data-i18n="water_track_title">💧 متابعة شرب الماء</h3>
         <div class="water-ring">
           <svg width="150" height="150"><circle cx="75" cy="75" r="62" stroke="#e0f2fe" stroke-width="14" fill="none"/><circle id="water-arc" cx="75" cy="75" r="62" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset .6s"/></svg>
-          <div class="center"><b class="water-cups-text">0 / 8</b><small>كوب</small></div>
+          <div class="center"><b class="water-cups-text">0 / 8</b><small data-i18n="cup_word">كوب</small></div>
         </div>
         <div class="btn-row">
-          <button class="btn-primary" onclick="addWater(1)">+ كوب</button>
-          <button class="btn-secondary" onclick="addWater(-1)">− كوب</button>
+          <button class="btn-primary" onclick="addWater(1)" data-i18n="btn_plus_cup">+ كوب</button>
+          <button class="btn-secondary" onclick="addWater(-1)" data-i18n="btn_minus_cup">− كوب</button>
         </div>
         <hr style="margin:18px 0;border:none;border-top:1px solid var(--border-color)">
-        <h4 style="margin-bottom:10px">⏰ التذكير</h4>
+        <h4 style="margin-bottom:10px" data-i18n="rem_title">⏰ التذكير</h4>
         <div style="display:flex;flex-direction:column;gap:10px">
-          <label style="font-size:.85rem">الهدف اليومي (أكواب)
+          <label style="font-size:.85rem"><span data-i18n="goal_lbl">الهدف اليومي (أكواب)</span>
             <input class="field" type="number" id="water-goal" min="1" max="20" value="8" onchange="saveWaterSettings()"></label>
-          <label style="font-size:.85rem">ذكّريني كل
+          <label style="font-size:.85rem"><span data-i18n="int_lbl">ذكّريني كل</span>
             <select class="field" id="water-interval" onchange="saveWaterSettings()">
-              <option value="30">30 دقيقة</option><option value="45">45 دقيقة</option>
-              <option value="60" selected>ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتين</option>
+              <option value="30" data-i18n="int_30">30 دقيقة</option><option value="45" data-i18n="int_45">45 دقيقة</option>
+              <option value="60" selected data-i18n="int_60">ساعة</option><option value="90" data-i18n="int_90">ساعة ونصف</option><option value="120" data-i18n="int_120">ساعتين</option>
             </select></label>
           <label style="font-size:.85rem;display:flex;gap:8px;align-items:center">
-            <input type="checkbox" id="water-enabled" onchange="saveWaterSettings()"> تفعيل التذكير (إشعار + صوت)</label>
-          <p class="disclaimer" style="margin:0">التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.</p>
+            <input type="checkbox" id="water-enabled" onchange="saveWaterSettings()"> <span data-i18n="en_rem_lbl">تفعيل التذكير (إشعار + صوت)</span></label>
+          <p class="disclaimer" style="margin:0" data-i18n="rem_note">التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.</p>
         </div>
       </div>
 
       <div class="card-box">
-        <h3>✅ روتيني اليومي <span class="tag" id="streak-tag">🔥 0 يوم</span></h3>
+        <h3><span data-i18n="routine_title">✅ روتيني اليومي</span> <span class="tag" id="streak-tag">🔥 0 <span data-i18n="day_word">يوم</span></span></h3>
         <div id="routine-list" style="display:flex;flex-direction:column;gap:8px"></div>
         <p class="status-msg" id="routine-msg"></p>
       </div>
@@ -338,8 +368,8 @@ button{font-family:inherit}
   <!-- DOCTORS -->
   <section class="page-section" id="doctors">
     <div class="card-box">
-      <h3>👨‍⚕️ عيادة الأطباء</h3>
-      <p class="disclaimer" style="margin:-6px 0 14px">المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.</p>
+      <h3 data-i18n="docs_title">👨‍⚕️ عيادة الأطباء</h3>
+      <p class="disclaimer" style="margin:-6px 0 14px" data-i18n="docs_disc">المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.</p>
       <div class="doctors-grid" id="doctors-container"></div>
     </div>
   </section>
@@ -352,18 +382,18 @@ button{font-family:inherit}
         <div class="doc-avatar" id="chat-avatar">👨‍⚕️</div>
         <div style="flex:1">
           <b id="chat-name"></b><br><small id="chat-spec" style="color:var(--text-muted)"></small>
-          <span class="tag" style="margin-right:6px">🤖 مساعد ذكي</span>
+          <span class="tag" style="margin-right:6px" data-i18n="ai_badge">🤖 مساعد ذكي</span>
         </div>
-        <button class="icon-btn" id="speak-toggle" title="قراءة الرد صوتياً" onclick="toggleSpeak()">🔇</button>
-        <button class="icon-btn" title="مسح المحادثة" onclick="clearChat()">🗑️</button>
+        <button class="icon-btn" id="speak-toggle" onclick="toggleSpeak()">🔇</button>
+        <button class="icon-btn" onclick="clearChat()">🗑️</button>
       </div>
       <div class="chat-msgs" id="chat-msgs"></div>
       <div class="chat-input">
-        <button class="icon-btn" id="mic-btn" title="تحدثي بالصوت" onclick="toggleMic()">🎤</button>
-        <input id="chat-text" placeholder="اكتبي سؤالك..." onkeydown="if(event.key==='Enter')sendChat()">
-        <button class="btn-primary" onclick="sendChat()">إرسال</button>
+        <button class="icon-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+        <input id="chat-text" data-i18n-placeholder="ph_chat" placeholder="اكتبي سؤالك..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn-primary" onclick="sendChat()" data-i18n="btn_send">إرسال</button>
       </div>
-      <p class="disclaimer" style="margin-top:8px">في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.</p>
+      <p class="disclaimer" style="margin-top:8px" data-i18n="chat_emer">في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.</p>
     </div>
   </section>
 
@@ -371,22 +401,22 @@ button{font-family:inherit}
   <section class="page-section" id="store">
     <div class="card-box">
       <div class="store-header">
-        <h3 style="margin:0">🛍️ المتجر</h3>
+        <h3 style="margin:0" data-i18n="store_title">🛍️ المتجر</h3>
         <select class="field" id="store-filter" onchange="loadProducts()" style="max-width:220px">
-          <option value="all">كل المنتجات</option><option value="cleanser">غسول</option><option value="serum">سيروم</option>
-          <option value="moisturizer">مرطب</option><option value="sunscreen">واقي شمس</option><option value="treatment">علاج</option>
+          <option value="all" data-i18n="cat_all">كل المنتجات</option><option value="cleanser" data-i18n="cat_cleanser">غسول</option><option value="serum" data-i18n="cat_serum">سيروم</option>
+          <option value="moisturizer" data-i18n="cat_moisturizer">مرطب</option><option value="sunscreen" data-i18n="cat_sunscreen">واقي شمس</option><option value="treatment" data-i18n="cat_treatment">علاج</option>
         </select>
       </div>
       <div class="store-grid" id="store-grid-container"></div>
-      <p class="disclaimer">الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.</p>
+      <p class="disclaimer" data-i18n="store_disc">الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.</p>
     </div>
     <div class="card-box">
-      <h3>⭐ قيّمي منتج</h3>
+      <h3 data-i18n="rate_title">⭐ قيّمي منتج</h3>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:420px">
         <select class="field" id="rating-product-select"></select>
-        <select class="field" id="rating-opinion"><option>ممتاز</option><option>جيد</option><option>متوسط</option><option>سيئ</option></select>
-        <textarea class="field" id="rating-notes" rows="3" placeholder="ملاحظاتك"></textarea>
-        <button class="btn-primary" onclick="submitProductFeedback()">إرسال التقييم</button>
+        <select class="field" id="rating-opinion"><option data-i18n="op_exc">ممتاز</option><option data-i18n="op_good">جيد</option><option data-i18n="op_avg">متوسط</option><option data-i18n="op_bad">سيئ</option></select>
+        <textarea class="field" id="rating-notes" rows="3" data-i18n-placeholder="ph_notes" placeholder="ملاحظاتك"></textarea>
+        <button class="btn-primary" onclick="submitProductFeedback()" data-i18n="btn_rate">إرسال التقييم</button>
         <p id="feedback-alert" style="color:var(--accent-green);font-size:.85rem"></p>
       </div>
     </div>
@@ -395,22 +425,22 @@ button{font-family:inherit}
   <!-- HISTORY -->
   <section class="page-section" id="history">
     <div class="card-box">
-      <h3>📜 سجل الاستخدام</h3>
+      <h3 data-i18n="hist_title">📜 سجل الاستخدام</h3>
       <div id="history-list" style="display:flex;flex-direction:column;gap:10px"></div>
-      <button class="btn-secondary" style="margin-top:12px" onclick="clearHistory()">مسح السجل</button>
+      <button class="btn-secondary" style="margin-top:12px" onclick="clearHistory()" data-i18n="btn_clear_hist">مسح السجل</button>
     </div>
   </section>
 
   <!-- SETTINGS -->
   <section class="page-section" id="settings">
     <div class="card-box">
-      <h3>⚙️ الإعدادات</h3>
+      <h3 data-i18n="set_title">⚙️ الإعدادات</h3>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
-        <input class="field" id="settings-username" placeholder="الاسم">
-        <input class="field" id="settings-email" type="email" placeholder="البريد الإلكتروني">
-        <button class="btn-primary" onclick="saveSettings()">حفظ</button>
+        <input class="field" id="settings-username" data-i18n-placeholder="ph_name" placeholder="الاسم">
+        <input class="field" id="settings-email" type="email" data-i18n-placeholder="ph_email" placeholder="البريد الإلكتروني">
+        <button class="btn-primary" onclick="saveSettings()" data-i18n="btn_save">حفظ</button>
       </div>
-      <h4 style="margin-top:20px">🎨 الثيم</h4>
+      <h4 style="margin-top:20px" data-i18n="theme_title">🎨 الثيم</h4>
       <div class="theme-picker-grid">
         <div class="theme-btn" style="background:#b17dc9" onclick="changeTheme('default')"></div>
         <div class="theme-btn" style="background:#8b5cf6" onclick="changeTheme('lavender')"></div>
@@ -424,8 +454,8 @@ button{font-family:inherit}
   <!-- ABOUT -->
   <section class="page-section" id="about">
     <div class="card-box">
-      <h3>ℹ️ عن المشروع</h3>
-      <p style="font-size:.9rem;line-height:1.9">DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة، ومتابعة العادات اليومية، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
+      <h3 data-i18n="about_title">ℹ️ عن المشروع</h3>
+      <p style="font-size:.9rem;line-height:1.9" data-i18n="about_desc">DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة العادات اليومية، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
     </div>
   </section>
 </main>
@@ -441,35 +471,458 @@ button{font-family:inherit}
     <div id="cart-view">
       <div id="cart-items-list" style="display:flex;flex-direction:column;gap:10px"></div>
       <div style="display:flex;justify-content:space-between;font-weight:bold;margin:12px 0">
-        <span>الإجمالي:</span><span id="cart-total">0 SAR</span>
+        <span data-i18n="total_lbl">الإجمالي:</span><span id="cart-total">0 SAR</span>
       </div>
-      <button class="btn-primary" style="width:100%" onclick="openCheckout()">متابعة للدفع</button>
+      <button class="btn-primary" style="width:100%" onclick="openCheckout()" data-i18n="btn_checkout">متابعة للدفع</button>
     </div>
 
     <div id="checkout-view" style="display:none;flex-direction:column;gap:10px">
-      <input class="field" id="co-name" placeholder="الاسم الكامل">
-      <input class="field" id="co-phone" placeholder="رقم الجوال (05xxxxxxxx)" inputmode="tel">
-      <input class="field" id="co-city" placeholder="المدينة">
-      <textarea class="field" id="co-address" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+      <input class="field" id="co-name" data-i18n-placeholder="ph_fullname" placeholder="الاسم الكامل">
+      <input class="field" id="co-phone" data-i18n-placeholder="ph_phone" placeholder="رقم الجوال (05xxxxxxxx)" inputmode="tel">
+      <input class="field" id="co-city" data-i18n-placeholder="ph_city" placeholder="المدينة">
+      <textarea class="field" id="co-address" rows="2" data-i18n-placeholder="ph_address" placeholder="العنوان بالتفصيل"></textarea>
       <label class="pay-opt" id="pay-online-box"><input type="radio" name="pay" value="online" id="pay-online">
-        <span><b>دفع إلكتروني</b> (مدى / بطاقة / Apple Pay)<br><small id="online-hint">تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.</small></span></label>
+        <span><b data-i18n="pay_online_t">دفع إلكتروني</b> (<span data-i18n="pay_online_m">مدى / بطاقة / Apple Pay</span>)<br><small id="online-hint">تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.</small></span></label>
       <label class="pay-opt"><input type="radio" name="pay" value="cod" id="pay-cod" checked>
-        <span><b>الدفع عند الاستلام</b></span></label>
-      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>المبلغ المطلوب:</span><span id="co-total"></span></div>
-      <button class="btn-primary" id="co-pay-btn" onclick="submitOrder()">تأكيد الطلب</button>
-      <button class="btn-secondary" onclick="backToCart()">رجوع للسلة</button>
+        <span><b data-i18n="pay_cod">الدفع عند الاستلام</b></span></label>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span data-i18n="due_lbl">المبلغ المطلوب:</span><span id="co-total"></span></div>
+      <button class="btn-primary" id="co-pay-btn" onclick="submitOrder()" data-i18n="btn_confirm_order">تأكيد الطلب</button>
+      <button class="btn-secondary" onclick="backToCart()" data-i18n="btn_back_cart">رجوع للسلة</button>
     </div>
   </div>
 </div>
 
 <script>
-/* ===== إعدادات اختيارية: اتركيها فاضية والموقع يشتغل لحاله بدون سيرفر =====
-   لو ربطتي سيرفر للدفع الإلكتروني ومحادثة الدكتور الذكية حطي عنوانه هنا */
+/* ===== إعدادات الاتصال بنموذج ML (البايثون) ===== */
 const CONFIG = {
-  API_BASE: "",
+  API_BASE: "http://127.0.0.1:5000",
+  PREDICT_ENDPOINT: "/api/predict",
   CHECKOUT_ENDPOINT: "/api/create-payment",
   DOCTOR_ENDPOINT: "/api/doctor-chat"
 };
+
+/* ================= الترجمة (العربية / الإنجليزية / الروسية) ================= */
+const I18N = {
+  ar: {
+    dir:"rtl", lang:"ar", speechLang:"ar-SA", locale:"ar-SA",
+    auth_sub:"تحليلات ذكية لنوع البشرة والعناية الصحية",
+    auth_login_tab:"تسجيل الدخول", auth_signup_tab:"حساب جديد",
+    lbl_email:"البريد الإلكتروني", lbl_password:"كلمة المرور", lbl_fullname:"الاسم الكامل",
+    ph_username:"اسم المستخدم", btn_login:"تسجيل الدخول", btn_signup:"إنشاء حساب جديد",
+    nav_home:"🏠 الصفحة الرئيسية", nav_scanner:"📸 فحص الوجه بالذكاء الاصطناعي", nav_daily:"💧 الماء وروتيني اليومي",
+    nav_doctors:"👨‍⚕️ عيادة الأطباء", nav_store:"🛍️ المتجر (خصم 50%)",
+    nav_history:"📜 سجل الاستخدام", nav_settings:"⚙️ الإعدادات", nav_about:"ℹ️ عن المشروع",
+    btn_logout:"🚪 تسجيل الخروج", guest:"زائر", cart_label:"السلة",
+    greet_morn:"صباح الخير", greet_aft:"طاب يومك", greet_eve:"مساء الخير", greet_def:"مرحباً",
+    hero_desc:"حلّلي بشرتك بالكاميرا، احصلي على جدول روتين يومي وروتين غذائي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.",
+    btn_start_scan:"📸 ابدئي الفحص", btn_shop_50:"🛍️ تسوقي بخصم 50%",
+    st_water_lbl:"أكواب الماء اليوم", st_streak_lbl:"أيام الالتزام المتتالية 🔥", st_scans_lbl:"عدد الفحوصات", st_cart_lbl:"منتجات في السلة",
+    qc_scan_t:"فحص الوجه", qc_scan_d:"كاميرا أو صورة + جدول روتين يومي وروتين غذائي.",
+    qc_daily_t:"الماء وروتيني اليومي", qc_daily_d:"تذكير بالماء وقائمة روتينك اليومي.",
+    qc_doc_t:"عيادة الأطباء", qc_doc_d:"محادثة كتابية أو صوتية مع المساعد الذكي.",
+    qc_store_t:"المتجر", qc_store_d:"منتجات عناية معروفة بخصم 50%.",
+    qc_hist_t:"سجل الاستخدام", qc_hist_d:"كل فحوصاتك وطلباتك وتقييماتك.",
+    qc_set_t:"الإعدادات", qc_set_d:"غيّري الثيم والبيانات.",
+    tip_title:"✨ نصيحة اليوم", tip_prefix:"💡 ", water_home_title:"💧 تابعي مياهك", cup_word:"كوب", day_word:"يوم",
+    btn_plus_cup:"+ كوب", btn_minus_cup:"− كوب", home_prod_title:"⭐ منتجات مقترحة", btn_all_prods:"كل المنتجات ←",
+    scan_title:"📸 فحص الوجه بالذكاء الاصطناعي", ph_age:"العمر",
+    sens_no:"بشرتي غير حساسة", sens_yes:"بشرتي حساسة",
+    con_none:"أهم مشكلة: لا يوجد", con_acne:"حبوب", con_dark:"تصبغات / هالات", con_aging:"خطوط دقيقة",
+    btn_open_cam:"📷 فتح الكاميرا", btn_upload_img:"رفع صورة", btn_capture:"✨ التقاط وتحليل", btn_stop_cam:"إيقاف الكاميرا",
+    scan_loading_models:"جاري تجهيز نموذج كشف الوجه...", scan_ready:"النظام جاهز ✅ افتحي الكاميرا أو ارفعي صورة.",
+    scan_no_face_model:"تعذر تحميل نموذج كشف الوجه. سيتم التحليل بدون كشف الوجه.",
+    scan_no_face_api:"تعذر تحميل مكتبة face-api (تحققي من الإنترنت).",
+    scan_cam_guide:"وجّهي وجهك للكاميرا في إضاءة طبيعية وبدون مكياج، ثم اضغطي التقاط.",
+    scan_analyzing:"جاري التحليل عبر نموذج ML...", scan_no_face:"لم يتم اكتشاف وجه واضح. جرّبي صورة أوضح وبإضاءة أفضل.",
+    scan_done:"تم التحليل بنجاح ✅",
+    res_title:"📊 نتيجة التحليل", res_type_lbl:"نوع البشرة المتوقع: ",
+    m_oil_lbl:"اللمعان / الدهون", m_red_lbl:"الاحمرار / التهيج", m_dry_lbl:"الجفاف / عدم الانتظام",
+    res_sol_title:"✅ الحلول المقترحة", res_sched_title:"📅 جدول روتينك اليومي",
+    sched_note:"الخانات الملونة = فترات المنتجات الفعّالة (مقشر/ريتينول). ابدئي تدريجياً وإذا حصل تهيج قلّلي المرات.",
+    diet_title:"🥗 الروتين الغذائي (الفطور، الغداء، العشاء، والسناك)",
+    diet_hint:"تنقلي بين 10 خيارات لكل وجبة بالزر واختاري الوجبة المناسبة لكِ (والسناك اختياري).",
+    btn_next_meal:"🔄 خيار آخر", btn_choose_meal:"✔ اختيار هذه الوجبة", btn_chosen_meal:"✓ مختارة", btn_clear_snack:"إزالة السناك الاختياري",
+    meal_chosen_prefix:"الوجبات المختارة لليوم:", meal_not_selected:"لم يتم الاختيار بعد",
+    res_prods_title:"🛍️ منتجات مناسبة من المتجر", btn_add_short:"➕ أضيفي: ", btn_ask_doc:"💬 اسألي الدكتور عن نتيجتك",
+    scan_disc:"⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.",
+    water_track_title:"💧 متابعة شرب الماء", rem_title:"⏰ التذكير", goal_lbl:"الهدف اليومي (أكواب)", int_lbl:"ذكّريني كل",
+    int_30:"30 دقيقة", int_45:"45 دقيقة", int_60:"ساعة", int_90:"ساعة ونصف", int_120:"ساعتين",
+    en_rem_lbl:"تفعيل التذكير (إشعار + صوت)", rem_note:"التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.",
+    routine_title:"✅ روتيني اليومي", routine_done:"ممتاز! أنهيتِ روتين اليوم كامل 🌟", routine_prog:"أنجزتِ {done} من {total}",
+    docs_title:"👨‍⚕️ عيادة الأطباء", docs_disc:"المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.",
+    btn_chat:"💬 محادثة", ai_badge:"🤖 مساعد ذكي", ph_chat:"اكتبي سؤالك...", btn_send:"إرسال",
+    chat_emer:"في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.",
+    store_title:"🛍️ المتجر", cat_all:"كل المنتجات", cat_cleanser:"غسول", cat_serum:"سيروم",
+    cat_moisturizer:"مرطب", cat_sunscreen:"واقي شمس", cat_treatment:"علاج",
+    store_disc:"الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.", discount_badge:"خصم 50%", btn_add_cart:"إضافة للسلة",
+    rate_title:"⭐ قيّمي منتج", choose_prod:"اختر المنتج", op_exc:"ممتاز", op_good:"جيد", op_avg:"متوسط", op_bad:"سيئ",
+    ph_notes:"ملاحظاتك", btn_rate:"إرسال التقييم",
+    hist_title:"📜 سجل الاستخدام", hist_empty:"لا يوجد سجل بعد.", btn_clear_hist:"مسح السجل",
+    set_title:"⚙️ الإعدادات", ph_name:"الاسم", ph_email:"البريد الإلكتروني", btn_save:"حفظ", theme_title:"🎨 الثيم",
+    about_title:"ℹ️ عن المشروع",
+    about_desc:"DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة العادات اليومية، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.",
+    cart_modal_title:"🛒 سلة المشتريات", cart_empty:"السلة فارغة.", total_lbl:"الإجمالي:", btn_checkout:"متابعة للدفع",
+    checkout_modal_title:"💳 إتمام الطلب", ph_fullname:"الاسم الكامل", ph_phone:"رقم الجوال (05xxxxxxxx)",
+    ph_city:"المدينة", ph_address:"العنوان بالتفصيل", pay_online_t:"دفع إلكتروني", pay_online_m:"مدى / بطاقة / Apple Pay",
+    online_unavail:"غير متاح حالياً (يحتاج ربط بوابة دفع).", pay_cod:"الدفع عند الاستلام",
+    due_lbl:"المبلغ المطلوب:", btn_confirm_order:"تأكيد الطلب", btn_back_cart:"رجوع للسلة",
+    toast_saved:"تم حفظ الإعدادات ✅", toast_water_goal:"🎉 وصلتِ لهدف الماء اليوم!",
+    toast_rem_on:"تم تفعيل تذكير الماء 💧", toast_rem_off:"تم إيقاف التذكير",
+    toast_routine_done:"🔥 أكملتِ روتين اليوم!", toast_added:"🛒 أُضيف للسلة: ",
+    toast_order_ok:"✅ تم استلام طلبك! سنتواصل معك لتأكيده.", toast_lang:"تم تغيير اللغة إلى العربية",
+    meal_labels:{breakfast:"🍳 الفطور",lunch:"🥗 الغداء",dinner:"🍲 العشاء",snack:"🍏 السناك (اختياري)"},
+    skin_types:{oily:"دهنية",dry:"جافة",combo:"مختلطة",sensitive:"حساسة / متهيجة",normal:"عادية"},
+    periods:["الصباح","الظهيرة","العصر","المساء","قبل النوم"],
+    am_dry:"غسول كريمي ← سيروم هيالورونيك ← مرطب ← واقي شمس",
+    am_oily:"غسول رغوي ← نياسيناميد ← مرطب جل ← واقي شمس",
+    am_other:"غسول لطيف ← مرطب ← واقي شمس",
+    mid_day:"شرب كوب ماء + تجديد واقي الشمس إذا كنتِ معرضة للشمس",
+    aft_care:"شرب ماء + الحفاظ على ترطيب البشرة وتجنب لمس الوجه",
+    pm_rest_ds:"تنظيف لطيف ← سيروم ترطيب ← مرطب غني",
+    pm_rest:"تنظيف ← سيروم ترطيب/نياسيناميد ← مرطب",
+    pm_exf:"تنظيف ← مقشر BHA (بعد الشطف) ← مرطب",
+    pm_ret:"تنظيف ← ريتينول (كمية صغيرة) ← مرطب",
+    pm_brt_dark:"تنظيف ← ألفا أربوتين ← مرطب",
+    pm_brt_other:"تنظيف ← سيروم مرطب ← مرطب",
+    pm_sleep:"نوم هادئ 7–8 ساعات + شرب رشفة ماء",
+    sched_th_period:"الوقت اليومي", sched_th_routine:"روتين العناية اليومي"
+  },
+  en: {
+    dir:"ltr", lang:"en", speechLang:"en-US", locale:"en-US",
+    auth_sub:"Smart Skin Type Analytics & Healthcare",
+    auth_login_tab:"Login", auth_signup_tab:"Sign Up",
+    lbl_email:"Email", lbl_password:"Password", lbl_fullname:"Full Name",
+    ph_username:"Username", btn_login:"Login", btn_signup:"Create Account",
+    nav_home:"🏠 Home", nav_scanner:"📸 AI Face Scanner", nav_daily:"💧 Water & Daily Routine",
+    nav_doctors:"👨‍⚕️ Doctors Clinic", nav_store:"🛍️ Store (50% Off)",
+    nav_history:"📜 Usage History", nav_settings:"⚙️ Settings", nav_about:"ℹ️ About Us",
+    btn_logout:"🚪 Logout", guest:"Guest", cart_label:"Cart",
+    greet_morn:"Good morning", greet_aft:"Good afternoon", greet_eve:"Good evening", greet_def:"Welcome",
+    hero_desc:"Analyze your skin with your camera, get a daily routine table and diet routine, track water intake, and chat with the smart skin assistant—all in one place.",
+    btn_start_scan:"📸 Start Scan", btn_shop_50:"🛍️ Shop 50% Off",
+    st_water_lbl:"Water Cups Today", st_streak_lbl:"Streak Days 🔥", st_scans_lbl:"Total Scans", st_cart_lbl:"Items in Cart",
+    qc_scan_t:"Face Scanner", qc_scan_d:"Camera or photo + daily routine & diet routine.",
+    qc_daily_t:"Water & Daily Routine", qc_daily_d:"Water reminders and your daily routine checklist.",
+    qc_doc_t:"Doctors Clinic", qc_doc_d:"Text or voice chat with the smart assistant.",
+    qc_store_t:"Store", qc_store_d:"Well-known skincare products at 50% off.",
+    qc_hist_t:"Usage History", qc_hist_d:"All your scans, orders, and reviews.",
+    qc_set_t:"Settings", qc_set_d:"Change theme and profile details.",
+    tip_title:"✨ Tip of the Day", tip_prefix:"💡 ", water_home_title:"💧 Track Your Water", cup_word:"cups", day_word:"days",
+    btn_plus_cup:"+ Cup", btn_minus_cup:"− Cup", home_prod_title:"⭐ Recommended Products", btn_all_prods:"All Products →",
+    scan_title:"📸 AI Face Scanner", ph_age:"Age",
+    sens_no:"Skin is not sensitive", sens_yes:"Skin is sensitive",
+    con_none:"Main concern: None", con_acne:"Acne", con_dark:"Pigmentation / Dark circles", con_aging:"Fine lines",
+    btn_open_cam:"📷 Open Camera", btn_upload_img:"Upload Photo", btn_capture:"✨ Capture & Analyze", btn_stop_cam:"Stop Camera",
+    scan_loading_models:"Loading face detection model...", scan_ready:"System ready ✅ Open camera or upload a photo.",
+    scan_no_face_model:"Could not load face detection model. Analyzing without face detection.",
+    scan_no_face_api:"Could not load face-api library (check your internet connection).",
+    scan_cam_guide:"Face the camera in natural light without makeup, then click Capture.",
+    scan_analyzing:"Analyzing via ML model...", scan_no_face:"No clear face detected. Try a clearer photo with better lighting.",
+    scan_done:"Analysis completed ✅",
+    res_title:"📊 Analysis Result", res_type_lbl:"Predicted Skin Type: ",
+    m_oil_lbl:"Shine / Oiliness", m_red_lbl:"Redness / Irritation", m_dry_lbl:"Dryness / Unevenness",
+    res_sol_title:"✅ Suggested Solutions", res_sched_title:"📅 Your Daily Routine Table",
+    sched_note:"Highlighted rows = active treatment steps (exfoliant/retinol). Start gradually and reduce frequency if irritated.",
+    diet_title:"🥗 Diet Routine (Breakfast, Lunch, Dinner & Optional Snack)",
+    diet_hint:"Cycle through 10 options per meal using the button and pick your favorite (snack is optional).",
+    btn_next_meal:"🔄 Next Option", btn_choose_meal:"✔ Choose This Meal", btn_chosen_meal:"✓ Selected", btn_clear_snack:"Clear Optional Snack",
+    meal_chosen_prefix:"Selected meals for today:", meal_not_selected:"Not selected yet",
+    res_prods_title:"🛍️ Suitable Store Products", btn_add_short:"➕ Add: ", btn_ask_doc:"💬 Ask the Doctor About Your Result",
+    scan_disc:"⚠️ This is an initial estimate based on image analysis, not a medical diagnosis. Consult a dermatologist for persistent issues.",
+    water_track_title:"💧 Water Intake Tracker", rem_title:"⏰ Reminders", goal_lbl:"Daily Goal (cups)", int_lbl:"Remind me every",
+    int_30:"30 minutes", int_45:"45 minutes", int_60:"1 hour", int_90:"1.5 hours", int_120:"2 hours",
+    en_rem_lbl:"Enable reminders (notification + sound)", rem_note:"Reminders run while the page is open in your browser.",
+    routine_title:"✅ My Daily Routine", routine_done:"Great job! You completed today's full routine 🌟", routine_prog:"Completed {done} of {total}",
+    docs_title:"👨‍⚕️ Doctors Clinic", docs_disc:"Chat is with an AI assistant in a doctor persona, not a real medical consultation.",
+    btn_chat:"💬 Chat", ai_badge:"🤖 AI Assistant", ph_chat:"Type your question...", btn_send:"Send",
+    chat_emer:"In emergencies (severe swelling, trouble breathing, spreading infection) go to emergency care immediately.",
+    store_title:"🛍️ Store", cat_all:"All Products", cat_cleanser:"Cleanser", cat_serum:"Serum",
+    cat_moisturizer:"Moisturizer", cat_sunscreen:"Sunscreen", cat_treatment:"Treatment",
+    store_disc:"Prices are approximate in SAR and may vary by store.", discount_badge:"50% OFF", btn_add_cart:"Add to Cart",
+    rate_title:"⭐ Rate a Product", choose_prod:"Choose Product", op_exc:"Excellent", op_good:"Good", op_avg:"Average", op_bad:"Poor",
+    ph_notes:"Your notes", btn_rate:"Submit Review",
+    hist_title:"📜 Usage History", hist_empty:"No history yet.", btn_clear_hist:"Clear History",
+    set_title:"⚙️ Settings", ph_name:"Name", ph_email:"Email", btn_save:"Save", theme_title:"🎨 Theme",
+    about_title:"ℹ️ About Us",
+    about_desc:"DermaSenseAI helps users estimate skin type, suggests care routines, suitable products, and a diet routine, tracks daily habits, and lets them chat with a smart skincare assistant.",
+    cart_modal_title:"🛒 Shopping Cart", cart_empty:"Cart is empty.", total_lbl:"Total:", btn_checkout:"Proceed to Checkout",
+    checkout_modal_title:"💳 Checkout", ph_fullname:"Full Name", ph_phone:"Mobile Number (05xxxxxxxx)",
+    ph_city:"City", ph_address:"Detailed Address", pay_online_t:"Online Payment", pay_online_m:"Mada / Card / Apple Pay",
+    online_unavail:"Currently unavailable (requires payment gateway integration).", pay_cod:"Cash on Delivery",
+    due_lbl:"Amount Due:", btn_confirm_order:"Confirm Order", btn_back_cart:"Back to Cart",
+    toast_saved:"Settings saved ✅", toast_water_goal:"🎉 You reached your daily water goal!",
+    toast_rem_on:"Water reminder enabled 💧", toast_rem_off:"Reminder disabled",
+    toast_routine_done:"🔥 Daily routine completed!", toast_added:"🛒 Added to cart: ",
+    toast_order_ok:"✅ Order received! We will contact you to confirm.", toast_lang:"Language switched to English",
+    meal_labels:{breakfast:"🍳 Breakfast",lunch:"🥗 Lunch",dinner:"🍲 Dinner",snack:"🍏 Snack (Optional)"},
+    skin_types:{oily:"Oily",dry:"Dry",combo:"Combination",sensitive:"Sensitive / Irritated",normal:"Normal"},
+    periods:["Morning","Midday","Afternoon","Evening","Before Sleep"],
+    am_dry:"Creamy Cleanser ← Hyaluronic Serum ← Moisturizer ← Sunscreen",
+    am_oily:"Foaming Cleanser ← Niacinamide ← Gel Moisturizer ← Sunscreen",
+    am_other:"Gentle Cleanser ← Moisturizer ← Sunscreen",
+    mid_day:"Drink a glass of water + reapply sunscreen if exposed to sun",
+    aft_care:"Drink water + keep skin hydrated and avoid touching your face",
+    pm_rest_ds:"Gentle Cleanse ← Hydrating Serum ← Rich Moisturizer",
+    pm_rest:"Cleanse ← Hydrating/Niacinamide Serum ← Moisturizer",
+    pm_exf:"Cleanse ← BHA Exfoliant (after rinse) ← Moisturizer",
+    pm_ret:"Cleanse ← Retinol (small amount) ← Moisturizer",
+    pm_brt_dark:"Cleanse ← Alpha Arbutin ← Moisturizer",
+    pm_brt_other:"Cleanse ← Hydrating Serum ← Moisturizer",
+    pm_sleep:"Restful 7–8h sleep + sip of water",
+    sched_th_period:"Time of Day", sched_th_routine:"Daily Care Routine"
+  },
+  ru: {
+    dir:"ltr", lang:"ru", speechLang:"ru-RU", locale:"ru-RU",
+    auth_sub:"Умная аналитика типа кожи и забота о здоровье",
+    auth_login_tab:"Вход", auth_signup_tab:"Регистрация",
+    lbl_email:"Электронная почта", lbl_password:"Пароль", lbl_fullname:"Полное имя",
+    ph_username:"Имя пользователя", btn_login:"Войти", btn_signup:"Создать аккаунт",
+    nav_home:"🏠 Главная", nav_scanner:"📸 ИИ-сканер лица", nav_daily:"💧 Вода и рутина",
+    nav_doctors:"👨‍⚕️ Клиника врачей", nav_store:"🛍️ Магазин (скидка 50%)",
+    nav_history:"📜 История использования", nav_settings:"⚙️ Настройки", nav_about:"ℹ️ О проекте",
+    btn_logout:"🚪 Выйти", guest:"Гость", cart_label:"Корзина",
+    greet_morn:"Доброе утро", greet_aft:"Добрый день", greet_eve:"Добрый вечер", greet_def:"Здравствуйте",
+    hero_desc:"Анализируйте кожу с помощью камеры, получите таблицу ежедневного ухода и рацион питания, следите за водой и общайтесь с умным помощником.",
+    btn_start_scan:"📸 Начать проверку", btn_shop_50:"🛍️ Скидка 50% в магазине",
+    st_water_lbl:"Стаканов воды сегодня", st_streak_lbl:"Дней подряд 🔥", st_scans_lbl:"Всего проверок", st_cart_lbl:"Товаров в корзине",
+    qc_scan_t:"Сканер лица", qc_scan_d:"Камера или фото + ежедневный уход и рацион.",
+    qc_daily_t:"Вода и рутина", qc_daily_d:"Напоминания о воде и ежедневный чек-лист.",
+    qc_doc_t:"Клиника врачей", qc_doc_d:"Текстовый или голосовой чат с умным помощником.",
+    qc_store_t:"Магазин", qc_store_d:"Известные средства ухода со скидкой 50%.",
+    qc_hist_t:"История использования", qc_hist_d:"Все ваши проверки, заказы и отзывы.",
+    qc_set_t:"Настройки", qc_set_d:"Измените тему и данные профиля.",
+    tip_title:"✨ Совет дня", tip_prefix:"💡 ", water_home_title:"💧 Следите за водой", cup_word:"стак.", day_word:"дн.",
+    btn_plus_cup:"+ Стакан", btn_minus_cup:"− Стакан", home_prod_title:"⭐ Рекомендуемые товары", btn_all_prods:"Все товары →",
+    scan_title:"📸 ИИ-сканер лица", ph_age:"Возраст",
+    sens_no:"Кожа не чувствительная", sens_yes:"Кожа чувствительная",
+    con_none:"Главная проблема: Нет", con_acne:"Акне", con_dark:"Пигментация / тёмные круги", con_aging:"Мелкие морщины",
+    btn_open_cam:"📷 Открыть камеру", btn_upload_img:"Загрузить фото", btn_capture:"✨ Сделать фото и анализ", btn_stop_cam:"Выключить камеру",
+    scan_loading_models:"Загрузка модели распознавания лица...", scan_ready:"Система готова ✅ Откройте камеру или загрузите фото.",
+    scan_no_face_model:"Не удалось загрузить модель лица. Анализ без определения лица.",
+    scan_no_face_api:"Не удалось загрузить библиотеку face-api (проверьте интернет).",
+    scan_cam_guide:"Направьте лицо к камере при естественном свете без макияжа и нажмите «Сделать фото и анализ».",
+    scan_analyzing:"Анализ через модель ML...", scan_no_face:"Чёткое лицо не обнаружено. Попробуйте более чёткое фото при лучшем освещении.",
+    scan_done:"Анализ успешно завершён ✅",
+    res_title:"📊 Результат анализа", res_type_lbl:"Предполагаемый тип кожи: ",
+    m_oil_lbl:"Блеск / жирность", m_red_lbl:"Покраснение / раздражение", m_dry_lbl:"Сухость / неровность",
+    res_sol_title:"✅ Рекомендуемые решения", res_sched_title:"📅 Таблица вашего ежедневного ухода",
+    sched_note:"Выделенные строки = этапы с активами (кислоты/ретинол). Начинайте постепенно и снижайте частоту при раздражении.",
+    diet_title:"🥗 Рацион питания (Завтрак, Обед, Ужин и Перекус)",
+    diet_hint:"Листайте 10 вариантов для каждого приёма пищи кнопкой и выберите подходящий (перекус необязателен).",
+    btn_next_meal:"🔄 Другой вариант", btn_choose_meal:"✔ Выбрать этот вариант", btn_chosen_meal:"✓ Выбрано", btn_clear_snack:"Убрать перекус",
+    meal_chosen_prefix:"Выбранные приёмы пищи на сегодня:", meal_not_selected:"Пока не выбрано",
+    res_prods_title:"🛍️ Подходящие товары из магазина", btn_add_short:"➕ Добавить: ", btn_ask_doc:"💬 Спросить врача о результате",
+    scan_disc:"⚠️ Это предварительная оценка по изображению, а не медицинский диагноз. При стойких проблемах обратитесь к дерматологу.",
+    water_track_title:"💧 Контроль воды", rem_title:"⏰ Напоминания", goal_lbl:"Дневная цель (стаканов)", int_lbl:"Напоминать каждые",
+    int_30:"30 минут", int_45:"45 минут", int_60:"1 час", int_90:"1.5 часа", int_120:"2 часа",
+    en_rem_lbl:"Включить напоминания (уведомление + звук)", rem_note:"Напоминания работают, пока страница открыта в браузере.",
+    routine_title:"✅ Моя ежедневная рутина", routine_done:"Отлично! Вы выполнили всю рутину на сегодня 🌟", routine_prog:"Выполнено {done} из {total}",
+    docs_title:"👨‍⚕️ Клиника врачей", docs_disc:"Чат ведётся с ИИ-ассистентом в роли врача и не является настоящей медицинской консультацией.",
+    btn_chat:"💬 Чат", ai_badge:"🤖 ИИ-ассистент", ph_chat:"Напишите ваш вопрос...", btn_send:"Отправить",
+    chat_emer:"В экстренных случаях (сильный отёк, затруднённое дыхание, распространяющееся воспаление) срочно обратитесь за неотложной помощью.",
+    store_title:"🛍️ Магазин", cat_all:"Все товары", cat_cleanser:"Очищение", cat_serum:"Сыворотка",
+    cat_moisturizer:"Увлажнение", cat_sunscreen:"Солнцезащита", cat_treatment:"Уход/лечение",
+    store_disc:"Цены указаны ориентировочно в SAR и могут отличаться в магазинах.", discount_badge:"СКИДКА 50%", btn_add_cart:"В корзину",
+    rate_title:"⭐ Оценить товар", choose_prod:"Выберите товар", op_exc:"Отлично", op_good:"Хорошо", op_avg:"Средне", op_bad:"Плохо",
+    ph_notes:"Ваш комментарий", btn_rate:"Отправить оценку",
+    hist_title:"📜 История использования", hist_empty:"История пока пуста.", btn_clear_hist:"Очистить историю",
+    set_title:"⚙️ Настройки", ph_name:"Имя", ph_email:"Электронная почта", btn_save:"Сохранить", theme_title:"🎨 Тема",
+    about_title:"ℹ️ О проекте",
+    about_desc:"DermaSenseAI помогает определять тип кожи, подбирать уход, средства и рацион питания, отслеживать полезные привычки и общаться с умным помощником по уходу за кожей.",
+    cart_modal_title:"🛒 Корзина покупок", cart_empty:"Корзина пуста.", total_lbl:"Итого:", btn_checkout:"Оформить заказ",
+    checkout_modal_title:"💳 Оформление заказа", ph_fullname:"Полное имя", ph_phone:"Номер телефона (05xxxxxxxx)",
+    ph_city:"Город", ph_address:"Подробный адрес", pay_online_t:"Онлайн-оплата", pay_online_m:"Mada / Карта / Apple Pay",
+    online_unavail:"Пока недоступно (требуется подключение платёжного шлюза).", pay_cod:"Оплата при получении",
+    due_lbl:"К оплате:", btn_confirm_order:"Подтвердить заказ", btn_back_cart:"Назад в корзину",
+    toast_saved:"Настройки сохранены ✅", toast_water_goal:"🎉 Вы достигли дневной нормы воды!",
+    toast_rem_on:"Напоминание о воде включено 💧", toast_rem_off:"Напоминание выключено",
+    toast_routine_done:"🔥 Ежедневная рутина выполнена!", toast_added:"🛒 Добавлено в корзину: ",
+    toast_order_ok:"✅ Заказ принят! Мы свяжемся с вами для подтверждения.", toast_lang:"Язык изменён на русский",
+    meal_labels:{breakfast:"🍳 Завтрак",lunch:"🥗 Обед",dinner:"🍲 Ужин",snack:"🍏 Перекус (необязательно)"},
+    skin_types:{oily:"Жирная",dry:"Сухая",combo:"Комбинированная",sensitive:"Чувствительная / раздражённая",normal:"Нормальная"},
+    periods:["Утро","Полдень","День","Вечер","Перед сном"],
+    am_dry:"Крем-гель ← Сыворотка с гиалуроновой кислотой ← Увлажняющий крем ← SPF",
+    am_oily:"Пенка ← Ниацинамид ← Гель-крем ← SPF",
+    am_other:"Мягкое очищение ← Увлажняющий крем ← SPF",
+    mid_day:"Стакан воды + обновление SPF при пребывании на солнце",
+    aft_care:"Вода + поддержание увлажнённости, не трогайте лицо руками",
+    pm_rest_ds:"Мягкое очищение ← Увлажняющая сыворотка ← Насыщенный крем",
+    pm_rest:"Очищение ← Сыворотка (увлажнение/ниацинамид) ← Крем",
+    pm_exf:"Очищение ← Эксфолиант BHA (после смывания) ← Крем",
+    pm_ret:"Очищение ← Ретинол (небольшое количество) ← Крем",
+    pm_brt_dark:"Очищение ← Альфа-арбутин ← Крем",
+    pm_brt_other:"Очищение ← Увлажняющая сыворотка ← Крем",
+    pm_sleep:"Спокойный сон 7–8 часов + немного воды",
+    sched_th_period:"Время дня", sched_th_routine:"Ежедневный уход"
+  }
+};
+
+/* ================= 10 خيارات لكل وجبة (فطور، غداء، عشاء، سناك اختياري) ================= */
+const DIET_OPTIONS = {
+  breakfast: [
+    {ar:"شوفان بالحليب أو حليب اللوز مع توت أزرق وبذور الشيا",en:"Oats with milk or almond milk, blueberries & chia seeds",ru:"Овсянка на молоке или миндальном молоке с черникой и семенами чиа"},
+    {ar:"بيض مسلوق أو أومليت خفيف مع أفوكادو وخبز حبوب كاملة",en:"Boiled eggs or light omelet with avocado & whole-grain toast",ru:"Варёные яйца или лёгкий омлет с авокадо и цельнозерновым тостом"},
+    {ar:"زبادي يوناني طبيعي مع عسل خفيف وشرائح فراولة",en:"Plain Greek yogurt with a touch of honey & sliced strawberries",ru:"Натуральный греческий йогурт с каплей мёда и ломтиками клубники"},
+    {ar:"توست أسمر بزبدة الفول السوداني الطبيعية وشرائح موز",en:"Whole-wheat toast with natural peanut butter & banana slices",ru:"Цельнозерновой тост с натуральной арахисовой пастой и бананом"},
+    {ar:"جبن قريش أو لبنة قليلة الدسم مع خيار وطماطم وزيت زيتون",en:"Cottage cheese or light labneh with cucumber, tomato & olive oil",ru:"Творог или лёгкая лабне с огурцом, помидором и оливковым маслом"},
+    {ar:"سموذي سبانخ وموز وتفاح أخضر مع حليب نباتي",en:"Spinach, banana & green apple smoothie with plant milk",ru:"Смузи из шпината, банана и зелёного яблока на растительном молоке"},
+    {ar:"بانكيك شوفان صحي مع رشة قرفة وتوت مشكل",en:"Healthy oat pancakes with a pinch of cinnamon & mixed berries",ru:"ПП-панкейки из овсянки со щепоткой корицы и ягодами"},
+    {ar:"بيض مخفوق بالسبانخ والفطر مع حبة بطاطا حلوة مشوية",en:"Scrambled eggs with spinach & mushrooms + baked sweet potato",ru:"Яичница-болтунья со шпинатом и грибами + запечённый батат"},
+    {ar:"بودنج الشيا بحليب جوز الهند مع قطع مانجو",en:"Coconut milk chia pudding with mango chunks",ru:"Чиа-пудинг на кокосовом молоке с кусочками манго"},
+    {ar:"فول مدمس بزيت الزيتون والليمون وكمون مع خبز بر",en:"Stewed fava beans with olive oil, lemon & cumin + brown bread",ru:"Фул (бобы) с оливковым маслом, лимоном и зирой + цельнозерновой хлеб"}
+  ],
+  lunch: [
+    {ar:"صدر دجاج مشوي مع أرز بني وبروكلي مطهو على البخار",en:"Grilled chicken breast with brown rice & steamed broccoli",ru:"Куриная грудка на гриле с бурым рисом и брокколи на пару"},
+    {ar:"سلمون مشوي مع كينوا وسلطة ورقية بزيت الزيتون والليمون",en:"Grilled salmon with quinoa & leafy greens salad with olive oil & lemon",ru:"Запечённый лосось с киноа и зелёным салатом с оливковым маслом и лимоном"},
+    {ar:"عدس مطبوخ مع خضار موسمية وسلطة خيار بالزبادي",en:"Lentil stew with seasonal veggies & cucumber-yogurt salad",ru:"Чечевица с сезонными овощами и салат из огурца с йогуртом"},
+    {ar:"سمك أبيض مشوي بالفرن مع بطاطا مشوية وسلطة خضراء",en:"Baked white fish with roasted potatoes & green salad",ru:"Запечённая белая рыба с печёным картофелем и зелёным салатом"},
+    {ar:"مكرونة حبوب كاملة بصلصة طماطم طازجة وكوسا وريحان",en:"Whole-grain pasta with fresh tomato sauce, zucchini & basil",ru:"Цельнозерновая паста со свежим томатным соусом, кабачком и базиликом"},
+    {ar:"حمص مطبوخ مع خضار مشوية وخبز حبوب كاملة",en:"Cooked chickpeas with roasted vegetables & whole-grain bread",ru:"Тушёный нут с запечёнными овощами и цельнозерновым хлебом"},
+    {ar:"لحم بقري قليل الدهن مشوي مع برغل وسلطة طماطم وبقدونس",en:"Lean grilled beef with bulgur & tomato-parsley salad",ru:"Нежирная говядина на гриле с булгуром и салатом из томатов и петрушки"},
+    {ar:"تونة بالماء أو زيت الزيتون مع ذرة وفلفل رومي وأفوكادو",en:"Tuna with corn, bell pepper & avocado",ru:"Тунец с кукурузой, сладким перцем и авокадо"},
+    {ar:"دجاج متبل بالليمون والأعشاب مع خضار سوتيه وأرز",en:"Lemon-herb chicken with sautéed veggies & rice",ru:"Курица с лимоном и травами, тушёные овощи и рис"},
+    {ar:"شوربة خضار غنية بالبروتين مع قطعة خبز أسمر وسلطة",en:"Protein-rich vegetable soup with brown bread & salad",ru:"Насыщенный овощной суп с цельнозерновым хлебом и салатом"}
+  ],
+  dinner: [
+    {ar:"حساء عدس أو خضار دافئ مع سلطة خضراء خفيفة",en:"Warm lentil or vegetable soup with a light green salad",ru:"Тёплый чечевичный или овощной суп и лёгкий зелёный салат"},
+    {ar:"زبادي طبيعي مع بذور الكتان أو الشيا وشرائح خيار",en:"Plain yogurt with flax or chia seeds & cucumber slices",ru:"Натуральный йогурт с семенами льна или чиа и ломтиками огурца"},
+    {ar:"عجة بيض خفيفة بالخضار مع شريحة خبز حبوب كاملة",en:"Light vegetable egg omelet with one whole-grain toast",ru:"Лёгкий омлет с овощами и кусочком цельнозернового хлеба"},
+    {ar:"فيليه سمك مشوي خفيف مع كوسا وجزر مطبوخ بالبخار",en:"Light grilled fish fillet with steamed zucchini & carrots",ru:"Лёгкое филе рыбы на гриле с кабачком и морковью на пару"},
+    {ar:"سلطة أفوكادو وجرجير وطماطم كرزية مع رشة ليمون",en:"Avocado, arugula & cherry tomato salad with a squeeze of lemon",ru:"Салат из авокадо, рукколы и черри с каплей лимона"},
+    {ar:"جبن قريش أو أبيض قليل الملح مع طماطم ونعناع",en:"Low-salt cottage or white cheese with tomato & mint",ru:"Малосольный творог или белый сыр с томатом и мятой"},
+    {ar:"شرائح ديك رومي مشوية مع خضار ورقية مطهوة على البخار",en:"Grilled turkey slices with steamed leafy greens",ru:"Ломтики индейки на гриле с зелёными овощами на пару"},
+    {ar:"شوربة شوفان خفيفة بالخضار وقطرة زيت زيتون",en:"Light oat soup with vegetables & a drop of olive oil",ru:"Лёгкий овсяный суп с овощами и каплей оливкового масла"},
+    {ar:"توفو أو فطر مشوي مع بروكلي وفلفل ألوان",en:"Grilled tofu or mushrooms with broccoli & bell peppers",ru:"Тофу или грибы на гриле с брокколи и болгарским перцем"},
+    {ar:"كوب لبن رايب أو حليب دافئ مع رشة قرفة",en:"Glass of buttermilk/laban or warm milk with a pinch of cinnamon",ru:"Стакан кефира или тёплого молока со щепоткой корицы"}
+  ],
+  snack: [
+    {ar:"حفنة لوز أو جوز غير مملح (حوالي 20–25 غرام)",en:"Handful of unsalted almonds or walnuts (~20–25g)",ru:"Горсть несолёного миндаля или грецких орехов (~20–25 г)"},
+    {ar:"تفاحة خضراء أو حمراء متوسطة الحجم",en:"Medium green or red apple",ru:"Среднее зелёное или красное яблоко"},
+    {ar:"جزر وخيار مقطع مع ملعقة حمص",en:"Sliced carrots & cucumber with a spoonful of hummus",ru:"Нарезанные морковь и огурец с ложкой хумуса"},
+    {ar:"حفنة توت أو فراولة طازجة",en:"Handful of fresh berries or strawberries",ru:"Горсть свежих ягод или клубники"},
+    {ar:"ثمرة كيوي أو برتقال غنية بفيتامين سي",en:"Kiwi or orange rich in vitamin C",ru:"Киви или апельсин, богатые витамином C"},
+    {ar:"موزة صغيرة أو نصف موزة",en:"Small banana or half a banana",ru:"Небольшой банан или половина банана"},
+    {ar:"كوب شاي أخضر أو أعشاب بدون سكر مع حبتين تمر",en:"Cup of unsweetened green/herbal tea with 2 dates",ru:"Чашка зелёного или травяного чая без сахара и 2 финика"},
+    {ar:"شرائح كمثرى مع رشة قرفة",en:"Pear slices with a pinch of cinnamon",ru:"Ломтики груши со щепоткой корицы"},
+    {ar:"حفنة بذور يقطين أو عباد الشمس غير مملحة",en:"Handful of unsalted pumpkin or sunflower seeds",ru:"Горсть несолёных тыквенных или подсолнечных семечек"},
+    {ar:"كوب صغير زبادي طبيعي",en:"Small cup of plain yogurt",ru:"Небольшая порция натурального йогурта"}
+  ]
+};
+
+let mealIndices = {breakfast:0, lunch:0, dinner:0, snack:0};
+let selectedMeals = {breakfast:0, lunch:0, dinner:0, snack:null};
+
+function cycleMeal(type){
+  mealIndices[type] = (mealIndices[type] + 1) % DIET_OPTIONS[type].length;
+  renderDietRoutine();
+}
+function pickMeal(type){
+  selectedMeals[type] = mealIndices[type];
+  renderDietRoutine();
+}
+function clearSnackChoice(){
+  selectedMeals.snack = null;
+  renderDietRoutine();
+}
+function renderDietRoutine(){
+  const grid = $("diet-meals-grid"), sumBox = $("selected-meals-summary");
+  if(!grid || !sumBox) return;
+  const l = getLang(), labels = I18N[l].meal_labels;
+  const order = ["breakfast","lunch","dinner","snack"];
+  grid.innerHTML = "";
+  order.forEach(type=>{
+    const idx = mealIndices[type];
+    const item = DIET_OPTIONS[type][idx];
+    const isChosen = selectedMeals[type] === idx;
+    const card = document.createElement("div");
+    card.className = "meal-card";
+    const clearBtn = (type === "snack" && selectedMeals.snack !== null)
+      ? `<button class="btn-mini" onclick="clearSnackChoice()">${escapeHtml(tr("btn_clear_snack"))}</button>` : "";
+    card.innerHTML = `
+      <div class="meal-top">
+        <b>${escapeHtml(labels[type])}</b>
+        <span class="meal-counter">${idx+1} / 10</span>
+      </div>
+      <div class="meal-text">${escapeHtml(item[l] || item.ar)}</div>
+      <div class="meal-actions">
+        <button class="btn-mini" onclick="cycleMeal('${type}')">${escapeHtml(tr("btn_next_meal"))}</button>
+        <button class="btn-mini ${isChosen?"chosen":""}" onclick="pickMeal('${type}')">${escapeHtml(isChosen?tr("btn_chosen_meal"):tr("btn_choose_meal"))}</button>
+        ${clearBtn}
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  const parts = ["breakfast","lunch","dinner"].map(t=>{
+    const chosenIdx = selectedMeals[t] !== null ? selectedMeals[t] : 0;
+    const txt = DIET_OPTIONS[t][chosenIdx][l] || DIET_OPTIONS[t][chosenIdx].ar;
+    return `<div><b>${escapeHtml(labels[t])}:</b> ${escapeHtml(txt)} (${chosenIdx+1}/10)</div>`;
+  });
+  if(selectedMeals.snack !== null){
+    const sTxt = DIET_OPTIONS.snack[selectedMeals.snack][l] || DIET_OPTIONS.snack[selectedMeals.snack].ar;
+    parts.push(`<div><b>${escapeHtml(labels.snack)}:</b> ${escapeHtml(sTxt)} (${selectedMeals.snack+1}/10)</div>`);
+  }
+  sumBox.innerHTML = `<b>${escapeHtml(tr("meal_chosen_prefix"))}</b>` + parts.join("");
+}
+
+function getLang(){
+  const l = localStorage.getItem("dermaLang");
+  return (l && I18N[l]) ? l : "ar";
+}
+const tr = key => (I18N[getLang()] && I18N[getLang()][key]) || I18N.ar[key] || key;
+
+function applyLanguage(){
+  const lang = getLang(), d = I18N[lang];
+  document.documentElement.lang = d.lang;
+  document.documentElement.dir = d.dir;
+  const sel = $("lang-switcher");
+  if(sel) sel.value = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(d[k] !== undefined) el.textContent = d[k];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const k = el.getAttribute("data-i18n-placeholder");
+    if(d[k] !== undefined) el.placeholder = d[k];
+  });
+
+  if(currentUser){
+    $("user-badge").textContent = "👤 " + currentUser.name;
+    const h = new Date().getHours();
+    const g = h<12 ? tr("greet_morn") : h<18 ? tr("greet_aft") : tr("greet_eve");
+    $("home-greeting").textContent = g + " " + currentUser.name + " 🌸";
+  } else {
+    $("user-badge").innerHTML = '👤 <span data-i18n="guest">' + tr("guest") + '</span>';
+    $("home-greeting").textContent = tr("greet_def") + " 🌸";
+  }
+
+  loadTip();
+  loadDoctors();
+  loadProducts();
+  renderRoutine();
+  renderHistory();
+  updateCart();
+  refreshStats();
+  renderDietRoutine();
+  if($("scan-result") && $("scan-result").classList.contains("show")){
+    const last = ls("dermaLastScan", null);
+    if(last){
+      const m = {
+        oil: parseFloat($("m-oil").style.width) || 0,
+        red: parseFloat($("m-red").style.width) || 0,
+        dry: parseFloat($("m-dry").style.width) || 0
+      };
+      showResult(last.rawType || last.type, m, last.modelUsed || "");
+    }
+  }
+}
+
+function setLanguage(lang){
+  if(!I18N[lang]) return;
+  localStorage.setItem("dermaLang", lang);
+  applyLanguage();
+  toast(tr("toast_lang"));
+}
 
 /* ================= البيانات ================= */
 let cart = [];
@@ -479,53 +932,75 @@ try{historyLogs = JSON.parse(localStorage.getItem("dermaHistory") || "[]");}catc
 let currentUser = null, stream = null, modelsReady = false;
 
 const doctors = [
-  {name:"د. أحمد",specialty:"طبيب جلدية",rating:4.8,emoji:"👨‍⚕️"},
-  {name:"د. سارة",specialty:"استشارية جلدية",rating:4.9,emoji:"👩‍⚕️"},
-  {name:"د. محمد",specialty:"طبيب جلدية",rating:4.7,emoji:"👨‍⚕️"},
-  {name:"د. نورة",specialty:"طبيبة جلدية",rating:4.9,emoji:"👩‍⚕️"},
-  {name:"د. خالد",specialty:"طبيب جلدية",rating:4.6,emoji:"👨‍⚕️"},
-  {name:"د. ريم",specialty:"استشارية جلدية",rating:4.8,emoji:"👩‍⚕️"},
-  {name:"د. فهد",specialty:"طبيب جلدية",rating:4.7,emoji:"👨‍⚕️"},
-  {name:"د. منى",specialty:"طبيبة جلدية",rating:4.9,emoji:"👩‍⚕️"},
-  {name:"د. عبدالله",specialty:"طبيب جلدية",rating:4.6,emoji:"👨‍⚕️"},
-  {name:"د. لينا",specialty:"طبيبة جلدية",rating:4.8,emoji:"👩‍⚕️"}
+  {name:"د. أحمد",name_en:"Dr. Ahmed",name_ru:"Д-р Ахмед",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.8,emoji:"👨‍⚕️"},
+  {name:"د. سارة",name_en:"Dr. Sarah",name_ru:"Д-р Сара",specialty:"استشارية جلدية",specialty_en:"Dermatology Consultant",specialty_ru:"Консультант-дерматолог",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. محمد",name_en:"Dr. Mohammed",name_ru:"Д-р Мохаммед",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. نورة",name_en:"Dr. Noura",name_ru:"Д-р Нура",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. خالد",name_en:"Dr. Khalid",name_ru:"Д-р Халед",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. ريم",name_en:"Dr. Reem",name_ru:"Д-р Рим",specialty:"استشارية جلدية",specialty_en:"Dermatology Consultant",specialty_ru:"Консультант-дерматолог",rating:4.8,emoji:"👩‍⚕️"},
+  {name:"د. فهد",name_en:"Dr. Fahad",name_ru:"Д-р Фахад",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. منى",name_en:"Dr. Mona",name_ru:"Д-р Мона",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. عبدالله",name_en:"Dr. Abdullah",name_ru:"Д-р Абдалла",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. لينا",name_en:"Dr. Lina",name_ru:"Д-р Лина",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_ru:"Дерматолог",rating:4.8,emoji:"👩‍⚕️"}
 ];
+function docName(d){const l=getLang();return l==="en"?d.name_en:l==="ru"?d.name_ru:d.name;}
+function docSpec(d){const l=getLang();return l==="en"?d.specialty_en:l==="ru"?d.specialty_ru:d.specialty;}
 
-/* img اختيارية: لو حطيتي رابط صورة المنتج بين علامتي الاقتباس تظهر الصورة، وإلا تظهر الأيقونة.
-   الأسعار تقريبية (SAR) قبل خصم 50% */
 const PRODUCTS = [
-  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"",for:["oily","combo","normal"],note:"غسول رغوي بالنياسيناميد والسيراميد"},
-  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"",for:["dry","sensitive","normal"],note:"غسول كريمي لطيف للبشرة الجافة"},
-  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"",for:["sensitive","oily","combo"],note:"لطيف على البشرة الحساسة"},
-  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"",for:["oily","combo","acne"],note:"يقلل اللمعان والمسام الظاهرة"},
-  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"",for:["dry","normal","combo"],note:"ترطيب مكثف"},
-  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"",for:["dark","normal","combo"],note:"يساعد على تفتيح التصبغات"},
-  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"",for:["oily","acne","combo"],note:"مقشر بحمض الساليسيليك للمسام والحبوب"},
-  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"",for:["acne","oily"],note:"للحبوب والعيوب"},
-  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"",for:["dry","normal","sensitive"],note:"مرطب خفيف بالسيراميد"},
-  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"",for:["oily","combo","normal"],note:"جل مرطب خفيف بحمض الهيالورونيك"},
-  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"",for:["sensitive","dry"],note:"يهدئ ويرمم البشرة المتهيجة"},
-  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"",for:["all"],note:"واقي شمس عالي الحماية"},
-  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"",for:["dry","normal","combo","sensitive"],note:"واقي شمس كوري خفيف"},
-  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"",for:["dark","aging"],note:"للتصبغات"},
-  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"",for:["aging","acne"],note:"ريتينول للخطوط الدقيقة (مساءً فقط)"}
+  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"",for:["oily","combo","normal"],note:"غسول رغوي بالنياسيناميد والسيراميد",note_en:"Foaming cleanser with niacinamide & ceramides",note_ru:"Пенка для умывания с ниацинамидом и церамидами"},
+  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"",for:["dry","sensitive","normal"],note:"غسول كريمي لطيف للبشرة الجافة",note_en:"Gentle hydrating cream cleanser for dry skin",note_ru:"Мягкий увлажняющий очищающий гель для сухой кожи"},
+  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"",for:["sensitive","oily","combo"],note:"لطيف على البشرة الحساسة",note_en:"Gentle on sensitive skin",note_ru:"Бережно очищает чувствительную кожу"},
+  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"",for:["oily","combo","acne"],note:"يقلل اللمعان والمسام الظاهرة",note_en:"Reduces shine and visible pores",note_ru:"Уменьшает жирный блеск и выраженность пор"},
+  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"",for:["dry","normal","combo"],note:"ترطيب مكثف",note_en:"Intensive hydration",note_ru:"Интенсивное увлажнение"},
+  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"",for:["dark","normal","combo"],note:"يساعد على تفتيح التصبغات",note_en:"Helps fade dark spots and pigmentation",note_ru:"Помогает уменьшить пигментацию"},
+  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"",for:["oily","acne","combo"],note:"مقشر بحمض الساليسيليك للمسام والحبوب",note_en:"Salicylic acid exfoliant for pores and breakouts",note_ru:"Отшелушивающий тоник с BHA для пор и высыпаний"},
+  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"",for:["acne","oily"],note:"للحبوب والعيوب",note_en:"For blemishes and breakouts",note_ru:"Средство против несовершенств и высыпаний"},
+  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"",for:["dry","normal","sensitive"],note:"مرطب خفيف بالسيراميد",note_en:"Lightweight moisturizer with ceramides",note_ru:"Лёгкий увлажняющий лосьон с церамидами"},
+  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"",for:["oily","combo","normal"],note:"جل مرطب خفيف بحمض الهيالورونيك",note_en:"Lightweight water gel with hyaluronic acid",note_ru:"Лёгкий гель-увлажнитель с гиалуроновой кислотой"},
+  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"",for:["sensitive","dry"],note:"يهدئ ويرمم البشرة المتهيجة",note_en:"Soothes and repairs irritated skin",note_ru:"Успокаивает и восстанавливает раздражённую кожу"},
+  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"",for:["all"],note:"واقي شمس عالي الحماية",note_en:"High-protection sunscreen",note_ru:"Солнцезащитное средство с высокой защитой"},
+  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"",for:["dry","normal","combo","sensitive"],note:"واقي شمس كوري خفيف",note_en:"Lightweight Korean sunscreen",note_ru:"Лёгкий корейский солнцезащитный крем"},
+  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"",for:["dark","aging"],note:"للتصبغات",note_en:"For hyperpigmentation",note_ru:"От пигментации"},
+  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"",for:["aging","acne"],note:"ريتينول للخطوط الدقيقة (مساءً فقط)",note_en:"Retinol for fine lines (evening only)",note_ru:"Ретинол от мелких морщин (только вечером)"}
 ];
+function prodNote(p){const l=getLang();return l==="en"?p.note_en:l==="ru"?p.note_ru:p.note;}
 
 const TIPS = [
-  "واقي الشمس أهم خطوة في الروتين، حتى لو كان الجو غائماً أو كنتِ داخل البيت.",
-  "اغسلي وجهك مرتين يومياً فقط؛ الغسل الزائد يجفف البشرة ويزيد الدهون.",
-  "غيّري غطاء الوسادة مرتين أسبوعياً لتقليل الحبوب.",
-  "لا تعصري الحبوب؛ تترك آثاراً وتزيد الالتهاب.",
-  "جرّبي أي منتج جديد على منطقة صغيرة 24 ساعة قبل استخدامه على الوجه.",
-  "كوني صبورة: النتائج الحقيقية للمنتجات تحتاج 4 إلى 8 أسابيع.",
-  "النوم الكافي والماء يظهران على بشرتك أكثر من أي كريم.",
-  "لا تخلطي أكثر من منتج فعّال (ريتينول + مقشر) في نفس الليلة."
+  {ar:"واقي الشمس أهم خطوة في الروتين، حتى لو كان الجو غائماً أو كنتِ داخل البيت.",
+   en:"Sunscreen is the most important step in your routine, even on cloudy days or indoors.",
+   ru:"Солнцезащитный крем — главный шаг ухода даже в пасмурную погоду и дома."},
+  {ar:"اغسلي وجهك مرتين يومياً فقط؛ الغسل الزائد يجفف البشرة ويزيد الدهون.",
+   en:"Wash your face only twice a day; overwashing dries skin and increases oil.",
+   ru:"Умывайте лицо только дважды в день: частое умывание сушит кожу и усиливает жирность."},
+  {ar:"غيّري غطاء الوسادة مرتين أسبوعياً لتقليل الحبوب.",
+   en:"Change your pillowcase twice a week to reduce breakouts.",
+   ru:"Меняйте наволочку дважды в неделю, чтобы уменьшить высыпания."},
+  {ar:"لا تعصري الحبوب؛ تترك آثاراً وتزيد الالتهاب.",
+   en:"Don't squeeze pimples; it leaves marks and worsens inflammation.",
+   ru:"Не выдавливайте высыпания — это оставляет следы и усиливает воспаление."},
+  {ar:"جرّبي أي منتج جديد على منطقة صغيرة 24 ساعة قبل استخدامه على الوجه.",
+   en:"Patch-test any new product on a small area for 24 hours before applying to your face.",
+   ru:"Сделайте тест на небольшом участке за 24 часа до нанесения нового средства на лицо."},
+  {ar:"كوني صبورة: النتائج الحقيقية للمنتجات تحتاج 4 إلى 8 أسابيع.",
+   en:"Be patient: real results from skincare products take 4 to 8 weeks.",
+   ru:"Будьте терпеливы: заметный результат от ухода появляется через 4–8 недель."},
+  {ar:"النوم الكافي والماء يظهران على بشرتك أكثر من أي كريم.",
+   en:"Enough sleep and water show on your skin more than any cream.",
+   ru:"Полноценный сон и вода отражаются на коже сильнее любого крема."},
+  {ar:"لا تخلطي أكثر من منتج فعّال (ريتينول + مقشر) في نفس الليلة.",
+   en:"Don't mix multiple strong actives (retinol + exfoliant) on the same night.",
+   ru:"Не смешивайте несколько сильных активов (ретинол + пилинг) в один вечер."}
 ];
 
 const ROUTINE = [
-  {id:"am-clean",t:"☀️ غسول صباحي"},{id:"am-moist",t:"☀️ مرطب"},{id:"am-spf",t:"☀️ واقي شمس"},
-  {id:"pm-clean",t:"🌙 تنظيف المساء"},{id:"pm-treat",t:"🌙 سيروم / علاج"},{id:"pm-moist",t:"🌙 مرطب"}
+  {id:"am-clean",ar:"☀️ غسول صباحي",en:"☀️ Morning Cleanser",ru:"☀️ Утреннее очищение"},
+  {id:"am-moist",ar:"☀️ مرطب",en:"☀️ Moisturizer",ru:"☀️ Увлажняющий крем"},
+  {id:"am-spf",ar:"☀️ واقي شمس",en:"☀️ Sunscreen",ru:"☀️ Солнцезащитный крем"},
+  {id:"pm-clean",ar:"🌙 تنظيف المساء",en:"🌙 Evening Cleanse",ru:"🌙 Вечернее очищение"},
+  {id:"pm-treat",ar:"🌙 سيروم / علاج",en:"🌙 Serum / Treatment",ru:"🌙 Сыворотка / уход"},
+  {id:"pm-moist",ar:"🌙 مرطب",en:"🌙 Moisturizer",ru:"🌙 Увлажняющий крем"}
 ];
+function routineText(r){const l=getLang();return r[l]||r.ar;}
 
 /* ================= أدوات ================= */
 const $ = id => document.getElementById(id);
@@ -549,7 +1024,8 @@ function enterApp(user){
   $("user-badge").textContent="👤 "+user.name;
   $("settings-username").value=user.name; $("settings-email").value=user.email;
   const h=new Date().getHours();
-  $("home-greeting").textContent=(h<12?"صباح الخير":h<18?"طاب يومك":"مساء الخير")+" "+user.name+" 🌸";
+  const g=h<12?tr("greet_morn"):h<18?tr("greet_aft"):tr("greet_eve");
+  $("home-greeting").textContent=g+" "+user.name+" 🌸";
   refreshStats();
 }
 function handleLogin(e){
@@ -557,14 +1033,14 @@ function handleLogin(e){
   const email=$("login-email").value.trim(), pass=$("login-pass").value;
   const saved=ls("dermaUser",null);
   if(saved&&saved.email===email&&saved.password===pass) enterApp(saved);
-  else alert("بيانات الدخول غير صحيحة. أنشئي حساباً أولاً.");
+  else alert(getLang()==="en"?"Invalid login details. Please create an account first.":getLang()==="ru"?"Неверные данные входа. Сначала создайте аккаунт.":"بيانات الدخول غير صحيحة. أنشئي حساباً أولاً.");
 }
 function handleSignUp(e){
   e.preventDefault();
   const user={name:$("signup-name").value.trim(),email:$("signup-email").value.trim(),password:$("signup-pass").value};
-  localStorage.setItem("dermaUser",JSON.stringify(user)); enterApp(user); toast("تم إنشاء الحساب بنجاح 🌸");
+  localStorage.setItem("dermaUser",JSON.stringify(user)); enterApp(user); toast(getLang()==="en"?"Account created 🌸":getLang()==="ru"?"Аккаунт создан 🌸":"تم إنشاء الحساب بنجاح 🌸");
 }
-function logout(){stopCamera();stopListening();currentUser=null;$("auth-screen").style.display="flex";}
+function logout(){stopCamera();stopListening();currentUser=null;$("auth-screen").style.display="flex";applyLanguage();}
 
 /* ================= التنقل ================= */
 function showSection(id){
@@ -582,13 +1058,13 @@ function changeTheme(t){document.body.className="theme-"+t;localStorage.setItem(
 function saveSettings(){
   const name=$("settings-username").value.trim(), email=$("settings-email").value.trim();
   if(currentUser){currentUser.name=name;currentUser.email=email;localStorage.setItem("dermaUser",JSON.stringify(currentUser));$("user-badge").textContent="👤 "+name;}
-  toast("تم حفظ الإعدادات ✅");
+  toast(tr("toast_saved"));
 }
 
 /* ================= السجل ================= */
 function renderHistory(){
   const list=$("history-list"); list.innerHTML="";
-  if(!historyLogs.length){list.innerHTML='<p style="color:#999;font-size:.85rem">لا يوجد سجل بعد.</p>';return;}
+  if(!historyLogs.length){list.innerHTML='<p style="color:#999;font-size:.85rem">'+escapeHtml(tr("hist_empty"))+'</p>';return;}
   historyLogs.forEach(en=>{
     const item=document.createElement("div");
     item.style.cssText="background:#fafafa;padding:12px;border-radius:8px;border-right:4px solid var(--primary-color)";
@@ -598,7 +1074,7 @@ function renderHistory(){
   });
 }
 function addHistoryLog(msg){
-  historyLogs.unshift({message:msg,date:new Date().toLocaleString("ar-SA")});
+  historyLogs.unshift({message:msg,date:new Date().toLocaleString(tr("locale"))});
   historyLogs=historyLogs.slice(0,100);
   localStorage.setItem("dermaHistory",JSON.stringify(historyLogs)); renderHistory();
 }
@@ -618,20 +1094,20 @@ function renderWater(){
 function addWater(n){
   const s=waterSettings(), w=waterState(), before=w.cups;
   w.cups=Math.max(0,w.cups+n); localStorage.setItem("dermaWater",JSON.stringify(w)); renderWater();
-  if(before<s.goal && w.cups>=s.goal){toast("🎉 وصلتِ لهدف الماء اليوم!");addHistoryLog("أكملتِ هدف شرب الماء ("+s.goal+" أكواب)");}
+  if(before<s.goal && w.cups>=s.goal){toast(tr("toast_water_goal"));addHistoryLog(tr("toast_water_goal"));}
 }
 function saveWaterSettings(){
   const s={goal:clamp(parseInt($("water-goal").value)||8,1,20),interval:parseInt($("water-interval").value)||60,enabled:$("water-enabled").checked};
   localStorage.setItem("dermaWaterSettings",JSON.stringify(s));
   if(s.enabled && "Notification" in window && Notification.permission==="default") Notification.requestPermission();
   startWaterTimer(); renderWater();
-  toast(s.enabled?"تم تفعيل تذكير الماء 💧":"تم إيقاف التذكير");
+  toast(s.enabled?tr("toast_rem_on"):tr("toast_rem_off"));
 }
 function startWaterTimer(){
   clearInterval(waterTimer); const s=waterSettings(); if(!s.enabled) return;
   waterTimer=setInterval(()=>{
     const w=waterState(); if(w.cups>=s.goal) return;
-    const msg="💧 وقت شرب الماء! شربتِ "+w.cups+" من "+s.goal+" أكواب";
+    const msg="💧 "+w.cups+" / "+s.goal+" "+tr("cup_word");
     toast(msg); beep();
     if("Notification" in window && Notification.permission==="granted") new Notification("DermaSenseAI",{body:msg});
   },s.interval*60000);
@@ -651,25 +1127,30 @@ function renderRoutine(){
   const log=routineLog(), done=log[todayKey()]||[], box=$("routine-list"); box.innerHTML="";
   ROUTINE.forEach(r=>{
     const d=document.createElement("div"); d.className="check-item"+(done.includes(r.id)?" done":"");
-    d.innerHTML=`<span>${done.includes(r.id)?"✅":"⬜"}</span><span>${escapeHtml(r.t)}</span>`;
+    d.innerHTML=`<span>${done.includes(r.id)?"✅":"⬜"}</span><span>${escapeHtml(routineText(r))}</span>`;
     d.addEventListener("click",()=>toggleRoutine(r.id)); box.appendChild(d);
   });
   const st=computeStreak();
-  $("streak-tag").textContent="🔥 "+st+" يوم"; $("st-streak").textContent=st;
-  $("routine-msg").textContent=done.length>=ROUTINE.length?"ممتاز! أنهيتِ روتين اليوم كامل 🌟":"أنجزتِ "+done.length+" من "+ROUTINE.length;
+  $("streak-tag").textContent="🔥 "+st+" "+tr("day_word"); $("st-streak").textContent=st;
+  $("routine-msg").textContent = done.length>=ROUTINE.length
+    ? tr("routine_done")
+    : tr("routine_prog").replace("{done}",done.length).replace("{total}",ROUTINE.length);
 }
 function toggleRoutine(id){
   const log=routineLog(), k=todayKey(), arr=log[k]||[], i=arr.indexOf(id);
   if(i>=0) arr.splice(i,1); else arr.push(id);
   log[k]=arr; localStorage.setItem("dermaRoutine",JSON.stringify(log)); renderRoutine();
-  if(arr.length===ROUTINE.length){toast("🔥 أكملتِ روتين اليوم!");addHistoryLog("أكملتِ الروتين اليومي");}
+  if(arr.length===ROUTINE.length){toast(tr("toast_routine_done"));addHistoryLog(tr("toast_routine_done"));}
 }
 
 /* ================= الرئيسية ================= */
 function refreshStats(){
   $("st-scans").textContent=ls("dermaScans",0)||0; $("st-streak").textContent=computeStreak(); renderWater();
 }
-function loadTip(){const d=new Date();$("tip-of-day").textContent="💡 "+TIPS[(d.getFullYear()*366+d.getMonth()*31+d.getDate())%TIPS.length];}
+function loadTip(){
+  const d=new Date(), t=TIPS[(d.getFullYear()*366+d.getMonth()*31+d.getDate())%TIPS.length], l=getLang();
+  $("tip-of-day").textContent=tr("tip_prefix")+(t[l]||t.ar);
+}
 
 /* ================= الأطباء + المحادثة ================= */
 let activeDoc=null, speakOn=false, recognition=null, listening=false;
@@ -678,9 +1159,9 @@ function loadDoctors(){
   doctors.forEach((d,i)=>{
     const card=document.createElement("div"); card.className="doctor-card";
     card.innerHTML=`<div class="doc-avatar">${d.emoji}</div>
-      <div style="flex:1"><h4>${escapeHtml(d.name)}</h4><small style="color:#888">${escapeHtml(d.specialty)}</small>
+      <div style="flex:1"><h4>${escapeHtml(docName(d))}</h4><small style="color:#888">${escapeHtml(docSpec(d))}</small>
       <div class="stars">⭐ ${d.rating}</div></div>
-      <button class="btn-primary">💬 محادثة</button>`;
+      <button class="btn-primary">${escapeHtml(tr("btn_chat"))}</button>`;
     card.querySelector("button").addEventListener("click",()=>openChat(i)); c.appendChild(card);
   });
 }
@@ -688,9 +1169,15 @@ const chatKey=()=>"dermaChat_"+activeDoc;
 function chatHistory(){return ls(chatKey(),[]);}
 function openChat(i){
   activeDoc=i; const d=doctors[i];
-  $("chat-avatar").textContent=d.emoji; $("chat-name").textContent=d.name; $("chat-spec").textContent=d.specialty;
+  $("chat-avatar").textContent=d.emoji; $("chat-name").textContent=docName(d); $("chat-spec").textContent=docSpec(d);
   if(!chatHistory().length){
-    pushMsg("assistant","أهلاً "+(currentUser?currentUser.name:"")+" 🌸 أنا "+d.name+" (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟");
+    const uName=currentUser?currentUser.name:"";
+    const greeting = getLang()==="en"
+      ? `Hello ${uName} 🌸 I'm ${docName(d)} (AI skincare assistant). How can I help? Tell me when it started and what products you use.`
+      : getLang()==="ru"
+      ? `Здравствуйте, ${uName} 🌸 Я ${docName(d)} (ИИ-помощник по уходу за кожей). Чем я могу помочь? Расскажите, когда это началось и какие средства вы используете.`
+      : `أهلاً ${uName} 🌸 أنا ${docName(d)} (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟`;
+    pushMsg("assistant",greeting);
   }
   renderChat();
   showSection("chat");
@@ -707,7 +1194,7 @@ function clearChat(){localStorage.removeItem(chatKey());openChat(activeDoc);}
 function toggleSpeak(){speakOn=!speakOn;$("speak-toggle").textContent=speakOn?"🔊":"🔇";if(!speakOn&&window.speechSynthesis)speechSynthesis.cancel();}
 function speak(text){
   if(!speakOn||!window.speechSynthesis) return;
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="ar-SA"; speechSynthesis.speak(u);
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=tr("speechLang"); speechSynthesis.speak(u);
 }
 async function sendChat(){
   const inp=$("chat-text"), text=inp.value.trim(); if(!text||activeDoc===null) return;
@@ -717,22 +1204,45 @@ async function sendChat(){
   let reply;
   try{reply=await askDoctor(doctors[activeDoc],chatHistory(),text);}catch(e){reply=localDoctorReply(text);}
   pushMsg("assistant",reply); speak(reply);
-  addHistoryLog("محادثة مع "+doctors[activeDoc].name);
+  addHistoryLog(docName(doctors[activeDoc]));
 }
 async function askDoctor(doc,history,text){
   if(!CONFIG.API_BASE){await new Promise(r=>setTimeout(r,700));return localDoctorReply(text);}
   const res=await fetch(CONFIG.API_BASE+CONFIG.DOCTOR_ENDPOINT,{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({doctor:{name:doc.name,specialty:doc.specialty},messages:history,skinProfile:ls("dermaLastScan",null)})
+    body:JSON.stringify({doctor:{name:docName(doc),specialty:docSpec(doc)},messages:history,skinProfile:ls("dermaLastScan",null),lang:getLang()})
   });
   if(!res.ok) throw new Error("bad response");
   const data=await res.json(); return data.reply;
 }
-/* ردود محلية (تشتغل بدون سيرفر) */
 function localDoctorReply(text){
-  const red=/(نزيف|تورم|حمى|حرارة|صديد|صعوبة.*(تنفس|بلع)|ينتشر|انتشار سريع|ألم شديد|التهاب شديد|حساسية شديدة|العين|عيني)/;
-  if(red.test(text)) return "⚠️ الأعراض اللي وصفتيها قد تحتاج تقييم طبي مباشر. أنصحك بمراجعة طبيب جلدية أو الطوارئ بأقرب وقت، ولا تعتمدي على المحادثة هنا في هذي الحالة.";
-  const scan=ls("dermaLastScan",null), rules=[
+  const l=getLang();
+  const red=/(نزيف|تورم|حمى|حرارة|صديد|صعوبة.*(تنفس|بلع)|ينتشر|انتشار سريع|ألم شديد|التهاب شديد|حساسية شديدة|العين|عيني|bleed|swelling|fever|pus|breath|spread|severe|eye|отёк|отек|гной|дыхан|температур|сильн.*боль|глаз)/i;
+  if(red.test(text)){
+    return l==="en"?"⚠️ These symptoms may require in-person medical evaluation. Please see a dermatologist or urgent care promptly."
+      :l==="ru"?"⚠️ Эти симптомы могут требовать очного осмотра врача. Пожалуйста, обратитесь к дерматологу или в неотложную помощь."
+      :"⚠️ الأعراض اللي وصفتيها قد تحتاج تقييم طبي مباشر. أنصحك بمراجعة طبيب جلدية أو الطوارئ بأقرب وقت، ولا تعتمدي على المحادثة هنا في هذي الحالة.";
+  }
+  const scan=ls("dermaLastScan",null);
+  const rules = l==="en" ? [
+    [/(acne|pimple|breakout)/i,"For breakouts: use a gentle cleanser twice daily, 2% salicylic acid twice a week at first, niacinamide, light moisturizer, and sunscreen. Never squeeze breakouts; see a doctor if painful/cystic or no improvement after 8 weeks."],
+    [/(dry|flak)/i,"For dryness: use a cream cleanser, hyaluronic acid on damp skin, then a ceramide moisturizer. Avoid hot water and exfoliants for now."],
+    [/(oil|shine|pore)/i,"For oily skin: gentle foaming cleanser, niacinamide, and a light gel moisturizer. Don't skip moisturizer as dehydration can trigger more oil."],
+    [/(sensit|red|irritat|burn)/i,"For sensitivity: keep it simple (gentle cleanser + soothing moisturizer + sunscreen), pause actives temporarily, and patch-test new products."],
+    [/(pigment|spot|dark|melasma)/i,"For pigmentation: daily sunscreen is key, paired with alpha arbutin or vitamin C. Results take 8–12 weeks; consult a doctor for stubborn melasma."],
+    [/(retinol|retinoid)/i,"Retinol: start low twice a week at night on dry skin, don't combine with exfoliants the same night, and avoid during pregnancy or breastfeeding."],
+    [/(sun|spf|screen)/i,"Apply SPF 50 every morning and reapply every 2 hours during direct sun exposure."],
+    [/(line|wrinkle|aging)/i,"For fine lines: retinol at night, vitamin C in the morning, daily sunscreen, and good hydration."]
+  ] : l==="ru" ? [
+    [/(акне|прыщ|высыпани)/i,"При высыпаниях: мягкое умывание дважды в день, салициловая кислота 2% 2 раза в неделю на старте, ниацинамид, лёгкий увлажняющий крем и SPF. Не выдавливайте высыпания и обратитесь к врачу при болезненных элементах или отсутствии эффекта через 8 недель."],
+    [/(сух|шелуш)/i,"При сухости: кремовое очищение, гиалуроновая кислота на влажную кожу и крем с церамидами. Избегайте горячей воды и кислот на время восстановления."],
+    [/(жирн|блеск|пор)/i,"Для жирной кожи: мягкая пенка, ниацинамид и лёгкий гель-крем. Не отказывайтесь от увлажнения, чтобы кожа не компенсировала сухость себумом."],
+    [/(чувствит|покрасн|раздраж|жжен)/i,"При чувствительности: минимум средств (мягкое очищение + успокаивающий крем + SPF), временно уберите активы и делайте патч-тест новинок."],
+    [/(пигмент|пятн|темн|мелазм)/i,"При пигментации: ежедневный SPF обязателен, плюс альфа-арбутин или витамин С. Эффект проявляется за 8–12 недель; при выраженной пигментации обратитесь к врачу."],
+    [/(ретинол|ретиноид)/i,"Ретинол: начинайте с низкой концентрации 2 раза в неделю вечером на сухую кожу, не сочетайте с пилингами в один вечер и не используйте при беременности и ГВ."],
+    [/(солнц|spf|защит)/i,"Наносите SPF 50 каждое утро и обновляйте каждые 2 часа при пребывании на солнце."],
+    [/(морщин|возраст)/i,"От мелких морщин: ретинол вечером, витамин С утром, ежедневный SPF и хорошее увлажнение."]
+  ] : [
     [/(حبوب|حب الشباب|بثور|أكن)/,"بالنسبة للحبوب: غسول لطيف مرتين يومياً، وحمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ونياسيناميد، ومرطب خفيف، وواقي شمس. لا تعصريها أبداً. إذا كانت مؤلمة أو متكيسة أو ما تحسنت بعد 8 أسابيع فلازم طبيب."],
     [/(جاف|جفاف|تقشر)/,"للجفاف: غسول كريمي، سيروم هيالورونيك على بشرة رطبة، ثم مرطب فيه سيراميد. قلّلي الماء الساخن وتجنبي المقشرات حالياً."],
     [/(دهن|لمعان|مسام)/,"للدهنية: غسول رغوي لطيف، نياسيناميد، ومرطب جل خفيف. لا تتركين المرطب نهائياً لأن هذا يزيد إفراز الدهون."],
@@ -742,16 +1252,23 @@ function localDoctorReply(text){
     [/(شمس|spf|واقي)/,"واقي الشمس SPF 50 كل صباح، وجددي كل ساعتين عند التعرض المباشر للشمس."],
     [/(خطوط|تجاعيد|شيخوخة)/,"للخطوط الدقيقة: ريتينول مساءً، وفيتامين سي صباحاً، وواقي شمس يومياً، وترطيب جيد."]
   ];
-  const tail=scan?"\n\n(نتيجة فحصك الأخير: بشرة "+scan.type+")":"";
+  const tail = scan ? (l==="en"?`
+
+(Last scan: ${scan.type})`:l==="ru"?`
+
+(Последняя проверка: ${scan.type})`:`
+
+(نتيجة فحصك الأخير: بشرة ${scan.type})`) : "";
   for(const [re,ans] of rules) if(re.test(text)) return ans+tail;
-  return "ممكن توضحين أكثر؟ مثلاً: من متى المشكلة؟ في أي مكان بالوجه؟ هل في حكة أو ألم؟ وإيش المنتجات اللي تستخدمينها حالياً؟"+tail;
+  return (l==="en"?"Could you share more details? For example: when did it start, where on the face, is there itching or pain, and what products are you using?"
+    :l==="ru"?"Уточните, пожалуйста: когда появилась проблема, в какой зоне лица, есть ли зуд или боль и какими средствами вы пользуетесь?"
+    :"ممكن توضحين أكثر؟ مثلاً: من متى المشكلة؟ في أي مكان بالوجه؟ هل في حكة أو ألم؟ وإيش المنتجات اللي تستخدمينها حالياً؟")+tail;
 }
-/* الميكروفون */
 function toggleMic(){listening?stopListening():startListening();}
 function startListening(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert("المتصفح لا يدعم التعرف على الصوت. جرّبي Chrome.");return;}
-  recognition=new SR(); recognition.lang="ar-SA"; recognition.interimResults=false;
+  if(!SR){alert(getLang()==="en"?"Browser does not support speech recognition. Try Chrome.":getLang()==="ru"?"Браузер не поддерживает распознавание речи. Попробуйте Chrome.":"المتصفح لا يدعم التعرف على الصوت. جرّبي Chrome.");return;}
+  recognition=new SR(); recognition.lang=tr("speechLang"); recognition.interimResults=false;
   recognition.onresult=e=>{$("chat-text").value=e.results[0][0].transcript; stopListening(); sendChat();};
   recognition.onerror=()=>stopListening(); recognition.onend=()=>stopListening();
   recognition.start(); listening=true; $("mic-btn").classList.add("rec");
@@ -765,12 +1282,12 @@ function stopListening(){
 function productCardHTML(p){
   const disc=Math.round(p.price*0.5);
   const visual=p.img?`<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.parentNode.textContent='${p.icon}'">`:p.icon;
-  return `<span class="discount-badge">خصم 50%</span>
+  return `<span class="discount-badge">${escapeHtml(tr("discount_badge"))}</span>
     <div class="product-visual-box">${visual}</div>
     <small>${escapeHtml(p.brand)}</small><strong style="font-size:.88rem">${escapeHtml(p.name)}</strong>
-    <small>${escapeHtml(p.note)}</small>
+    <small>${escapeHtml(prodNote(p))}</small>
     <p><del>${p.price} SAR</del> <strong>${disc} SAR</strong></p>
-    <button class="btn-add">إضافة للسلة</button>`;
+    <button class="btn-add">${escapeHtml(tr("btn_add_cart"))}</button>`;
 }
 function renderProducts(container,list){
   container.innerHTML="";
@@ -784,13 +1301,15 @@ function loadProducts(){
   renderProducts($("store-grid-container"),PRODUCTS.filter(p=>f==="all"||p.cat===f));
   renderProducts($("home-products"),[PRODUCTS[3],PRODUCTS[11],PRODUCTS[9],PRODUCTS[0]]);
   const sel=$("rating-product-select");
-  if(!sel.options.length) sel.innerHTML="<option>اختر المنتج</option>"+PRODUCTS.map(p=>`<option>${escapeHtml(p.name)}</option>`).join("");
+  const prev=sel.value;
+  sel.innerHTML=`<option value="">${escapeHtml(tr("choose_prod"))}</option>`+PRODUCTS.map(p=>`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
+  if(prev) sel.value=prev;
 }
 function saveCart(){localStorage.setItem("dermaCart",JSON.stringify(cart));}
 function addToCart(id){
   const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
   const ex=cart.find(c=>c.id===id); if(ex) ex.qty++; else cart.push({id,qty:1});
-  saveCart(); updateCart(); toast("🛒 أُضيف للسلة: "+p.name);
+  saveCart(); updateCart(); toast(tr("toast_added")+p.name);
 }
 function changeQty(id,d){
   const it=cart.find(c=>c.id===id); if(!it) return;
@@ -801,7 +1320,7 @@ function cartTotal(){return cart.reduce((s,c)=>{const p=PRODUCTS.find(x=>x.id===
 function updateCart(){
   cart=cart.filter(c=>PRODUCTS.some(p=>p.id===c.id));
   const list=$("cart-items-list"); list.innerHTML="";
-  if(!cart.length) list.innerHTML='<p style="color:#999;font-size:.85rem">السلة فارغة.</p>';
+  if(!cart.length) list.innerHTML='<p style="color:#999;font-size:.85rem">'+escapeHtml(tr("cart_empty"))+'</p>';
   cart.forEach(c=>{
     const p=PRODUCTS.find(x=>x.id===c.id); const row=document.createElement("div"); row.className="cart-row";
     row.innerHTML=`<span style="flex:1">${escapeHtml(p.name)}</span>
@@ -815,65 +1334,57 @@ function updateCart(){
 }
 function toggleCartModal(){$("cart-modal").classList.toggle("active");backToCart();}
 function openCheckout(){
-  if(!cart.length){alert("السلة فارغة.");return;}
-  const online=!!CONFIG.API_BASE;
+  if(!cart.length){alert(tr("cart_empty"));return;}
+  const online=false;
   $("pay-online").disabled=!online;
   $("pay-online-box").classList.toggle("disabled",!online);
-  $("online-hint").textContent=online?"تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.":"غير متاح حالياً (يحتاج ربط بوابة دفع).";
-  (online?$("pay-online"):$("pay-cod")).checked=true;
+  $("online-hint").textContent=tr("online_unavail");
+  $("pay-cod").checked=true;
   $("cart-view").style.display="none"; $("checkout-view").style.display="flex";
-  $("cart-title").textContent="💳 إتمام الطلب"; $("co-total").textContent=cartTotal()+" SAR";
+  $("cart-title").textContent=tr("checkout_modal_title"); $("co-total").textContent=cartTotal()+" SAR";
 }
-function backToCart(){$("cart-view").style.display="block";$("checkout-view").style.display="none";$("cart-title").textContent="🛒 سلة المشتريات";}
+function backToCart(){$("cart-view").style.display="block";$("checkout-view").style.display="none";$("cart-title").textContent=tr("cart_modal_title");}
 async function submitOrder(){
   const customer={name:$("co-name").value.trim(),phone:$("co-phone").value.trim(),city:$("co-city").value.trim(),address:$("co-address").value.trim()};
-  if(!customer.name||!/^05\d{8}$/.test(customer.phone)||!customer.city||!customer.address){alert("عبّي كل البيانات، ورقم الجوال بصيغة 05xxxxxxxx.");return;}
-  const method=document.querySelector('input[name="pay"]:checked').value;
+  if(!customer.name||!/^05\d{8}$/.test(customer.phone)||!customer.city||!customer.address){alert(getLang()==="en"?"Fill all fields; mobile format: 05xxxxxxxx.":getLang()==="ru"?"Заполните все поля; формат номера: 05xxxxxxxx.":"عبّي كل البيانات، ورقم الجوال بصيغة 05xxxxxxxx.");return;}
   const items=cart.map(c=>({id:c.id,qty:c.qty}));
-  const btn=$("co-pay-btn"); btn.disabled=true; btn.textContent="جاري المعالجة...";
+  const btn=$("co-pay-btn"); btn.disabled=true; btn.textContent="...";
   try{
-    if(method==="online"&&CONFIG.API_BASE){
-      const res=await fetch(CONFIG.API_BASE+CONFIG.CHECKOUT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,customer})});
-      const data=await res.json(); if(!data.url) throw new Error("no url");
-      addHistoryLog("بدء دفع إلكتروني بقيمة "+cartTotal()+" SAR");
-      window.location.href=data.url;
-    }else{
-      const orders=ls("dermaOrders",[]); orders.unshift({items,customer,total:cartTotal(),method:"cod",date:new Date().toISOString()});
-      localStorage.setItem("dermaOrders",JSON.stringify(orders));
-      addHistoryLog("طلب دفع عند الاستلام بقيمة "+cartTotal()+" SAR");
-      cart=[]; saveCart(); updateCart(); toggleCartModal(); toast("✅ تم استلام طلبك! سنتواصل معك لتأكيده.");
-    }
-  }catch(e){alert("حصل خطأ أثناء إتمام الطلب، حاولي مرة ثانية.");}
-  finally{btn.disabled=false;btn.textContent="تأكيد الطلب";}
+    const orders=ls("dermaOrders",[]); orders.unshift({items,customer,total:cartTotal(),method:"cod",date:new Date().toISOString()});
+    localStorage.setItem("dermaOrders",JSON.stringify(orders));
+    addHistoryLog(tr("pay_cod")+": "+cartTotal()+" SAR");
+    cart=[]; saveCart(); updateCart(); toggleCartModal(); toast(tr("toast_order_ok"));
+  }catch(e){alert(getLang()==="en"?"Error completing order. Please try again.":getLang()==="ru"?"Ошибка при оформлении заказа. Попробуйте снова.":"حصل خطأ أثناء إتمام الطلب، حاولي مرة ثانية.");}
+  finally{btn.disabled=false;btn.textContent=tr("btn_confirm_order");}
 }
 function submitProductFeedback(){
   const product=$("rating-product-select").value, opinion=$("rating-opinion").value, notes=$("rating-notes").value.trim();
-  if(!notes||product.startsWith("اختر")){alert("اختاري المنتج واكتبي ملاحظاتك.");return;}
-  $("feedback-alert").textContent="شكراً لك! تم تسجيل تقييمك.";
-  addHistoryLog("تقييم المنتج: "+product+" - "+opinion); $("rating-notes").value="";
+  if(!notes||!product){alert(getLang()==="en"?"Select a product and write your notes.":getLang()==="ru"?"Выберите товар и напишите комментарий.":"اختاري المنتج واكتبي ملاحظاتك.");return;}
+  $("feedback-alert").textContent=getLang()==="en"?"Thank you! Your review was recorded.":getLang()==="ru"?"Спасибо! Ваш отзыв сохранён.":"شكراً لك! تم تسجيل تقييمك.";
+  addHistoryLog(product+" - "+opinion); $("rating-notes").value="";
 }
 
-/* ================= فحص الوجه ================= */
+/* ================= فحص الوجه المربوط بنموذج ML ================= */
 async function loadModels(){
   try{
     await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights");
-    modelsReady=true; scanStatus("النظام جاهز ✅ افتحي الكاميرا أو ارفعي صورة.");
-  }catch(e){scanStatus("تعذر تحميل نموذج كشف الوجه. سيتم التحليل بدون كشف الوجه.");}
+    modelsReady=true; scanStatus(tr("scan_ready"));
+  }catch(e){scanStatus(tr("scan_no_face_model"));}
 }
 async function startCamera(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح لا يدعم الكاميرا، أو الصفحة ليست على HTTPS/localhost.");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert(getLang()==="en"?"Camera not supported or page is not on HTTPS/localhost.":getLang()==="ru"?"Камера не поддерживается или страница открыта не через HTTPS/localhost.":"المتصفح لا يدعم الكاميرا، أو الصفحة ليست على HTTPS/localhost.");return;}
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720}},audio:false});
     $("scan-video").srcObject=stream; $("video-wrap").classList.add("show"); $("camera-controls").style.display="flex"; $("img-wrap").classList.remove("show");
-    scanStatus("وجّهي وجهك للكاميرا في إضاءة طبيعية وبدون مكياج، ثم اضغطي التقاط.");
-  }catch(e){alert("لم يتم السماح بالوصول للكاميرا. فعّلي الإذن من إعدادات المتصفح.");}
+    scanStatus(tr("scan_cam_guide"));
+  }catch(e){alert(getLang()==="en"?"Camera access denied. Enable permission in browser settings.":getLang()==="ru"?"Доступ к камере запрещён. Разрешите его в настройках браузера.":"لم يتم السماح بالوصول للكاميرا. فعّلي الإذن من إعدادات المتصفح.");}
 }
 function stopCamera(){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   $("video-wrap").classList.remove("show"); $("camera-controls").style.display="none";
 }
 function captureAndAnalyze(){
-  const v=$("scan-video"); if(!v.videoWidth){alert("الكاميرا لم تجهز بعد.");return;}
+  const v=$("scan-video"); if(!v.videoWidth){alert(getLang()==="en"?"Camera is not ready yet.":getLang()==="ru"?"Камера ещё не готова.":"الكاميرا لم تجهز بعد.");return;}
   const c=$("work-canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
   const ctx=c.getContext("2d"); ctx.translate(c.width,0); ctx.scale(-1,1); ctx.drawImage(v,0,0);
   const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=c.toDataURL("image/jpeg",.9);
@@ -884,7 +1395,7 @@ function loadImageFile(e){
   const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=URL.createObjectURL(f); $("img-wrap").classList.add("show");
 }
 async function analyzeImage(img){
-  scanStatus("جاري التحليل...");
+  scanStatus(tr("scan_analyzing"));
   const c=$("work-canvas"), W=img.naturalWidth, H=img.naturalHeight; c.width=W; c.height=H;
   const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,W,H);
   let box={x:W*.3,y:H*.25,w:W*.4,h:H*.45};
@@ -892,7 +1403,7 @@ async function analyzeImage(img){
     try{
       const det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5}));
       if(det){const b=det.box;box={x:b.x+b.width*.2,y:b.y+b.height*.25,w:b.width*.6,h:b.height*.55};}
-      else{scanStatus("لم يتم اكتشاف وجه واضح. جرّبي صورة أوضح وبإضاءة أفضل.");return;}
+      else{scanStatus(tr("scan_no_face"));return;}
     }catch(e){}
   }
   const data=ctx.getImageData(Math.max(0,box.x|0),Math.max(0,box.y|0),Math.max(1,box.w|0),Math.max(1,box.h|0)).data;
@@ -903,65 +1414,121 @@ async function analyzeImage(img){
   }
   const meanL=sumL/n, std=Math.sqrt(Math.max(0,sumSq/n-meanL*meanL));
   const oil=clamp((bright/n)*600,0,100), red=clamp((sumR/n-15)*2.2,0,100), dry=clamp((std-25)*2.2,0,100);
-  let type;
-  if(oil>55&&dry<45) type="دهنية"; else if(oil>35&&dry>=45) type="مختلطة";
-  else if(dry>55&&oil<30) type="جافة"; else if(red>55) type="حساسة / متهيجة"; else type="عادية";
-  showResult(type,{oil,red,dry}); scanStatus("تم التحليل ✅");
+
+  const res=await fetch(CONFIG.API_BASE+CONFIG.PREDICT_ENDPOINT,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      metrics:{oil,red,dry},
+      age:parseInt($("scan-age").value)||null,
+      sensitive:$("scan-sensitivity").value==="yes",
+      concern:$("scan-concern").value
+    })
+  });
+  if(!res.ok) throw new Error("ML API error");
+  const mlData=await res.json();
+  const type=mlData.skin_type_ar||mlData.skin_type_en;
+
+  showResult(type,{oil,red,dry},mlData.model_used);
+  scanStatus(tr("scan_done")+(mlData.model_used?" ("+mlData.model_used+")":""));
 }
 
-/* جدول أسبوعي حسب النتيجة */
+function normalizeSkinKey(raw){
+  const s=String(raw||"").toLowerCase();
+  if(s.includes("oily")||s.includes("دهن")||s.includes("жирн")) return "oily";
+  if(s.includes("dry")||s.includes("جاف")||s.includes("сух")) return "dry";
+  if(s.includes("combo")||s.includes("comb")||s.includes("مختلط")||s.includes("комбин")) return "combo";
+  if(s.includes("sens")||s.includes("حساس")||s.includes("чувств")) return "sensitive";
+  return "normal";
+}
+function localizeSkinType(raw){
+  const k=normalizeSkinKey(raw);
+  const map=I18N[getLang()].skin_types;
+  return (map && map[k]) || raw;
+}
+
+/* جدول الروتين اليومي حسب النتيجة */
 function buildSchedule(tags,sensitive){
-  const days=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+  const periods=I18N[getLang()].periods;
   const oily=tags.includes("oily")||tags.includes("acne")||tags.includes("combo");
   const dry=tags.includes("dry"), aging=tags.includes("aging"), dark=tags.includes("dark");
-  const am = dry ? "غسول كريمي ← سيروم هيالورونيك ← مرطب ← واقي شمس"
-           : oily ? "غسول رغوي ← نياسيناميد ← مرطب جل ← واقي شمس"
-           : "غسول لطيف ← مرطب ← واقي شمس";
-  const rest = dry||sensitive ? "تنظيف لطيف ← سيروم ترطيب ← مرطب غني" : "تنظيف ← سيروم ترطيب/نياسيناميد ← مرطب";
-  const exf = "تنظيف ← مقشر BHA (بعد الشطف) ← مرطب";
-  const ret = "تنظيف ← ريتينول (كمية صغيرة) ← مرطب";
-  const brt = "تنظيف ← "+(dark?"ألفا أربوتين":"سيروم مرطب")+" ← مرطب";
+  const am = dry ? tr("am_dry") : oily ? tr("am_oily") : tr("am_other");
+  const rest = dry||sensitive ? tr("pm_rest_ds") : tr("pm_rest");
+  const exf = tr("pm_exf");
+  const ret = tr("pm_ret");
+  const brt = dark ? tr("pm_brt_dark") : tr("pm_brt_other");
   const wantExf = oily && !sensitive, wantRet = (aging||tags.includes("acne")) && !sensitive;
-  const rows=days.map((d,i)=>{
-    let pm=rest, special=false;
-    if(wantExf && (i===0||i===3)){pm=exf;special=true;}
-    else if(wantRet && (i===1||i===4)){pm=ret;special=true;}
-    else if(dark && (i===2||i===5)){pm=brt;}
-    else if(i===6){pm="ماسك مرطب أو راحة للبشرة ← مرطب";}
-    return `<tr><td><b>${d}</b></td><td>${am}</td><td class="${special?"special":""}">${pm}</td></tr>`;
-  });
-  return `<thead><tr><th>اليوم</th><th>☀️ صباحاً</th><th>🌙 مساءً</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+
+  let eveStep = rest, eveSpecial = false;
+  if(wantExf){eveStep = exf; eveSpecial = true;}
+  else if(wantRet){eveStep = ret; eveSpecial = true;}
+  else if(dark){eveStep = brt;}
+
+  const rowsData = [
+    {p:periods[0], r:am, special:false},
+    {p:periods[1], r:tr("mid_day"), special:false},
+    {p:periods[2], r:tr("aft_care"), special:false},
+    {p:periods[3], r:eveStep, special:eveSpecial},
+    {p:periods[4], r:tr("pm_sleep"), special:false}
+  ];
+  const rows = rowsData.map(x=>`<tr><td><b>${escapeHtml(x.p)}</b></td><td class="${x.special?"special":""}">${escapeHtml(x.r)}</td></tr>`);
+  return `<thead><tr><th>${tr("sched_th_period")}</th><th>${tr("sched_th_routine")}</th></tr></thead><tbody>${rows.join("")}</tbody>`;
 }
-function showResult(type,m){
+function showResult(type,m,modelUsed=""){
+  const l=getLang();
+  const key=normalizeSkinKey(type);
+  const displayType=localizeSkinType(type);
   const age=parseInt($("scan-age").value)||0, sensitive=$("scan-sensitivity").value==="yes", concern=$("scan-concern").value;
-  $("res-type").textContent=type; $("m-oil").style.width=m.oil+"%"; $("m-red").style.width=m.red+"%"; $("m-dry").style.width=m.dry+"%";
+  $("res-type").textContent=displayType+(modelUsed?" — "+modelUsed:""); $("m-oil").style.width=m.oil+"%"; $("m-red").style.width=m.red+"%"; $("m-dry").style.width=m.dry+"%";
   const sol=[]; let tags=[];
-  if(type==="دهنية"){sol.push("غسول رغوي لطيف مرتين يومياً، وتجنبي الغسل المفرط.","سيروم نياسيناميد صباحاً لتقليل اللمعان والمسام.","مرطب جل خفيف بدون زيوت.");tags=["oily"];}
-  else if(type==="جافة"){sol.push("غسول كريمي بدون كحول.","سيروم هيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد.","اشربي ماء كفاية وتجنبي الماء الساخن جداً.");tags=["dry"];}
-  else if(type==="مختلطة"){sol.push("غسول متوازن، ومرطب خفيف لمنطقة T ومرطب أغنى للخدين.","نياسيناميد لمنطقة T.");tags=["combo"];}
-  else if(type==="حساسة / متهيجة"){sol.push("روتين مختصر: غسول لطيف + مرطب مهدئ + واقي شمس.","تجنبي المقشرات والعطور القوية حتى تهدأ البشرة.");tags=["sensitive"];}
-  else{sol.push("حافظي على روتين بسيط: غسول، مرطب، وواقي شمس.");tags=["normal"];}
-  if(sensitive&&!tags.includes("sensitive")){tags.push("sensitive");sol.push("بشرتك حساسة: جرّبي أي منتج جديد على منطقة صغيرة أولاً (Patch test).");}
-  if(concern==="acne"){sol.push("للحبوب: حمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ولا تعصري الحبوب.");tags.push("acne");}
-  if(concern==="dark"){sol.push("للتصبغات: ألفا أربوتين أو فيتامين سي مع واقي شمس يومياً.");tags.push("dark");}
-  if(concern==="aging"||age>=35){sol.push("للخطوط الدقيقة: ريتينول بتركيز منخفض مساءً، وتجنبيه في الحمل والرضاعة.");tags.push("aging");}
-  sol.push("واقي شمس SPF 50 كل صباح هو أهم خطوة لكل أنواع البشرة.","اشربي 8 أكواب ماء يومياً (فعّلي تذكير الماء من صفحة الماء والروتين).");
-  if(m.red>70) sol.push("الاحمرار مرتفع في الصورة؛ إذا كان مستمراً أو مع حكة/ألم راجعي طبيب جلدية.");
+
+  if(key==="oily"){
+    sol.push(l==="en"?"Gentle foaming cleanser twice daily; avoid overwashing.":l==="ru"?"Мягкая пенка дважды в день, без чрезмерного умывания.":"غسول رغوي لطيف مرتين يومياً، وتجنبي الغسل المفرط.");
+    sol.push(l==="en"?"Niacinamide serum in the morning to reduce shine and pores.":l==="ru"?"Сыворотка с ниацинамидом утром для уменьшения блеска и пор.":"سيروم نياسيناميد صباحاً لتقليل اللمعان والمسام.");
+    sol.push(l==="en"?"Oil-free lightweight gel moisturizer.":l==="ru"?"Лёгкий гель-крем без масел.":"مرطب جل خفيف بدون زيوت.");
+    tags=["oily"];
+  } else if(key==="dry"){
+    sol.push(l==="en"?"Alcohol-free creamy cleanser.":l==="ru"?"Кремовое очищение без спирта.":"غسول كريمي بدون كحول.");
+    sol.push(l==="en"?"Hyaluronic serum on damp skin followed by ceramide moisturizer.":l==="ru"?"Сыворотка с гиалуроновой кислотой на влажную кожу, затем крем с церамидами.":"سيروم هيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد.");
+    sol.push(l==="en"?"Drink enough water and avoid very hot water.":l==="ru"?"Пейте достаточно воды и избегайте слишком горячей воды.":"اشربي ماء كفاية وتجنبي الماء الساخن جداً.");
+    tags=["dry"];
+  } else if(key==="combo"){
+    sol.push(l==="en"?"Balanced cleanser, lighter moisturizer on T-zone and richer on cheeks.":l==="ru"?"Балансирующее очищение, лёгкий уход в Т-зоне и более питательный на щеках.":"غسول متوازن، ومرطب خفيف لمنطقة T ومرطب أغنى للخدين.");
+    sol.push(l==="en"?"Niacinamide for the T-zone.":l==="ru"?"Ниацинамид для Т-зоны.":"نياسيناميد لمنطقة T.");
+    tags=["combo"];
+  } else if(key==="sensitive"){
+    sol.push(l==="en"?"Minimal routine: gentle cleanser + soothing moisturizer + sunscreen.":l==="ru"?"Минимальный уход: мягкое очищение + успокаивающий крем + SPF.":"روتين مختصر: غسول لطيف + مرطب مهدئ + واقي شمس.");
+    sol.push(l==="en"?"Avoid exfoliants and strong fragrances until calm.":l==="ru"?"Избегайте пилингов и сильных отдушек до успокоения кожи.":"تجنبي المقشرات والعطور القوية حتى تهدأ البشرة.");
+    tags=["sensitive"];
+  } else {
+    sol.push(l==="en"?"Keep a simple routine: cleanser, moisturizer, and sunscreen.":l==="ru"?"Поддерживайте базовый уход: очищение, увлажнение и SPF.":"حافظي على روتين بسيط: غسول، مرطب، وواقي شمس.");
+    tags=["normal"];
+  }
+
+  if(sensitive&&!tags.includes("sensitive")){tags.push("sensitive");sol.push(l==="en"?"Sensitive skin: patch-test new products on a small area first.":l==="ru"?"Чувствительная кожа: сначала протестируйте новое средство на небольшом участке.":"بشرتك حساسة: جرّبي أي منتج جديد على منطقة صغيرة أولاً (Patch test).");}
+  if(concern==="acne"){sol.push(l==="en"?"For acne: 2% salicylic acid twice weekly at first; don't squeeze pimples.":l==="ru"?"При акне: 2% салициловая кислота 2 раза в неделю на старте, не выдавливайте.":"للحبوب: حمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ولا تعصري الحبوب.");tags.push("acne");}
+  if(concern==="dark"){sol.push(l==="en"?"For pigmentation: alpha arbutin or vitamin C with daily sunscreen.":l==="ru"?"При пигментации: альфа-арбутин или витамин С с ежедневным SPF.":"للتصبغات: ألفا أربوتين أو فيتامين سي مع واقي شمس يومياً.");tags.push("dark");}
+  if(concern==="aging"||age>=35){sol.push(l==="en"?"For fine lines: low-strength retinol at night; avoid during pregnancy/breastfeeding.":l==="ru"?"От мелких морщин: ретинол в низкой концентрации вечером; не применять при беременности и ГВ.":"للخطوط الدقيقة: ريتينول بتركيز منخفض مساءً، وتجنبيه في الحمل والرضاعة.");tags.push("aging");}
+  sol.push(l==="en"?"SPF 50 every morning is key for all skin types.":l==="ru"?"SPF 50 каждое утро важен для любого типа кожи.":"واقي شمس SPF 50 كل صباح هو أهم خطوة لكل أنواع البشرة.");
+  sol.push(l==="en"?"Drink 8 cups of water daily (enable reminders in Water & Routine).":l==="ru"?"Пейте 8 стаканов воды в день (включите напоминания во вкладке «Вода и рутина»).":"اشربي 8 أكواب ماء يومياً (فعّلي تذكير الماء من صفحة الماء والروتين).");
+  if(m.red>70) sol.push(l==="en"?"Redness is high in the photo; see a dermatologist if persistent or painful/itchy.":l==="ru"?"Покраснение на фото высокое; обратитесь к дерматологу при сохранении или зуде/боли.":"الاحمرار مرتفع في الصورة؛ إذا كان مستمراً أو مع حكة/ألم راجعي طبيب جلدية.");
   $("res-solutions").innerHTML=sol.map(s=>`<li>${escapeHtml(s)}</li>`).join("");
   $("res-schedule").innerHTML=buildSchedule(tags,sensitive||tags.includes("sensitive"));
+  renderDietRoutine();
   const picks=PRODUCTS.filter(p=>p.for.includes("all")||p.for.some(t=>tags.includes(t))).slice(0,5), box=$("res-products"); box.innerHTML="";
-  picks.forEach(p=>{const b=document.createElement("button");b.className="btn-secondary";b.textContent="➕ "+p.name;b.onclick=()=>{addToCart(p.id);b.disabled=true;};box.appendChild(b);});
+  picks.forEach(p=>{const b=document.createElement("button");b.className="btn-secondary";b.textContent=tr("btn_add_short")+p.name;b.onclick=()=>{addToCart(p.id);b.disabled=true;};box.appendChild(b);});
   $("scan-result").classList.add("show");
   localStorage.setItem("dermaScans",String((ls("dermaScans",0)||0)+1));
-  localStorage.setItem("dermaLastScan",JSON.stringify({type,tags}));
-  addHistoryLog("فحص الوجه: نوع البشرة المتوقع ("+type+")");
+  localStorage.setItem("dermaLastScan",JSON.stringify({type:displayType,rawType:type,modelUsed,tags}));
+  addHistoryLog(displayType);
 }
 
 /* ================= تشغيل ================= */
 window.addEventListener("load",()=>{
   const t=localStorage.getItem("dermaTheme"); if(t) document.body.className="theme-"+t;
-  loadDoctors(); loadProducts(); updateCart(); renderHistory(); loadWaterUI(); renderRoutine(); loadTip(); refreshStats();
-  if(window.faceapi) loadModels(); else scanStatus("تعذر تحميل مكتبة face-api (تحققي من الإنترنت).");
+  applyLanguage();
+  loadWaterUI();
+  if(window.faceapi) loadModels(); else scanStatus(tr("scan_no_face_api"));
 });
 </script>
 </body>
