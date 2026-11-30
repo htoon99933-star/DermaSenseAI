@@ -1,13 +1,29 @@
-from flask import Flask, request, jsonify
+import os
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from ML import BUNDLE, predict_skin_type  # أو derma_service حسب اسم ملفك
+from ML import BUNDLE, predict_skin_type
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 CORS(app)
 
 
 @app.route("/", methods=["GET"])
-def home():
+def serve_index():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+@app.route("/<path:filename>", methods=["GET"])
+def serve_static_files(filename):
+    allowed_files = {"index.html", "style.css", "app.js", "girl.jpg"}
+    if filename in allowed_files and os.path.exists(os.path.join(BASE_DIR, filename)):
+        return send_from_directory(BASE_DIR, filename)
+    return jsonify({"error": "File not found"}), 404
+
+
+@app.route("/api/info", methods=["GET"])
+def api_info():
     return jsonify({
         "service": "DermaSenseAI API",
         "status": "running",
