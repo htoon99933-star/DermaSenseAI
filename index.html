@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DermaSenseAI - Smart Skin Care Dashboard</title>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+:root{--bg-color:#fcf9fb;--sidebar-bg:#fff;--card-bg:#fff;--primary-color:#b17dc9;--primary-light:#fdf2f8;--secondary-color:#ffccd5;--text-main:#333;--text-muted:#888;--border-color:#f1e4ec;--accent-green:#10b981;--error-red:#ef4444}
+body.theme-lavender{--primary-color:#8b5cf6;--primary-light:#f3e8ff;--secondary-color:#ddd6fe}
+body.theme-sky{--primary-color:#0284c7;--primary-light:#e0f2fe;--secondary-color:#bae6fd}
+body.theme-sage{--primary-color:#059669;--primary-light:#ecfdf5;--secondary-color:#a7f3d0}
+body.theme-warm{--primary-color:#e11d48;--primary-light:#ffe4e6;--secondary-color:#fecdd3}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:var(--bg-color);color:var(--text-main);display:flex;height:100vh;overflow:hidden}
+button{font-family:inherit}
+/* Auth */
+.auth-container{position:fixed;inset:0;background:linear-gradient(135deg,#fff0f3,#f3e8ff);z-index:2000;display:flex;justify-content:center;align-items:center}
+.auth-box{background:#fff;width:440px;max-width:90%;border-radius:20px;padding:35px 30px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid var(--secondary-color);text-align:center}
+.auth-tabs{display:flex;margin-bottom:25px;border-bottom:2px solid var(--border-color)}
+.auth-tab-btn{flex:1;padding:10px;border:none;background:transparent;font-weight:bold;color:var(--text-muted);cursor:pointer}
+.auth-tab-btn.active{color:var(--primary-color);border-bottom:3px solid var(--primary-color)}
+.auth-form{display:none;flex-direction:column;gap:15px;text-align:right}
+.auth-form.active{display:flex}
+.auth-form label{font-size:.8rem;font-weight:600;color:#555}
+.auth-form input{padding:11px 14px;border:1px solid #ddd;border-radius:10px;outline:none}
+.auth-form button{background:var(--primary-color);color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:10px}
+/* Layout */
+.sidebar{width:250px;background:var(--sidebar-bg);border-left:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:25px 20px;flex-shrink:0;overflow-y:auto}
+.logo-area{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo-area h2{font-size:1.2rem;color:#4a235a}
+.nav-links{list-style:none;display:flex;flex-direction:column;gap:6px}
+.nav-links li button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;background:transparent;color:var(--text-muted);border-radius:10px;font-weight:500;font-size:.88rem;cursor:pointer;text-align:right;transition:.3s}
+.nav-links li button:hover,.nav-links li button.active{background:var(--primary-light);color:var(--primary-color);font-weight:600}
+.main-content{flex:1;overflow-y:auto;padding:25px 35px;display:flex;flex-direction:column;gap:20px}
+.top-bar{display:flex;justify-content:space-between;align-items:center}
+.page-section{display:none;flex-direction:column;gap:20px}
+.page-section.active-section{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-box{background:var(--card-bg);padding:22px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.03);border:1px solid #f1f3f5}
+.card-box h3{font-size:1.05rem;color:#4a235a;margin-bottom:15px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.field{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%;font-size:.9rem}
+.btn-primary,.btn-add{background:var(--primary-color);color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-secondary{background:#fff;color:var(--primary-color);border:1px solid var(--primary-color);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.disclaimer{font-size:.75rem;color:#999;margin-top:12px}
+.tag{display:inline-block;background:var(--primary-light);color:var(--primary-color);font-size:.7rem;padding:2px 8px;border-radius:10px}
+/* Home */
+.hero{background:linear-gradient(135deg,#ffe4ec 0%,#efe2ff 55%,#e0f2fe 100%);border-radius:20px;padding:30px 34px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--secondary-color);position:relative;overflow:hidden}
+.hero h1{font-size:1.7rem;color:#4a235a;margin-bottom:8px}
+.hero p{color:#6b5b7b;font-size:.9rem;max-width:460px;line-height:1.8}
+.hero .blob{font-size:5rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.1))}
+.stat-card{background:#fff;border-radius:14px;padding:16px;border:1px solid var(--border-color);text-align:center}
+.stat-card .n{font-size:1.6rem;font-weight:800;color:var(--primary-color)}
+.stat-card .l{font-size:.78rem;color:var(--text-muted);margin-top:4px}
+.quick-card{background:#fff;border:1px solid var(--border-color);border-radius:16px;padding:20px;cursor:pointer;transition:.25s;text-align:right}
+.quick-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(177,125,201,.18);border-color:var(--primary-color)}
+.quick-card .ic{font-size:1.9rem;margin-bottom:8px}
+.quick-card h4{color:#4a235a;font-size:.95rem;margin-bottom:4px}
+.quick-card p{font-size:.78rem;color:var(--text-muted);line-height:1.6}
+.tip-box{background:linear-gradient(135deg,var(--primary-light),#fff);border:1px dashed var(--primary-color);border-radius:14px;padding:18px;font-size:.92rem;line-height:1.9}
+/* Water */
+.water-ring{position:relative;width:150px;height:150px;margin:0 auto}
+.water-ring svg{transform:rotate(-90deg)}
+.water-ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.water-ring .center b{font-size:1.5rem;color:#0284c7}
+.meter{background:#eee;border-radius:10px;height:10px;overflow:hidden;margin:4px 0 12px}
+.meter>div{height:100%;background:var(--primary-color);width:0;transition:width .6s}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;font-size:.9rem;background:#fff}
+.check-item.done{background:var(--primary-light);text-decoration:line-through;color:var(--text-muted)}
+/* Store */
+.store-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px;flex-wrap:wrap}
+.cart-btn-trigger{background:var(--primary-color);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.product-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:15px;position:relative;display:flex;flex-direction:column;gap:8px}
+.discount-badge{position:absolute;top:10px;left:10px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:bold;padding:3px 7px;border-radius:20px;z-index:2}
+.product-visual-box{width:100%;height:130px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
+.product-visual-box img{max-width:100%;max-height:100%;object-fit:contain}
+.product-card small{color:var(--text-muted);font-size:.75rem}
+.cart-modal{background:#fff;width:480px;max-width:92%;max-height:90vh;overflow-y:auto;border-radius:16px;padding:25px;display:flex;flex-direction:column;gap:14px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1500;justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.86rem;border-bottom:1px solid #f3f3f3;padding-bottom:8px}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty button{width:24px;height:24px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.pay-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border-color);border-radius:10px;padding:10px;cursor:pointer;font-size:.85rem}
+.pay-opt.disabled{opacity:.5;cursor:not-allowed}
+/* Doctors / Chat */
+.doctors-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.doctor-card{border:1px solid var(--border-color);border-radius:12px;padding:15px;background:#fff;display:flex;gap:12px;align-items:center}
+.doc-avatar{width:56px;height:56px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;border:2px solid var(--secondary-color)}
+.stars{color:#f59e0b;font-size:.85rem}
+.chat-box{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px}
+.chat-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-color)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 4px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%;padding:10px 14px;border-radius:14px;font-size:.9rem;line-height:1.8;white-space:pre-wrap}
+.msg.user{align-self:flex-start;background:var(--primary-color);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--primary-light);color:#333;border-bottom-left-radius:4px}
+.chat-input{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border-color)}
+.chat-input input{flex:1;padding:11px;border-radius:10px;border:1px solid #ccc}
+.icon-btn{border:1px solid var(--primary-color);background:#fff;color:var(--primary-color);border-radius:10px;padding:0 14px;cursor:pointer;font-size:1.1rem}
+.icon-btn.rec{background:#ef4444;color:#fff;border-color:#ef4444}
+/* Scanner */
+.scanner-box{border:2px dashed var(--primary-color);padding:25px;border-radius:14px;text-align:center;background:var(--primary-light)}
+.scanner-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.scanner-inputs input,.scanner-inputs select{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%}
+.media-wrap{position:relative;display:none;justify-content:center;margin:15px auto;max-width:480px}
+.media-wrap.show{display:flex}
+.media-wrap video,.media-wrap img{width:100%;border-radius:14px;background:#000}
+.media-wrap video{transform:scaleX(-1)}
+.status-msg{font-size:.85rem;color:var(--text-muted);margin-top:10px}
+.result-card{display:none;text-align:right;margin-top:15px}
+.result-card.show{display:block}
+.solution-list{padding-right:20px;font-size:.9rem;line-height:1.9}
+.table-wrap{overflow-x:auto}
+.schedule-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.82rem;min-width:560px}
+.schedule-table th,.schedule-table td{border:1px solid #e5e7eb;padding:9px;text-align:center}
+.schedule-table th{background:var(--primary-light);color:#4a235a}
+.schedule-table td.special{background:#fff7ed}
+.theme-picker-grid{display:flex;gap:12px;margin-top:10px}
+.theme-btn{width:35px;height:35px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 5px rgba(0,0,0,.2)}
+/* Toast */
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(80px);background:#4a235a;color:#fff;padding:12px 22px;border-radius:30px;font-size:.88rem;z-index:3000;opacity:0;transition:.4s;max-width:90%;text-align:center}
+#toast.show{transform:translateX(-50%);opacity:1}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
+@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid{grid-template-columns:1fr}.scanner-inputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- Auth -->
+<div class="auth-container" id="auth-screen">
+  <div class="auth-box">
+    <div style="font-size:2.2rem;margin-bottom:8px">🌸</div>
+    <h2 style="color:#4a235a;margin-bottom:5px">DermaSenseAI</h2>
+    <p style="font-size:.8rem;color:#888;margin-bottom:20px">Smart Skin Type Analytics & Healthcare</p>
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" onclick="switchAuthTab('login',this)">تسجيل الدخول</button>
+      <button class="auth-tab-btn" onclick="switchAuthTab('signup',this)">حساب جديد</button>
+    </div>
+    <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="login-email" placeholder="example@gmail.com" required>
+      <label>كلمة المرور</label>
+      <input type="password" id="login-pass" placeholder="••••••••" required>
+      <button type="submit">تسجيل الدخول (Login)</button>
+    </form>
+    <form class="auth-form" id="signup-form" onsubmit="handleSignUp(event)">
+      <label>الاسم الكامل</label>
+      <input type="text" id="signup-name" placeholder="اسم المستخدم" required>
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="signup-email" placeholder="user@gmail.com" required>
+      <label>كلمة المرور</label>
+      <input type="password" id="signup-pass" placeholder="••••••••" required minlength="6">
+      <button type="submit">إنشاء حساب جديد (Register)</button>
+    </form>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div>
+    <div class="logo-area"><span style="font-size:1.5rem">🌸</span><h2>DermaSenseAI</h2></div>
+    <ul class="nav-links">
+      <li><button class="nav-btn active" data-section="home" onclick="showSection('home')">🏠 الصفحة الرئيسية</button></li>
+      <li><button class="nav-btn" data-section="ai-scanner" onclick="showSection('ai-scanner')">📸 فحص الوجه بالذكاء الاصطناعي</button></li>
+      <li><button class="nav-btn" data-section="daily" onclick="showSection('daily')">💧 الماء وروتيني اليومي</button></li>
+      <li><button class="nav-btn" data-section="doctors" onclick="showSection('doctors')">👨‍⚕️ عيادة الأطباء (10 دكاترة)</button></li>
+      <li><button class="nav-btn" data-section="store" onclick="showSection('store')">🛍️ المتجر (خصم 50%)</button></li>
+      <li><button class="nav-btn" data-section="history" onclick="showSection('history')">📜 سجل الاستخدام (History)</button></li>
+      <li><button class="nav-btn" data-section="settings" onclick="showSection('settings')">⚙️ الإعدادات (Settings)</button></li>
+      <li><button class="nav-btn" data-section="about" onclick="showSection('about')">ℹ️ عن المشروع (About Us)</button></li>
+    </ul>
+  </div>
+  <div style="text-align:center;margin-top:15px">
+    <button onclick="logout()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;font-size:.8rem">🚪 تسجيل الخروج</button>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="top-bar">
+    <span id="user-badge" style="font-weight:600;color:#4a235a">👤 زائر</span>
+    <button class="cart-btn-trigger" onclick="toggleCartModal()">🛒 السلة (<span class="cart-count">0</span>)</button>
+  </div>
+
+  <!-- HOME -->
+  <section class="page-section active-section" id="home">
+    <div class="hero">
+      <div>
+        <h1 id="home-greeting">مرحباً 🌸</h1>
+        <p>حلّلي بشرتك بالكاميرا، احصلي على جدول عناية أسبوعي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
+        <div class="btn-row" style="justify-content:flex-start">
+          <button class="btn-primary" onclick="showSection('ai-scanner')">📸 ابدئي الفحص</button>
+          <button class="btn-secondary" onclick="showSection('store')">🛍️ تسوقي بخصم 50%</button>
+        </div>
+      </div>
+      <div class="blob">🌺</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="n" id="st-water">0</div><div class="l">أكواب الماء اليوم</div></div>
+      <div class="stat-card"><div class="n" id="st-streak">0</div><div class="l">أيام الالتزام المتتالية 🔥</div></div>
+      <div class="stat-card"><div class="n" id="st-scans">0</div><div class="l">عدد الفحوصات</div></div>
+      <div class="stat-card"><div class="n cart-count">0</div><div class="l">منتجات في السلة</div></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="quick-card" onclick="showSection('ai-scanner')"><div class="ic">📸</div><h4>فحص الوجه</h4><p>كاميرا أو صورة + حلول وجدول أسبوعي.</p></div>
+      <div class="quick-card" onclick="showSection('daily')"><div class="ic">💧</div><h4>الماء والروتين</h4><p>تذكير بالماء وقائمة روتينك اليومي.</p></div>
+      <div class="quick-card" onclick="showSection('doctors')"><div class="ic">💬</div><h4>تحدثي مع دكتور</h4><p>محادثة كتابية أو صوتية مع المساعد الذكي.</p></div>
+      <div class="quick-card" onclick="showSection('store')"><div class="ic">🛍️</div><h4>المتجر</h4><p>منتجات عناية معروفة بخصم 50%.</p></div>
+      <div class="quick-card" onclick="showSection('history')"><div class="ic">📜</div><h4>سجلي</h4><p>كل فحوصاتك وطلباتك وتقييماتك.</p></div>
+      <div class="quick-card" onclick="showSection('settings')"><div class="ic">🎨</div><h4>الإعدادات</h4><p>غيّري الثيم والبيانات.</p></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-box">
+        <h3>✨ نصيحة اليوم</h3>
+        <div class="tip-box" id="tip-of-day"></div>
+      </div>
+      <div class="card-box">
+        <h3>💧 تابعي مياهك</h3>
+        <div style="display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap">
+          <div style="font-size:2.4rem">🥤</div>
+          <div><b class="water-cups-text">0 / 8</b> كوب<div class="meter" style="width:160px"><div class="water-bar"></div></div></div>
+          <button class="btn-primary" onclick="addWater(1)">+ كوب</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="store-header"><h3 style="margin:0">⭐ منتجات مقترحة</h3><button class="btn-secondary" onclick="showSection('store')">كل المنتجات ←</button></div>
+      <div class="store-grid" id="home-products"></div>
+    </div>
+  </section>
+
+  <!-- SCANNER -->
+  <section class="page-section" id="ai-scanner">
+    <div class="card-box">
+      <h3>📸 فحص الوجه بالذكاء الاصطناعي</h3>
+      <div class="scanner-box">
+        <div class="scanner-inputs">
+          <input type="number" id="scan-age" placeholder="العمر" min="10" max="90">
+          <select id="scan-sensitivity">
+            <option value="no">بشرتي غير حساسة</option>
+            <option value="yes">بشرتي حساسة</option>
+          </select>
+          <select id="scan-concern">
+            <option value="none">أهم مشكلة: لا يوجد</option>
+            <option value="acne">حبوب</option>
+            <option value="dark">تصبغات / هالات</option>
+            <option value="aging">خطوط دقيقة</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="startCamera()">📷 فتح الكاميرا</button>
+          <label class="btn-secondary" style="display:inline-block">🖼️ رفع صورة
+            <input type="file" id="scan-file" accept="image/*" hidden onchange="loadImageFile(event)">
+          </label>
+        </div>
+        <div class="media-wrap" id="video-wrap"><video id="scan-video" autoplay playsinline muted></video></div>
+        <div class="btn-row" id="camera-controls" style="display:none">
+          <button class="btn-primary" onclick="captureAndAnalyze()">✨ التقاط وتحليل</button>
+          <button class="btn-secondary" onclick="stopCamera()">إيقاف الكاميرا</button>
+        </div>
+        <div class="media-wrap" id="img-wrap"><img id="scan-img" alt="صورة الوجه"></div>
+        <canvas id="work-canvas" style="display:none"></canvas>
+        <p class="status-msg" id="scan-status">جاري تجهيز نموذج كشف الوجه...</p>
+      </div>
+
+      <div class="result-card" id="scan-result">
+        <h3>📊 نتيجة التحليل</h3>
+        <p><strong>نوع البشرة المتوقع: </strong><span id="res-type"></span></p>
+        <div style="margin-top:10px">
+          <small>اللمعان / الدهون</small><div class="meter"><div id="m-oil"></div></div>
+          <small>الاحمرار / التهيج</small><div class="meter"><div id="m-red"></div></div>
+          <small>الجفاف / عدم الانتظام</small><div class="meter"><div id="m-dry"></div></div>
+        </div>
+        <h4 style="margin:10px 0">✅ الحلول المقترحة</h4>
+        <ul class="solution-list" id="res-solutions"></ul>
+
+        <h4 style="margin:18px 0 4px">📅 جدولك الأسبوعي للعناية</h4>
+        <div class="table-wrap"><table class="schedule-table" id="res-schedule"></table></div>
+        <p class="disclaimer">الخانات الملونة = ليالي المنتجات الفعّالة (مقشر/ريتينول). ابدئي تدريجياً وإذا حصل تهيج قلّلي المرات.</p>
+
+        <h4 style="margin:18px 0 10px">🛍️ منتجات مناسبة من المتجر</h4>
+        <div class="btn-row" id="res-products" style="justify-content:flex-start"></div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:16px">
+          <button class="btn-primary" onclick="showSection('doctors')">💬 اسألي الدكتور عن نتيجتك</button>
+        </div>
+        <p class="disclaimer">⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY -->
+  <section class="page-section" id="daily">
+    <div class="grid-2">
+      <div class="card-box">
+        <h3>💧 متابعة شرب الماء</h3>
+        <div class="water-ring">
+          <svg width="150" height="150"><circle cx="75" cy="75" r="62" stroke="#e0f2fe" stroke-width="14" fill="none"/><circle id="water-arc" cx="75" cy="75" r="62" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset .6s"/></svg>
+          <div class="center"><b class="water-cups-text">0 / 8</b><small>كوب</small></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="addWater(1)">+ كوب</button>
+          <button class="btn-secondary" onclick="addWater(-1)">− كوب</button>
+        </div>
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border-color)">
+        <h4 style="margin-bottom:10px">⏰ التذكير</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font-size:.85rem">الهدف اليومي (أكواب)
+            <input class="field" type="number" id="water-goal" min="1" max="20" value="8" onchange="saveWaterSettings()"></label>
+          <label style="font-size:.85rem">ذكّريني كل
+            <select class="field" id="water-interval" onchange="saveWaterSettings()">
+              <option value="30">30 دقيقة</option><option value="45">45 دقيقة</option>
+              <option value="60" selected>ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتين</option>
+            </select></label>
+          <label style="font-size:.85rem;display:flex;gap:8px;align-items:center">
+            <input type="checkbox" id="water-enabled" onchange="saveWaterSettings()"> تفعيل التذكير (إشعار + صوت)</label>
+          <p class="disclaimer" style="margin:0">التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.</p>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3>✅ روتيني اليومي <span class="tag" id="streak-tag">🔥 0 يوم</span></h3>
+        <div id="routine-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <p class="status-msg" id="routine-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCTORS -->
+  <section class="page-section" id="doctors">
+    <div class="card-box">
+      <h3>👨‍⚕️ عيادة الأطباء</h3>
+      <p class="disclaimer" style="margin:-6px 0 14px">المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.</p>
+      <div class="doctors-grid" id="doctors-container"></div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="page-section" id="chat">
+    <div class="card-box chat-box">
+      <div class="chat-head">
+        <button class="icon-btn" style="padding:8px 12px" onclick="showSection('doctors')">→</button>
+        <div class="doc-avatar" id="chat-avatar">👨‍⚕️</div>
+        <div style="flex:1">
+          <b id="chat-name"></b><br><small id="chat-spec" style="color:var(--text-muted)"></small>
+          <span class="tag" style="margin-right:6px">🤖 مساعد ذكي</span>
+        </div>
+        <button class="icon-btn" id="speak-toggle" title="قراءة الرد صوتياً" onclick="toggleSpeak()">🔇</button>
+        <button class="icon-btn" title="مسح المحادثة" onclick="clearChat()">🗑️</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-input">
+        <button class="icon-btn" id="mic-btn" title="تحدثي بالصوت" onclick="toggleMic()">🎤</button>
+        <input id="chat-text" placeholder="اكتبي سؤالك..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn-primary" onclick="sendChat()">إرسال</button>
+      </div>
+      <p class="disclaimer" style="margin-top:8px">في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.</p>
+    </div>
+  </section>
+
+  <!-- STORE -->
+  <section class="page-section" id="store">
+    <div class="card-box">
+      <div class="store-header">
+        <h3 style="margin:0">🛍️ المتجر</h3>
+        <select class="field" id="store-filter" onchange="loadProducts()" style="max-width:220px">
+          <option value="all">كل المنتجات</option><option value="cleanser">غسول</option><option value="serum">سيروم</option>
+          <option value="moisturizer">مرطب</option><option value="sunscreen">واقي شمس</option><option value="treatment">علاج</option>
+        </select>
+      </div>
+      <div class="store-grid" id="store-grid-container"></div>
+      <p class="disclaimer">الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.</p>
+    </div>
+    <div class="card-box">
+      <h3>⭐ قيّمي منتج</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:420px">
+        <select class="field" id="rating-product-select"></select>
+        <select class="field" id="rating-opinion"><option>ممتاز</option><option>جيد</option><option>متوسط</option><option>سيئ</option></select>
+        <textarea class="field" id="rating-notes" rows="3" placeholder="ملاحظاتك"></textarea>
+        <button class="btn-primary" onclick="submitProductFeedback()">إرسال التقييم</button>
+        <p id="feedback-alert" style="color:var(--accent-green);font-size:.85rem"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page-section" id="history">
+    <div class="card-box">
+      <h3>📜 سجل الاستخدام</h3>
+      <div id="history-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn-secondary" style="margin-top:12px" onclick="clearHistory()">مسح السجل</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page-section" id="settings">
+    <div class="card-box">
+      <h3>⚙️ الإعدادات</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
+        <input class="field" id="settings-username" placeholder="الاسم">
+        <input class="field" id="settings-email" type="email" placeholder="البريد الإلكتروني">
+        <button class="btn-primary" onclick="saveSettings()">حفظ</button>
+      </div>
+      <h4 style="margin-top:20px">🎨 الثيم</h4>
+      <div class="theme-picker-grid">
+        <div class="theme-btn" style="background:#b17dc9" onclick="changeTheme('default')"></div>
+        <div class="theme-btn" style="background:#8b5cf6" onclick="changeTheme('lavender')"></div>
+        <div class="theme-btn" style="background:#0284c7" onclick="changeTheme('sky')"></div>
+        <div class="theme-btn" style="background:#059669" onclick="changeTheme('sage')"></div>
+        <div class="theme-btn" style="background:#e11d48" onclick="changeTheme('warm')"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="page-section" id="about">
+    <div class="card-box">
+      <h3>ℹ️ عن المشروع</h3>
+      <p style="font-size:.9rem;line-height:1.9">DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة، ومتابعة العادات اليومية، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
+    </div>
+  </section>
+</main>
+
+<!-- CART MODAL -->
+<div class="modal-overlay" id="cart-modal">
+  <div class="cart-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="cart-title">🛒 سلة المشتريات</h3>
+      <button onclick="toggleCartModal()" style="border:none;background:none;font-size:1.2rem;cursor:pointer">✖</button>
+    </div>
+
+    <div id="cart-view">
+      <div id="cart-items-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;margin:12px 0">
+        <span>الإجمالي:</span><span id="cart-total">0 SAR</span>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="openCheckout()">متابعة للدفع</button>
+    </div>
+
+    <div id="checkout-view" style="display:none;flex-direction:column;gap:10px">
+      <input class="field" id="co-name" placeholder="الاسم الكامل">
+      <input class="field" id="co-phone" placeholder="رقم الجوال (05xxxxxxxx)" inputmode="tel">
+      <input class="field" id="co-city" placeholder="المدينة">
+      <textarea class="field" id="co-address" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+      <label class="pay-opt" id="pay-online-box"><input type="radio" name="pay" value="online" id="pay-online">
+        <span><b>دفع إلكتروني</b> (مدى / بطاقة / Apple Pay)<br><small id="online-hint">تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.</small></span></label>
+      <label class="pay-opt"><input type="radio" name="pay" value="cod" id="pay-cod" checked>
+        <span><b>الدفع عند الاستلام</b></span></label>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>المبلغ المطلوب:</span><span id="co-total"></span></div>
+      <button class="btn-primary" id="co-pay-btn" onclick="submitOrder()">تأكيد الطلب</button>
+      <button class="btn-secondary" onclick="backToCart()">رجوع للسلة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== إعدادات اختيارية: اتركيها فاضية والموقع يشتغل لحاله بدون سيرفر =====
+   لو ربطتي سيرفر للدفع الإلكتروني ومحادثة الدكتور الذكية حطي عنوانه هنا */
+const CONFIG = {
+  API_BASE: "",
+  CHECKOUT_ENDPOINT: "/api/create-payment",
+  DOCTOR_ENDPOINT: "/api/doctor-chat"
+};
+
+/* ================= البيانات ================= */
+let cart = [];
+try{cart = JSON.parse(localStorage.getItem("dermaCart") || "[]");}catch(e){cart=[];}
+let historyLogs = [];
+try{historyLogs = JSON.parse(localStorage.getItem("dermaHistory") || "[]");}catch(e){historyLogs=[];}
+let currentUser = null, stream = null, modelsReady = false;
+
+const doctors = [
+  {name:"د. أحمد",specialty:"طبيب جلدية",rating:4.8,emoji:"👨‍⚕️"},
+  {name:"د. سارة",specialty:"استشارية جلدية",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. محمد",specialty:"طبيب جلدية",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. نورة",specialty:"طبيبة جلدية",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. خالد",specialty:"طبيب جلدية",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. ريم",specialty:"استشارية جلدية",rating:4.8,emoji:"👩‍⚕️"},
+  {name:"د. فهد",specialty:"طبيب جلدية",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. منى",specialty:"طبيبة جلدية",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. عبدالله",specialty:"طبيب جلدية",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. لينا",specialty:"طبيبة جلدية",rating:4.8,emoji:"👩‍⚕️"}
+];
+
+/* img اختيارية: لو حطيتي رابط صورة المنتج بين علامتي الاقتباس تظهر الصورة، وإلا تظهر الأيقونة.
+   الأسعار تقريبية (SAR) قبل خصم 50% */
+const PRODUCTS = [
+  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"",for:["oily","combo","normal"],note:"غسول رغوي بالنياسيناميد والسيراميد"},
+  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"",for:["dry","sensitive","normal"],note:"غسول كريمي لطيف للبشرة الجافة"},
+  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"",for:["sensitive","oily","combo"],note:"لطيف على البشرة الحساسة"},
+  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"",for:["oily","combo","acne"],note:"يقلل اللمعان والمسام الظاهرة"},
+  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"",for:["dry","normal","combo"],note:"ترطيب مكثف"},
+  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"",for:["dark","normal","combo"],note:"يساعد على تفتيح التصبغات"},
+  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"",for:["oily","acne","combo"],note:"مقشر بحمض الساليسيليك للمسام والحبوب"},
+  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"",for:["acne","oily"],note:"للحبوب والعيوب"},
+  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"",for:["dry","normal","sensitive"],note:"مرطب خفيف بالسيراميد"},
+  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"",for:["oily","combo","normal"],note:"جل مرطب خفيف بحمض الهيالورونيك"},
+  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"",for:["sensitive","dry"],note:"يهدئ ويرمم البشرة المتهيجة"},
+  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"",for:["all"],note:"واقي شمس عالي الحماية"},
+  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"",for:["dry","normal","combo","sensitive"],note:"واقي شمس كوري خفيف"},
+  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"",for:["dark","aging"],note:"للتصبغات"},
+  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"",for:["aging","acne"],note:"ريتينول للخطوط الدقيقة (مساءً فقط)"}
+];
+
+const TIPS = [
+  "واقي الشمس أهم خطوة في الروتين، حتى لو كان الجو غائماً أو كنتِ داخل البيت.",
+  "اغسلي وجهك مرتين يومياً فقط؛ الغسل الزائد يجفف البشرة ويزيد الدهون.",
+  "غيّري غطاء الوسادة مرتين أسبوعياً لتقليل الحبوب.",
+  "لا تعصري الحبوب؛ تترك آثاراً وتزيد الالتهاب.",
+  "جرّبي أي منتج جديد على منطقة صغيرة 24 ساعة قبل استخدامه على الوجه.",
+  "كوني صبورة: النتائج الحقيقية للمنتجات تحتاج 4 إلى 8 أسابيع.",
+  "النوم الكافي والماء يظهران على بشرتك أكثر من أي كريم.",
+  "لا تخلطي أكثر من منتج فعّال (ريتينول + مقشر) في نفس الليلة."
+];
+
+const ROUTINE = [
+  {id:"am-clean",t:"☀️ غسول صباحي"},{id:"am-moist",t:"☀️ مرطب"},{id:"am-spf",t:"☀️ واقي شمس"},
+  {id:"pm-clean",t:"🌙 تنظيف المساء"},{id:"pm-treat",t:"🌙 سيروم / علاج"},{id:"pm-moist",t:"🌙 مرطب"}
+];
+
+/* ================= أدوات ================= */
+const $ = id => document.getElementById(id);
+const todayKey = () => new Date().toLocaleDateString("en-CA");
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),3500);}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.start();o.stop(a.currentTime+.6);}catch(e){}}
+function ls(key,def){try{const v=localStorage.getItem(key);return v===null?def:JSON.parse(v);}catch(e){return def;}}
+function scanStatus(msg){const e=$("scan-status");if(e)e.textContent=msg;}
+
+/* ================= الدخول ================= */
+function switchAuthTab(tab,btn){
+  document.querySelectorAll(".auth-tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".auth-form").forEach(f=>f.classList.remove("active"));
+  btn.classList.add("active"); $(tab+"-form").classList.add("active");
+}
+function enterApp(user){
+  currentUser=user;
+  $("auth-screen").style.display="none";
+  $("user-badge").textContent="👤 "+user.name;
+  $("settings-username").value=user.name; $("settings-email").value=user.email;
+  const h=new Date().getHours();
+  $("home-greeting").textContent=(h<12?"صباح الخير":h<18?"طاب يومك":"مساء الخير")+" "+user.name+" 🌸";
+  refreshStats();
+}
+function handleLogin(e){
+  e.preventDefault();
+  const email=$("login-email").value.trim(), pass=$("login-pass").value;
+  const saved=ls("dermaUser",null);
+  if(saved&&saved.email===email&&saved.password===pass) enterApp(saved);
+  else alert("بيانات الدخول غير صحيحة. أنشئي حساباً أولاً.");
+}
+function handleSignUp(e){
+  e.preventDefault();
+  const user={name:$("signup-name").value.trim(),email:$("signup-email").value.trim(),password:$("signup-pass").value};
+  localStorage.setItem("dermaUser",JSON.stringify(user)); enterApp(user); toast("تم إنشاء الحساب بنجاح 🌸");
+}
+function logout(){stopCamera();stopListening();currentUser=null;$("auth-screen").style.display="flex";}
+
+/* ================= التنقل ================= */
+function showSection(id){
+  document.querySelectorAll(".page-section").forEach(s=>s.classList.remove("active-section"));
+  $(id).classList.add("active-section");
+  const navId = id==="chat" ? "doctors" : id;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===navId));
+  if(id!=="ai-scanner") stopCamera();
+  if(id!=="chat") stopListening();
+  if(id==="history") renderHistory();
+  if(id==="home") refreshStats();
+  document.querySelector(".main-content").scrollTo({top:0});
+}
+function changeTheme(t){document.body.className="theme-"+t;localStorage.setItem("dermaTheme",t);}
+function saveSettings(){
+  const name=$("settings-username").value.trim(), email=$("settings-email").value.trim();
+  if(currentUser){currentUser.name=name;currentUser.email=email;localStorage.setItem("dermaUser",JSON.stringify(currentUser));$("user-badge").textContent="👤 "+name;}
+  toast("تم حفظ الإعدادات ✅");
+}
+
+/* ================= السجل ================= */
+function renderHistory(){
+  const list=$("history-list"); list.innerHTML="";
+  if(!historyLogs.length){list.innerHTML='<p style="color:#999;font-size:.85rem">لا يوجد سجل بعد.</p>';return;}
+  historyLogs.forEach(en=>{
+    const item=document.createElement("div");
+    item.style.cssText="background:#fafafa;padding:12px;border-radius:8px;border-right:4px solid var(--primary-color)";
+    const s=document.createElement("strong");s.textContent="🗓️ "+en.date;
+    const p=document.createElement("p");p.style.cssText="font-size:.8rem;color:#666;margin-top:5px";p.textContent=en.message;
+    item.append(s,p);list.appendChild(item);
+  });
+}
+function addHistoryLog(msg){
+  historyLogs.unshift({message:msg,date:new Date().toLocaleString("ar-SA")});
+  historyLogs=historyLogs.slice(0,100);
+  localStorage.setItem("dermaHistory",JSON.stringify(historyLogs)); renderHistory();
+}
+function clearHistory(){historyLogs=[];localStorage.removeItem("dermaHistory");renderHistory();}
+
+/* ================= الماء ================= */
+function waterSettings(){return Object.assign({goal:8,interval:60,enabled:false},ls("dermaWaterSettings",{}));}
+function waterState(){const w=ls("dermaWater",{});return w.date===todayKey()?w:{date:todayKey(),cups:0};}
+let waterTimer=null;
+function renderWater(){
+  const s=waterSettings(), w=waterState(), pct=clamp(w.cups/s.goal,0,1);
+  document.querySelectorAll(".water-cups-text").forEach(e=>e.textContent=w.cups+" / "+s.goal);
+  document.querySelectorAll(".water-bar").forEach(e=>e.style.width=(pct*100)+"%");
+  const arc=$("water-arc"); if(arc) arc.style.strokeDashoffset=389.6*(1-pct);
+  $("st-water").textContent=w.cups;
+}
+function addWater(n){
+  const s=waterSettings(), w=waterState(), before=w.cups;
+  w.cups=Math.max(0,w.cups+n); localStorage.setItem("dermaWater",JSON.stringify(w)); renderWater();
+  if(before<s.goal && w.cups>=s.goal){toast("🎉 وصلتِ لهدف الماء اليوم!");addHistoryLog("أكملتِ هدف شرب الماء ("+s.goal+" أكواب)");}
+}
+function saveWaterSettings(){
+  const s={goal:clamp(parseInt($("water-goal").value)||8,1,20),interval:parseInt($("water-interval").value)||60,enabled:$("water-enabled").checked};
+  localStorage.setItem("dermaWaterSettings",JSON.stringify(s));
+  if(s.enabled && "Notification" in window && Notification.permission==="default") Notification.requestPermission();
+  startWaterTimer(); renderWater();
+  toast(s.enabled?"تم تفعيل تذكير الماء 💧":"تم إيقاف التذكير");
+}
+function startWaterTimer(){
+  clearInterval(waterTimer); const s=waterSettings(); if(!s.enabled) return;
+  waterTimer=setInterval(()=>{
+    const w=waterState(); if(w.cups>=s.goal) return;
+    const msg="💧 وقت شرب الماء! شربتِ "+w.cups+" من "+s.goal+" أكواب";
+    toast(msg); beep();
+    if("Notification" in window && Notification.permission==="granted") new Notification("DermaSenseAI",{body:msg});
+  },s.interval*60000);
+}
+function loadWaterUI(){const s=waterSettings();$("water-goal").value=s.goal;$("water-interval").value=s.interval;$("water-enabled").checked=s.enabled;startWaterTimer();renderWater();}
+
+/* ================= الروتين اليومي + Streak ================= */
+function routineLog(){return ls("dermaRoutine",{});}
+function computeStreak(){
+  const log=routineLog(), full=d=>(log[d]||[]).length>=ROUTINE.length;
+  let streak=0, d=new Date();
+  if(!full(d.toLocaleDateString("en-CA"))) d.setDate(d.getDate()-1);
+  while(full(d.toLocaleDateString("en-CA"))){streak++;d.setDate(d.getDate()-1);}
+  return streak;
+}
+function renderRoutine(){
+  const log=routineLog(), done=log[todayKey()]||[], box=$("routine-list"); box.innerHTML="";
+  ROUTINE.forEach(r=>{
+    const d=document.createElement("div"); d.className="check-item"+(done.includes(r.id)?" done":"");
+    d.innerHTML=`<span>${done.includes(r.id)?"✅":"⬜"}</span><span>${escapeHtml(r.t)}</span>`;
+    d.addEventListener("click",()=>toggleRoutine(r.id)); box.appendChild(d);
+  });
+  const st=computeStreak();
+  $("streak-tag").textContent="🔥 "+st+" يوم"; $("st-streak").textContent=st;
+  $("routine-msg").textContent=done.length>=ROUTINE.length?"ممتاز! أنهيتِ روتين اليوم كامل 🌟":"أنجزتِ "+done.length+" من "+ROUTINE.length;
+}
+function toggleRoutine(id){
+  const log=routineLog(), k=todayKey(), arr=log[k]||[], i=arr.indexOf(id);
+  if(i>=0) arr.splice(i,1); else arr.push(id);
+  log[k]=arr; localStorage.setItem("dermaRoutine",JSON.stringify(log)); renderRoutine();
+  if(arr.length===ROUTINE.length){toast("🔥 أكملتِ روتين اليوم!");addHistoryLog("أكملتِ الروتين اليومي");}
+}
+
+/* ================= الرئيسية ================= */
+function refreshStats(){
+  $("st-scans").textContent=ls("dermaScans",0)||0; $("st-streak").textContent=computeStreak(); renderWater();
+}
+function loadTip(){const d=new Date();$("tip-of-day").textContent="💡 "+TIPS[(d.getFullYear()*366+d.getMonth()*31+d.getDate())%TIPS.length];}
+
+/* ================= الأطباء + المحادثة ================= */
+let activeDoc=null, speakOn=false, recognition=null, listening=false;
+function loadDoctors(){
+  const c=$("doctors-container"); c.innerHTML="";
+  doctors.forEach((d,i)=>{
+    const card=document.createElement("div"); card.className="doctor-card";
+    card.innerHTML=`<div class="doc-avatar">${d.emoji}</div>
+      <div style="flex:1"><h4>${escapeHtml(d.name)}</h4><small style="color:#888">${escapeHtml(d.specialty)}</small>
+      <div class="stars">⭐ ${d.rating}</div></div>
+      <button class="btn-primary">💬 محادثة</button>`;
+    card.querySelector("button").addEventListener("click",()=>openChat(i)); c.appendChild(card);
+  });
+}
+const chatKey=()=>"dermaChat_"+activeDoc;
+function chatHistory(){return ls(chatKey(),[]);}
+function openChat(i){
+  activeDoc=i; const d=doctors[i];
+  $("chat-avatar").textContent=d.emoji; $("chat-name").textContent=d.name; $("chat-spec").textContent=d.specialty;
+  if(!chatHistory().length){
+    pushMsg("assistant","أهلاً "+(currentUser?currentUser.name:"")+" 🌸 أنا "+d.name+" (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟");
+  }
+  renderChat();
+  showSection("chat");
+}
+function pushMsg(role,content){
+  const h=chatHistory(); h.push({role,content}); localStorage.setItem(chatKey(),JSON.stringify(h.slice(-30))); renderChat();
+}
+function renderChat(){
+  const box=$("chat-msgs"); box.innerHTML="";
+  chatHistory().forEach(m=>{const d=document.createElement("div");d.className="msg "+(m.role==="user"?"user":"bot");d.textContent=m.content;box.appendChild(d);});
+  box.scrollTop=box.scrollHeight;
+}
+function clearChat(){localStorage.removeItem(chatKey());openChat(activeDoc);}
+function toggleSpeak(){speakOn=!speakOn;$("speak-toggle").textContent=speakOn?"🔊":"🔇";if(!speakOn&&window.speechSynthesis)speechSynthesis.cancel();}
+function speak(text){
+  if(!speakOn||!window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="ar-SA"; speechSynthesis.speak(u);
+}
+async function sendChat(){
+  const inp=$("chat-text"), text=inp.value.trim(); if(!text||activeDoc===null) return;
+  inp.value=""; pushMsg("user",text);
+  const box=$("chat-msgs"), typing=document.createElement("div");
+  typing.className="msg bot"; typing.textContent="..."; box.appendChild(typing); box.scrollTop=box.scrollHeight;
+  let reply;
+  try{reply=await askDoctor(doctors[activeDoc],chatHistory(),text);}catch(e){reply=localDoctorReply(text);}
+  pushMsg("assistant",reply); speak(reply);
+  addHistoryLog("محادثة مع "+doctors[activeDoc].name);
+}
+async function askDoctor(doc,history,text){
+  if(!CONFIG.API_BASE){await new Promise(r=>setTimeout(r,700));return localDoctorReply(text);}
+  const res=await fetch(CONFIG.API_BASE+CONFIG.DOCTOR_ENDPOINT,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({doctor:{name:doc.name,specialty:doc.specialty},messages:history,skinProfile:ls("dermaLastScan",null)})
+  });
+  if(!res.ok) throw new Error("bad response");
+  const data=await res.json(); return data.reply;
+}
+/* ردود محلية (تشتغل بدون سيرفر) */
+function localDoctorReply(text){
+  const red=/(نزيف|تورم|حمى|حرارة|صديد|صعوبة.*(تنفس|بلع)|ينتشر|انتشار سريع|ألم شديد|التهاب شديد|حساسية شديدة|العين|عيني)/;
+  if(red.test(text)) return "⚠️ الأعراض اللي وصفتيها قد تحتاج تقييم طبي مباشر. أنصحك بمراجعة طبيب جلدية أو الطوارئ بأقرب وقت، ولا تعتمدي على المحادثة هنا في هذي الحالة.";
+  const scan=ls("dermaLastScan",null), rules=[
+    [/(حبوب|حب الشباب|بثور|أكن)/,"بالنسبة للحبوب: غسول لطيف مرتين يومياً، وحمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ونياسيناميد، ومرطب خفيف، وواقي شمس. لا تعصريها أبداً. إذا كانت مؤلمة أو متكيسة أو ما تحسنت بعد 8 أسابيع فلازم طبيب."],
+    [/(جاف|جفاف|تقشر)/,"للجفاف: غسول كريمي، سيروم هيالورونيك على بشرة رطبة، ثم مرطب فيه سيراميد. قلّلي الماء الساخن وتجنبي المقشرات حالياً."],
+    [/(دهن|لمعان|مسام)/,"للدهنية: غسول رغوي لطيف، نياسيناميد، ومرطب جل خفيف. لا تتركين المرطب نهائياً لأن هذا يزيد إفراز الدهون."],
+    [/(حساس|احمرار|تهيج|حرقان)/,"للحساسية: بسّطي الروتين (غسول لطيف + مرطب مهدئ + واقي شمس) وأوقفي أي مقشر أو ريتينول مؤقتاً، وجرّبي أي منتج جديد على منطقة صغيرة أولاً."],
+    [/(تصبغ|بقع|هالات|كلف)/,"للتصبغات: واقي الشمس يومياً أهم شي، مع ألفا أربوتين أو فيتامين سي. النتائج تحتاج 8 إلى 12 أسبوعاً. الكلف الشديد يحتاج تقييم طبيب."],
+    [/(ريتينول|ريتينويد)/,"الريتينول: ابدئي بتركيز منخفض مرتين أسبوعياً مساءً، وطبقيه على بشرة جافة، ولا تخلطيه مع المقشرات في نفس الليلة. ممنوع في الحمل والرضاعة."],
+    [/(شمس|spf|واقي)/,"واقي الشمس SPF 50 كل صباح، وجددي كل ساعتين عند التعرض المباشر للشمس."],
+    [/(خطوط|تجاعيد|شيخوخة)/,"للخطوط الدقيقة: ريتينول مساءً، وفيتامين سي صباحاً، وواقي شمس يومياً، وترطيب جيد."]
+  ];
+  const tail=scan?"\n\n(نتيجة فحصك الأخير: بشرة "+scan.type+")":"";
+  for(const [re,ans] of rules) if(re.test(text)) return ans+tail;
+  return "ممكن توضحين أكثر؟ مثلاً: من متى المشكلة؟ في أي مكان بالوجه؟ هل في حكة أو ألم؟ وإيش المنتجات اللي تستخدمينها حالياً؟"+tail;
+}
+/* الميكروفون */
+function toggleMic(){listening?stopListening():startListening();}
+function startListening(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("المتصفح لا يدعم التعرف على الصوت. جرّبي Chrome.");return;}
+  recognition=new SR(); recognition.lang="ar-SA"; recognition.interimResults=false;
+  recognition.onresult=e=>{$("chat-text").value=e.results[0][0].transcript; stopListening(); sendChat();};
+  recognition.onerror=()=>stopListening(); recognition.onend=()=>stopListening();
+  recognition.start(); listening=true; $("mic-btn").classList.add("rec");
+}
+function stopListening(){
+  try{recognition&&recognition.stop();}catch(e){}
+  listening=false; const b=$("mic-btn"); if(b) b.classList.remove("rec");
+}
+
+/* ================= المتجر والسلة ================= */
+function productCardHTML(p){
+  const disc=Math.round(p.price*0.5);
+  const visual=p.img?`<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.parentNode.textContent='${p.icon}'">`:p.icon;
+  return `<span class="discount-badge">خصم 50%</span>
+    <div class="product-visual-box">${visual}</div>
+    <small>${escapeHtml(p.brand)}</small><strong style="font-size:.88rem">${escapeHtml(p.name)}</strong>
+    <small>${escapeHtml(p.note)}</small>
+    <p><del>${p.price} SAR</del> <strong>${disc} SAR</strong></p>
+    <button class="btn-add">إضافة للسلة</button>`;
+}
+function renderProducts(container,list){
+  container.innerHTML="";
+  list.forEach(p=>{
+    const card=document.createElement("div"); card.className="product-card"; card.innerHTML=productCardHTML(p);
+    card.querySelector(".btn-add").addEventListener("click",()=>addToCart(p.id)); container.appendChild(card);
+  });
+}
+function loadProducts(){
+  const f=$("store-filter").value;
+  renderProducts($("store-grid-container"),PRODUCTS.filter(p=>f==="all"||p.cat===f));
+  renderProducts($("home-products"),[PRODUCTS[3],PRODUCTS[11],PRODUCTS[9],PRODUCTS[0]]);
+  const sel=$("rating-product-select");
+  if(!sel.options.length) sel.innerHTML="<option>اختر المنتج</option>"+PRODUCTS.map(p=>`<option>${escapeHtml(p.name)}</option>`).join("");
+}
+function saveCart(){localStorage.setItem("dermaCart",JSON.stringify(cart));}
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const ex=cart.find(c=>c.id===id); if(ex) ex.qty++; else cart.push({id,qty:1});
+  saveCart(); updateCart(); toast("🛒 أُضيف للسلة: "+p.name);
+}
+function changeQty(id,d){
+  const it=cart.find(c=>c.id===id); if(!it) return;
+  it.qty+=d; if(it.qty<=0) cart=cart.filter(c=>c.id!==id);
+  saveCart(); updateCart();
+}
+function cartTotal(){return cart.reduce((s,c)=>{const p=PRODUCTS.find(x=>x.id===c.id);return p?s+Math.round(p.price*0.5)*c.qty:s;},0);}
+function updateCart(){
+  cart=cart.filter(c=>PRODUCTS.some(p=>p.id===c.id));
+  const list=$("cart-items-list"); list.innerHTML="";
+  if(!cart.length) list.innerHTML='<p style="color:#999;font-size:.85rem">السلة فارغة.</p>';
+  cart.forEach(c=>{
+    const p=PRODUCTS.find(x=>x.id===c.id); const row=document.createElement("div"); row.className="cart-row";
+    row.innerHTML=`<span style="flex:1">${escapeHtml(p.name)}</span>
+      <span class="qty"><button>−</button><b>${c.qty}</b><button>+</button></span>
+      <span>${Math.round(p.price*0.5)*c.qty} SAR</span>`;
+    const b=row.querySelectorAll("button"); b[0].onclick=()=>changeQty(c.id,-1); b[1].onclick=()=>changeQty(c.id,1);
+    list.appendChild(row);
+  });
+  $("cart-total").textContent=cartTotal()+" SAR";
+  document.querySelectorAll(".cart-count").forEach(e=>e.textContent=cart.reduce((s,c)=>s+c.qty,0));
+}
+function toggleCartModal(){$("cart-modal").classList.toggle("active");backToCart();}
+function openCheckout(){
+  if(!cart.length){alert("السلة فارغة.");return;}
+  const online=!!CONFIG.API_BASE;
+  $("pay-online").disabled=!online;
+  $("pay-online-box").classList.toggle("disabled",!online);
+  $("online-hint").textContent=online?"تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.":"غير متاح حالياً (يحتاج ربط بوابة دفع).";
+  (online?$("pay-online"):$("pay-cod")).checked=true;
+  $("cart-view").style.display="none"; $("checkout-view").style.display="flex";
+  $("cart-title").textContent="💳 إتمام الطلب"; $("co-total").textContent=cartTotal()+" SAR";
+}
+function backToCart(){$("cart-view").style.display="block";$("checkout-view").style.display="none";$("cart-title").textContent="🛒 سلة المشتريات";}
+async function submitOrder(){
+  const customer={name:$("co-name").value.trim(),phone:$("co-phone").value.trim(),city:$("co-city").value.trim(),address:$("co-address").value.trim()};
+  if(!customer.name||!/^05\d{8}$/.test(customer.phone)||!customer.city||!customer.address){alert("عبّي كل البيانات، ورقم الجوال بصيغة 05xxxxxxxx.");return;}
+  const method=document.querySelector('input[name="pay"]:checked').value;
+  const items=cart.map(c=>({id:c.id,qty:c.qty}));
+  const btn=$("co-pay-btn"); btn.disabled=true; btn.textContent="جاري المعالجة...";
+  try{
+    if(method==="online"&&CONFIG.API_BASE){
+      const res=await fetch(CONFIG.API_BASE+CONFIG.CHECKOUT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,customer})});
+      const data=await res.json(); if(!data.url) throw new Error("no url");
+      addHistoryLog("بدء دفع إلكتروني بقيمة "+cartTotal()+" SAR");
+      window.location.href=data.url;
+    }else{
+      const orders=ls("dermaOrders",[]); orders.unshift({items,customer,total:cartTotal(),method:"cod",date:new Date().toISOString()});
+      localStorage.setItem("dermaOrders",JSON.stringify(orders));
+      addHistoryLog("طلب دفع عند الاستلام بقيمة "+cartTotal()+" SAR");
+      cart=[]; saveCart(); updateCart(); toggleCartModal(); toast("✅ تم استلام طلبك! سنتواصل معك لتأكيده.");
+    }
+  }catch(e){alert("حصل خطأ أثناء إتمام الطلب، حاولي مرة ثانية.");}
+  finally{btn.disabled=false;btn.textContent="تأكيد الطلب";}
+}
+function submitProductFeedback(){
+  const product=$("rating-product-select").value, opinion=$("rating-opinion").value, notes=$("rating-notes").value.trim();
+  if(!notes||product.startsWith("اختر")){alert("اختاري المنتج واكتبي ملاحظاتك.");return;}
+  $("feedback-alert").textContent="شكراً لك! تم تسجيل تقييمك.";
+  addHistoryLog("تقييم المنتج: "+product+" - "+opinion); $("rating-notes").value="";
+}
+
+/* ================= فحص الوجه ================= */
+async function loadModels(){
+  try{
+    await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights");
+    modelsReady=true; scanStatus("النظام جاهز ✅ افتحي الكاميرا أو ارفعي صورة.");
+  }catch(e){scanStatus("تعذر تحميل نموذج كشف الوجه. سيتم التحليل بدون كشف الوجه.");}
+}
+async function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح لا يدعم الكاميرا، أو الصفحة ليست على HTTPS/localhost.");return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720}},audio:false});
+    $("scan-video").srcObject=stream; $("video-wrap").classList.add("show"); $("camera-controls").style.display="flex"; $("img-wrap").classList.remove("show");
+    scanStatus("وجّهي وجهك للكاميرا في إضاءة طبيعية وبدون مكياج، ثم اضغطي التقاط.");
+  }catch(e){alert("لم يتم السماح بالوصول للكاميرا. فعّلي الإذن من إعدادات المتصفح.");}
+}
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $("video-wrap").classList.remove("show"); $("camera-controls").style.display="none";
+}
+function captureAndAnalyze(){
+  const v=$("scan-video"); if(!v.videoWidth){alert("الكاميرا لم تجهز بعد.");return;}
+  const c=$("work-canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  const ctx=c.getContext("2d"); ctx.translate(c.width,0); ctx.scale(-1,1); ctx.drawImage(v,0,0);
+  const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=c.toDataURL("image/jpeg",.9);
+  $("img-wrap").classList.add("show"); stopCamera();
+}
+function loadImageFile(e){
+  const f=e.target.files[0]; if(!f) return; stopCamera();
+  const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=URL.createObjectURL(f); $("img-wrap").classList.add("show");
+}
+async function analyzeImage(img){
+  scanStatus("جاري التحليل...");
+  const c=$("work-canvas"), W=img.naturalWidth, H=img.naturalHeight; c.width=W; c.height=H;
+  const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,W,H);
+  let box={x:W*.3,y:H*.25,w:W*.4,h:H*.45};
+  if(modelsReady){
+    try{
+      const det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5}));
+      if(det){const b=det.box;box={x:b.x+b.width*.2,y:b.y+b.height*.25,w:b.width*.6,h:b.height*.55};}
+      else{scanStatus("لم يتم اكتشاف وجه واضح. جرّبي صورة أوضح وبإضاءة أفضل.");return;}
+    }catch(e){}
+  }
+  const data=ctx.getImageData(Math.max(0,box.x|0),Math.max(0,box.y|0),Math.max(1,box.w|0),Math.max(1,box.h|0)).data;
+  let n=0,sumL=0,sumR=0,bright=0,sumSq=0;
+  for(let i=0;i<data.length;i+=16){
+    const r=data[i],g=data[i+1],b=data[i+2],L=.299*r+.587*g+.114*b;
+    sumL+=L; sumSq+=L*L; n++; sumR+=(r-(g+b)/2); if(L>215) bright++;
+  }
+  const meanL=sumL/n, std=Math.sqrt(Math.max(0,sumSq/n-meanL*meanL));
+  const oil=clamp((bright/n)*600,0,100), red=clamp((sumR/n-15)*2.2,0,100), dry=clamp((std-25)*2.2,0,100);
+  let type;
+  if(oil>55&&dry<45) type="دهنية"; else if(oil>35&&dry>=45) type="مختلطة";
+  else if(dry>55&&oil<30) type="جافة"; else if(red>55) type="حساسة / متهيجة"; else type="عادية";
+  showResult(type,{oil,red,dry}); scanStatus("تم التحليل ✅");
+}
+
+/* جدول أسبوعي حسب النتيجة */
+function buildSchedule(tags,sensitive){
+  const days=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+  const oily=tags.includes("oily")||tags.includes("acne")||tags.includes("combo");
+  const dry=tags.includes("dry"), aging=tags.includes("aging"), dark=tags.includes("dark");
+  const am = dry ? "غسول كريمي ← سيروم هيالورونيك ← مرطب ← واقي شمس"
+           : oily ? "غسول رغوي ← نياسيناميد ← مرطب جل ← واقي شمس"
+           : "غسول لطيف ← مرطب ← واقي شمس";
+  const rest = dry||sensitive ? "تنظيف لطيف ← سيروم ترطيب ← مرطب غني" : "تنظيف ← سيروم ترطيب/نياسيناميد ← مرطب";
+  const exf = "تنظيف ← مقشر BHA (بعد الشطف) ← مرطب";
+  const ret = "تنظيف ← ريتينول (كمية صغيرة) ← مرطب";
+  const brt = "تنظيف ← "+(dark?"ألفا أربوتين":"سيروم مرطب")+" ← مرطب";
+  const wantExf = oily && !sensitive, wantRet = (aging||tags.includes("acne")) && !sensitive;
+  const rows=days.map((d,i)=>{
+    let pm=rest, special=false;
+    if(wantExf && (i===0||i===3)){pm=exf;special=true;}
+    else if(wantRet && (i===1||i===4)){pm=ret;special=true;}
+    else if(dark && (i===2||i===5)){pm=brt;}
+    else if(i===6){pm="ماسك مرطب أو راحة للبشرة ← مرطب";}
+    return `<tr><td><b>${d}</b></td><td>${am}</td><td class="${special?"special":""}">${pm}</td></tr>`;
+  });
+  return `<thead><tr><th>اليوم</th><th>☀️ صباحاً</th><th>🌙 مساءً</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+function showResult(type,m){
+  const age=parseInt($("scan-age").value)||0, sensitive=$("scan-sensitivity").value==="yes", concern=$("scan-concern").value;
+  $("res-type").textContent=type; $("m-oil").style.width=m.oil+"%"; $("m-red").style.width=m.red+"%"; $("m-dry").style.width=m.dry+"%";
+  const sol=[]; let tags=[];
+  if(type==="دهنية"){sol.push("غسول رغوي لطيف مرتين يومياً، وتجنبي الغسل المفرط.","سيروم نياسيناميد صباحاً لتقليل اللمعان والمسام.","مرطب جل خفيف بدون زيوت.");tags=["oily"];}
+  else if(type==="جافة"){sol.push("غسول كريمي بدون كحول.","سيروم هيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد.","اشربي ماء كفاية وتجنبي الماء الساخن جداً.");tags=["dry"];}
+  else if(type==="مختلطة"){sol.push("غسول متوازن، ومرطب خفيف لمنطقة T ومرطب أغنى للخدين.","نياسيناميد لمنطقة T.");tags=["combo"];}
+  else if(type==="حساسة / متهيجة"){sol.push("روتين مختصر: غسول لطيف + مرطب مهدئ + واقي شمس.","تجنبي المقشرات والعطور القوية حتى تهدأ البشرة.");tags=["sensitive"];}
+  else{sol.push("حافظي على روتين بسيط: غسول، مرطب، وواقي شمس.");tags=["normal"];}
+  if(sensitive&&!tags.includes("sensitive")){tags.push("sensitive");sol.push("بشرتك حساسة: جرّبي أي منتج جديد على منطقة صغيرة أولاً (Patch test).");}
+  if(concern==="acne"){sol.push("للحبوب: حمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ولا تعصري الحبوب.");tags.push("acne");}
+  if(concern==="dark"){sol.push("للتصبغات: ألفا أربوتين أو فيتامين سي مع واقي شمس يومياً.");tags.push("dark");}
+  if(concern==="aging"||age>=35){sol.push("للخطوط الدقيقة: ريتينول بتركيز منخفض مساءً، وتجنبيه في الحمل والرضاعة.");tags.push("aging");}
+  sol.push("واقي شمس SPF 50 كل صباح هو أهم خطوة لكل أنواع البشرة.","اشربي 8 أكواب ماء يومياً (فعّلي تذكير الماء من صفحة الماء والروتين).");
+  if(m.red>70) sol.push("الاحمرار مرتفع في الصورة؛ إذا كان مستمراً أو مع حكة/ألم راجعي طبيب جلدية.");
+  $("res-solutions").innerHTML=sol.map(s=>`<li>${escapeHtml(s)}</li>`).join("");
+  $("res-schedule").innerHTML=buildSchedule(tags,sensitive||tags.includes("sensitive"));
+  const picks=PRODUCTS.filter(p=>p.for.includes("all")||p.for.some(t=>tags.includes(t))).slice(0,5), box=$("res-products"); box.innerHTML="";
+  picks.forEach(p=>{const b=document.createElement("button");b.className="btn-secondary";b.textContent="➕ "+p.name;b.onclick=()=>{addToCart(p.id);b.disabled=true;};box.appendChild(b);});
+  $("scan-result").classList.add("show");
+  localStorage.setItem("dermaScans",String((ls("dermaScans",0)||0)+1));
+  localStorage.setItem("dermaLastScan",JSON.stringify({type,tags}));
+  addHistoryLog("فحص الوجه: نوع البشرة المتوقع ("+type+")");
+}
+
+/* ================= تشغيل ================= */
+window.addEventListener("load",()=>{
+  const t=localStorage.getItem("dermaTheme"); if(t) document.body.className="theme-"+t;
+  loadDoctors(); loadProducts(); updateCart(); renderHistory(); loadWaterUI(); renderRoutine(); loadTip(); refreshStats();
+  if(window.faceapi) loadModels(); else scanStatus("تعذر تحميل مكتبة face-api (تحققي من الإنترنت).");
+});
+</script>
+</body>
+</html>
