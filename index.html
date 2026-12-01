@@ -112,7 +112,7 @@ button{font-family:inherit}
 .icon-btn.rec{background:#ef4444;color:#fff;border-color:#ef4444}
 /* Scanner & Diet Routine */
 .scanner-box{border:2px dashed var(--primary-color);padding:25px;border-radius:14px;text-align:center;background:var(--primary-light)}
-.scanner-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.scanner-inputs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
 .scanner-inputs input,.scanner-inputs select{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%}
 .media-wrap{position:relative;display:none;justify-content:center;margin:15px auto;max-width:480px}
 .media-wrap.show{display:flex}
@@ -155,8 +155,8 @@ html[dir="ltr"] .sidebar{border-left:none;border-right:1px solid var(--border-co
 html[dir="ltr"] .nav-links li button,.quick-card,.auth-form,.result-card,.solution-list,.selected-meals-box{text-align:left}
 html[dir="ltr"] .solution-list{padding-right:0;padding-left:20px}
 html[dir="ltr"] .discount-badge{left:auto;right:10px}
-@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
-@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid{grid-template-columns:1fr}.scanner-inputs{grid-template-columns:1fr}}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid,.scanner-inputs{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
+@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid,.scanner-inputs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -282,6 +282,10 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
       <h3 data-i18n="scan_title">📸 فحص الوجه بالذكاء الاصطناعي</h3>
       <div class="scanner-box">
         <div class="scanner-inputs">
+          <select id="scan-model">
+            <option value="SVM">Model: SVM</option>
+            <option value="KNN">Model: KNN</option>
+          </select>
           <input type="number" id="scan-age" data-i18n-placeholder="ph_age" placeholder="العمر" min="10" max="90">
           <select id="scan-sensitivity">
             <option value="no" data-i18n="sens_no">بشرتي غير حساسة</option>
@@ -504,13 +508,14 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
 </div>
 
 <script>
-/* ===== إعدادات الاتصال بنموذج ML (البايثون) ===== */
+/* ===== إعدادات الاتصال بسيرفر Flask + ML.py ===== */
 const CONFIG = {
-  API_BASE: "http://127.0.0.1:5000",
-  PREDICT_ENDPOINT: "/api/predict",
-  CHECKOUT_ENDPOINT: "/api/create-payment",
-  DOCTOR_ENDPOINT: "/api/doctor-chat"
+  API_BASE: window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:5000",
+  INFO_ENDPOINT: "/api/info",
+  PREDICT_ENDPOINT: "/api/predict"
 };
+
+let mlFeatureCols = [];
 
 /* ================= الترجمة (العربية / الإنجليزية / الفرنسية) ================= */
 const I18N = {
@@ -545,7 +550,7 @@ const I18N = {
     scan_no_face_api:"تعذر تحميل مكتبة face-api (تحققي من الإنترنت).",
     scan_cam_guide:"وجّهي وجهك للكاميرا في إضاءة طبيعية وبدون مكياج، ثم اضغطي التقاط.",
     scan_analyzing:"جاري التحليل عبر نموذج ML...", scan_no_face:"لم يتم اكتشاف وجه واضح. جرّبي صورة أوضح وبإضاءة أفضل.",
-    scan_done:"تم التحليل بنجاح ✅",
+    scan_done:"تم التحليل بنجاح ✅", scan_api_err:"تعذر الاتصال بسيرفر Flask (/api/predict). تأكدي أنه يعمل على المنفذ 5000.",
     res_title:"📊 نتيجة التحليل", res_type_lbl:"نوع البشرة المتوقع: ",
     m_oil_lbl:"اللمعان / الدهون", m_red_lbl:"الاحمرار / التهيج", m_dry_lbl:"الجفاف / عدم الانتظام",
     res_sol_title:"✅ الحلول المقترحة", res_sched_title:"📅 جدول روتينك الأسبوعي",
@@ -614,10 +619,10 @@ const I18N = {
     btn_open_cam:"📷 Open Camera", btn_upload_img:"Upload Photo", btn_capture:"✨ Capture & Analyze", btn_stop_cam:"Stop Camera",
     scan_loading_models:"Loading face detection model...", scan_ready:"System ready ✅ Open camera or upload a photo.",
     scan_no_face_model:"Could not load face detection model. Analyzing without face detection.",
-    scan_no_face_api:"Could not load face-api library (check your internet connection).",
+    scan_no_face_api:"Could not load face-api (check your internet connection).",
     scan_cam_guide:"Face the camera in natural light without makeup, then click Capture.",
     scan_analyzing:"Analyzing via ML model...", scan_no_face:"No clear face detected. Try a clearer photo with better lighting.",
-    scan_done:"Analysis completed ✅",
+    scan_done:"Analysis completed ✅", scan_api_err:"Could not reach Flask server (/api/predict). Make sure it is running on port 5000.",
     res_title:"📊 Analysis Result", res_type_lbl:"Predicted Skin Type: ",
     m_oil_lbl:"Shine / Oiliness", m_red_lbl:"Redness / Irritation", m_dry_lbl:"Dryness / Unevenness",
     res_sol_title:"✅ Suggested Solutions", res_sched_title:"📅 Your Weekly Routine Table",
@@ -689,7 +694,7 @@ const I18N = {
     scan_no_face_api:"Impossible de charger face-api (vérifiez votre connexion internet).",
     scan_cam_guide:"Placez votre visage face à la caméra à la lumière naturelle sans maquillage, puis cliquez sur Capturer.",
     scan_analyzing:"Analyse via le modèle ML...", scan_no_face:"Aucun visage clair détecté. Essayez une photo plus nette avec un meilleur éclairage.",
-    scan_done:"Analyse terminée avec succès ✅",
+    scan_done:"Analyse terminée avec succès ✅", scan_api_err:"Impossible de joindre le serveur Flask (/api/predict). Vérifiez qu'il tourne sur le port 5000.",
     res_title:"📊 Résultat de l'analyse", res_type_lbl:"Type de peau estimé : ",
     m_oil_lbl:"Brillance / Sébum", m_red_lbl:"Rougeurs / Irritation", m_dry_lbl:"Sécheresse / Irrégularité",
     res_sol_title:"✅ Solutions suggérées", res_sched_title:"📅 Tableau de votre routine hebdomadaire",
@@ -984,7 +989,7 @@ const WEEKLY_BY_SKIN = {
     {
       am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire"},
       mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
-      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable skin day",fr:"Boire de l'eau + journée douce pour la peau"},
+      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable day for skin",fr:"Boire de l'eau + journée douce pour la peau"},
       pm:{ar:"تنظيف لطيف ← مرطب",en:"Gentle cleanse ← Moisturizer",fr:"Nettoyage doux ← Hydratant",special:false},
       sleep:{ar:"نوم عميق",en:"Deep sleep",fr:"Sommeil profond"}
     }
@@ -1418,21 +1423,9 @@ function speak(text){
 async function sendChat(){
   const inp=$("chat-text"), text=inp.value.trim(); if(!text||activeDoc===null) return;
   inp.value=""; pushMsg("user",text);
-  const box=$("chat-msgs"), typing=document.createElement("div");
-  typing.className="msg bot"; typing.textContent="..."; box.appendChild(typing); box.scrollTop=box.scrollHeight;
-  let reply;
-  try{reply=await askDoctor(doctors[activeDoc],chatHistory(),text);}catch(e){reply=localDoctorReply(text);}
+  const reply=localDoctorReply(text);
   pushMsg("assistant",reply); speak(reply);
   addHistoryLog(docName(doctors[activeDoc]));
-}
-async function askDoctor(doc,history,text){
-  if(!CONFIG.API_BASE){await new Promise(r=>setTimeout(r,700));return localDoctorReply(text);}
-  const res=await fetch(CONFIG.API_BASE+CONFIG.DOCTOR_ENDPOINT,{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({doctor:{name:docName(doc),specialty:docSpec(doc)},messages:history,skinProfile:ls("dermaLastScan",null),lang:getLang()})
-  });
-  if(!res.ok) throw new Error("bad response");
-  const data=await res.json(); return data.reply;
 }
 function localDoctorReply(text){
   const l=getLang();
@@ -1577,7 +1570,18 @@ function submitProductFeedback(){
   addHistoryLog(product+" - "+opinion); $("rating-notes").value="";
 }
 
-/* ================= فحص الوجه المربوط بنموذج ML ================= */
+/* ================= جلب feature_cols من Flask (/api/info) ================= */
+async function fetchModelInfo(){
+  try{
+    const r = await fetch(CONFIG.API_BASE + CONFIG.INFO_ENDPOINT);
+    if(r.ok){
+      const info = await r.json();
+      if(Array.isArray(info.feature_cols)) mlFeatureCols = info.feature_cols;
+    }
+  }catch(e){}
+}
+
+/* ================= فحص الوجه المربوط بـ ML.py عبر /api/predict ================= */
 async function loadModels(){
   try{
     await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights");
@@ -1620,30 +1624,49 @@ async function analyzeImage(img){
     }catch(e){}
   }
   const data=ctx.getImageData(Math.max(0,box.x|0),Math.max(0,box.y|0),Math.max(1,box.w|0),Math.max(1,box.h|0)).data;
-  let n=0,sumL=0,sumR=0,bright=0,sumSq=0;
+  let n=0,sumL=0,sumR=0,sumG=0,sumB=0,bright=0,sumSq=0;
   for(let i=0;i<data.length;i+=16){
     const r=data[i],g=data[i+1],b=data[i+2],L=.299*r+.587*g+.114*b;
-    sumL+=L; sumSq+=L*L; n++; sumR+=(r-(g+b)/2); if(L>215) bright++;
+    sumL+=L; sumSq+=L*L; n++; sumR+=(r-(g+b)/2); sumG+=g; sumB+=b; if(L>215) bright++;
   }
-  const meanL=sumL/n, std=Math.sqrt(Math.max(0,sumSq/n-meanL*meanL));
+  const meanL=sumL/n, meanR=(sumR/n)+15, meanG=sumG/n, meanB=sumB/n;
+  const std=Math.sqrt(Math.max(0,sumSq/n-meanL*meanL));
   const oil=clamp((bright/n)*600,0,100), red=clamp((sumR/n-15)*2.2,0,100), dry=clamp((std-25)*2.2,0,100);
 
-  const res=await fetch(CONFIG.API_BASE+CONFIG.PREDICT_ENDPOINT,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      metrics:{oil,red,dry},
-      age:parseInt($("scan-age").value)||null,
-      sensitive:$("scan-sensitivity").value==="yes",
-      concern:$("scan-concern").value
-    })
+  // بناء payload متوافق مع predict_skin_type(features_dict, model_name) في ML.py
+  const payload = {
+    model: $("scan-model").value || "SVM",
+    age: parseInt($("scan-age").value) || null,
+    sensitive: $("scan-sensitivity").value === "yes",
+    concern: $("scan-concern").value,
+    metrics: {oil, red, dry}
+  };
+  mlFeatureCols.forEach((col, idx)=>{
+    const low = col.toLowerCase();
+    if(low.includes("oil") || low.includes("gloss") || low.includes("shine") || low.includes("sebum")) payload[col] = oil;
+    else if(low.includes("red") || low.includes("erythema")) payload[col] = red;
+    else if(low.includes("dry") || low.includes("hydrat") || low.includes("moisture")) payload[col] = dry;
+    else if(low === "r" || low.includes("_r")) payload[col] = meanR;
+    else if(low === "g" || low.includes("_g")) payload[col] = meanG;
+    else if(low === "b" || low.includes("_b")) payload[col] = meanB;
+    else payload[col] = (idx % 3 === 0 ? oil : idx % 3 === 1 ? red : dry);
   });
-  if(!res.ok) throw new Error("ML API error");
-  const mlData=await res.json();
-  const type=mlData.skin_type_ar||mlData.skin_type_en;
 
-  showResult(type,{oil,red,dry},mlData.model_used);
-  scanStatus(tr("scan_done")+(mlData.model_used?" ("+mlData.model_used+")":""));
+  try{
+    const res = await fetch(CONFIG.API_BASE + CONFIG.PREDICT_ENDPOINT, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("API status " + res.status);
+    const mlData = await res.json();
+    const rawPred = mlData.predicted_skin_type || mlData.skin_type_en || mlData.skin_type_ar || "normal";
+    const modelUsed = mlData.model_used || payload.model;
+    showResult(rawPred, {oil, red, dry}, modelUsed);
+    scanStatus(tr("scan_done") + " (" + modelUsed + ")");
+  }catch(err){
+    scanStatus(tr("scan_api_err"));
+  }
 }
 
 function normalizeSkinKey(raw){
@@ -1772,7 +1795,7 @@ function showResult(type,m,modelUsed=""){
   $("scan-result").classList.add("show");
   localStorage.setItem("dermaScans",String((ls("dermaScans",0)||0)+1));
   localStorage.setItem("dermaLastScan",JSON.stringify({type:displayType,rawType:type,modelUsed,tags}));
-  addHistoryLog(displayType);
+  addHistoryLog(displayType+(modelUsed?" ("+modelUsed+")":""));
 }
 
 /* ================= تشغيل ================= */
@@ -1780,6 +1803,7 @@ window.addEventListener("load",()=>{
   const t=localStorage.getItem("dermaTheme"); if(t) document.body.className="theme-"+t;
   applyLanguage();
   loadWaterUI();
+  fetchModelInfo();
   if(window.faceapi) loadModels(); else scanStatus(tr("scan_no_face_api"));
 });
 </script>
