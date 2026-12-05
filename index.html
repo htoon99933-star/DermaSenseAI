@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DermaSenseAI - Smart Skin Care Dashboard</title>
+<title>DermaSense</title>
 <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <style>
 :root{--bg-color:#fcf9fb;--sidebar-bg:#fff;--card-bg:#fff;--primary-color:#b17dc9;--primary-light:#fdf2f8;--secondary-color:#ffccd5;--text-main:#333;--text-muted:#888;--border-color:#f1e4ec;--accent-green:#10b981;--error-red:#ef4444}
@@ -146,6 +146,9 @@ button{font-family:inherit}
 .selected-meals-box{margin-top:12px;background:#fafafa;border:1px solid var(--border-color);border-radius:12px;padding:12px 14px;font-size:.86rem;line-height:1.9}
 .theme-picker-grid{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
 .theme-btn{width:35px;height:35px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 5px rgba(0,0,0,.2)}
+/* Footer */
+.site-footer{margin-top:auto;padding:18px 20px;border-top:1px solid var(--border-color);text-align:center;font-size:.8rem;color:var(--text-muted);line-height:1.7;background:rgba(255,255,255,.7);border-radius:12px}
+.site-footer strong{color:#4a235a;display:block;margin-bottom:4px}
 /* Toast */
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(80px);background:#4a235a;color:#fff;padding:12px 22px;border-radius:30px;font-size:.88rem;z-index:3000;opacity:0;transition:.4s;max-width:90%;text-align:center}
 #toast.show{transform:translateX(-50%);opacity:1}
@@ -167,7 +170,7 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
 <div class="auth-container" id="auth-screen">
   <div class="auth-box">
     <div style="font-size:2.2rem;margin-bottom:8px">🌸</div>
-    <h2 style="color:#4a235a;margin-bottom:5px">DermaSenseAI</h2>
+    <h2 style="color:#4a235a;margin-bottom:5px">DermaSense</h2>
     <p style="font-size:.8rem;color:#888;margin-bottom:20px" data-i18n="auth_sub">تحليلات ذكية لنوع البشرة والعناية الصحية</p>
     <div class="auth-tabs">
       <button class="auth-tab-btn active" onclick="switchAuthTab('login',this)" data-i18n="auth_login_tab">تسجيل الدخول</button>
@@ -195,16 +198,16 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
 <!-- Sidebar -->
 <aside class="sidebar">
   <div>
-    <div class="logo-area"><span style="font-size:1.5rem">🌸</span><h2>DermaSenseAI</h2></div>
+    <div class="logo-area"><span style="font-size:1.5rem">🌸</span><h2>DermaSense</h2></div>
     <ul class="nav-links">
-      <li><button class="nav-btn active" data-section="home" onclick="showSection('home')" data-i18n="nav_home">🏠 الصفحة الرئيسية</button></li>
-      <li><button class="nav-btn" data-section="ai-scanner" onclick="showSection('ai-scanner')" data-i18n="nav_scanner">📸 فحص الوجه بالذكاء الاصطناعي</button></li>
-      <li><button class="nav-btn" data-section="daily" onclick="showSection('daily')" data-i18n="nav_daily">💧 متابعة شرب الماء</button></li>
-      <li><button class="nav-btn" data-section="doctors" onclick="showSection('doctors')" data-i18n="nav_doctors">👨‍⚕️ عيادة الأطباء</button></li>
-      <li><button class="nav-btn" data-section="store" onclick="showSection('store')" data-i18n="nav_store">🛍️ المتجر (خصم 50%)</button></li>
-      <li><button class="nav-btn" data-section="history" onclick="showSection('history')" data-i18n="nav_history">📜 سجل الاستخدام</button></li>
-      <li><button class="nav-btn" data-section="settings" onclick="showSection('settings')" data-i18n="nav_settings">⚙️ الإعدادات</button></li>
-      <li><button class="nav-btn" data-section="about" onclick="showSection('about')" data-i18n="nav_about">ℹ️ عن المشروع</button></li>
+      <li><button class="nav-btn active" data-section="home" data-i18n="nav_home" onclick="showSection('home')">🏠 الصفحة الرئيسية</button></li>
+      <li><button class="nav-btn" data-section="ai-scanner" data-i18n="nav_scanner" onclick="showSection('ai-scanner')">📸 فحص الوجه</button></li>
+      <li><button class="nav-btn" data-section="daily" data-i18n="nav_daily" onclick="showSection('daily')">💧 الماء وروتيني اليومي</button></li>
+      <li><button class="nav-btn" data-section="doctors" data-i18n="nav_doctors" onclick="showSection('doctors')">👨‍⚕️تواصل مع طبيب</button></li>
+      <li><button class="nav-btn" data-section="store" data-i18n="nav_store" onclick="showSection('store')">🛍️ المتجر</button></li>
+      <li><button class="nav-btn" data-section="history" data-i18n="nav_history" onclick="showSection('history')">📜 سجل الاستخدام</button></li>
+      <li><button class="nav-btn" data-section="settings" data-i18n="nav_settings" onclick="showSection('settings')">⚙️ الإعدادات</button></li>
+      <li><button class="nav-btn" data-section="about" data-i18n="nav_about" onclick="showSection('about')">ℹ️ فكرة الموقع</button></li>
     </ul>
   </div>
   <div style="text-align:center;margin-top:15px">
@@ -230,10 +233,10 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
     <div class="hero">
       <div>
         <h1 id="home-greeting">مرحباً 🌸</h1>
-        <p data-i18n="hero_desc">حلّلي بشرتك بالكاميرا، احصلي على جدول روتينك الأسبوعي المتنوع وروتين غذائي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
+        <p data-i18n="hero_desc">حلّلي نوع بشرتك بإرفاق صورة، احصلي على جدول عناية، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
         <div class="btn-row" style="justify-content:flex-start">
-          <button class="btn-primary" onclick="showSection('ai-scanner')" data-i18n="btn_start_scan">📸 ابدئي الفحص</button>
-          <button class="btn-secondary" onclick="showSection('store')" data-i18n="btn_shop_50">🛍️ تسوقي بخصم 50%</button>
+          <button class="btn-primary" data-i18n="btn_start_scan" onclick="showSection('ai-scanner')">📸 ابدئي الفحص</button>
+          <button class="btn-secondary" data-i18n="btn_shop_50" onclick="showSection('store')">🛍️ تسوقي بخصم 50%</button>
         </div>
       </div>
       <div class="blob">🌺</div>
@@ -295,17 +298,20 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
           </select>
         </div>
         <div class="btn-row">
-          <button class="btn-primary" onclick="startCamera()" data-i18n="btn_open_cam">📷 فتح الكاميرا</button>
+          <button class="btn-primary" type="button" onclick="startCamera()" data-i18n="btn_open_cam">📷 فتح الكاميرا</button>
           <label class="btn-secondary" style="display:inline-block">🖼️ <span data-i18n="btn_upload_img">رفع صورة</span>
             <input type="file" id="scan-file" accept="image/*" hidden onchange="loadImageFile(event)">
           </label>
         </div>
         <div class="media-wrap" id="video-wrap"><video id="scan-video" autoplay playsinline muted></video></div>
         <div class="btn-row" id="camera-controls" style="display:none">
-          <button class="btn-primary" onclick="captureAndAnalyze()" data-i18n="btn_capture">✨ التقاط وتحليل</button>
-          <button class="btn-secondary" onclick="stopCamera()" data-i18n="btn_stop_cam">إيقاف الكاميرا</button>
+          <button class="btn-primary" type="button" onclick="capturePhoto()" data-i18n="btn_capture">📸 التقاط الصورة</button>
+          <button class="btn-secondary" type="button" onclick="stopCamera()" data-i18n="btn_stop_cam">إيقاف الكاميرا</button>
         </div>
         <div class="media-wrap" id="img-wrap"><img id="scan-img" alt="Face"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn-primary" type="button" id="start-analysis-btn" onclick="startManualAnalysis()" style="padding:11px 24px;font-size:.98rem" data-i18n="btn_run_analysis">✨ ابدئي التحليل الآن</button>
+        </div>
         <canvas id="work-canvas" style="display:none"></canvas>
         <p class="status-msg" id="scan-status">جاري تجهيز نموذج كشف الوجه...</p>
       </div>
@@ -365,6 +371,16 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
           </select></label>
         <label style="font-size:.85rem;display:flex;gap:8px;align-items:center">
           <input type="checkbox" id="water-enabled" onchange="saveWaterSettings()"> <span data-i18n="en_rem_lbl">تفعيل التذكير (إشعار + صوت)</span></label>
+        <div id="water-reminder-banner" style="display:none;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;padding:12px 14px;border-radius:10px;font-size:.88rem;line-height:1.7">
+          <div id="water-reminder-text" style="font-weight:700;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-primary" onclick="confirmWaterReminderDrank()" data-i18n="btn_drank_now">💧 شربت كوب الآن</button>
+            <button type="button" class="btn-secondary" onclick="dismissWaterReminderBanner()" data-i18n="btn_dismiss_rem">إخفاء التذكير</button>
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:4px">
+          <button type="button" class="btn-secondary" onclick="triggerWaterReminderNow()" data-i18n="btn_test_rem">🔔 اختبري التذكير الآن</button>
+        </div>
         <p class="disclaimer" style="margin:0" data-i18n="rem_note">التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.</p>
       </div>
     </div>
@@ -373,8 +389,7 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
   <!-- DOCTORS -->
   <section class="page-section" id="doctors">
     <div class="card-box">
-      <h3 data-i18n="docs_title">👨‍⚕️ عيادة الأطباء</h3>
-      <p class="disclaimer" style="margin:-6px 0 14px" data-i18n="docs_disc">المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.</p>
+      <h3 data-i18n="docs_start_title">إبدأ بمحادثة طبيب</h3>
       <div class="doctors-grid" id="doctors-container"></div>
     </div>
   </section>
@@ -392,6 +407,7 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
         <button class="icon-btn" id="speak-toggle" onclick="toggleSpeak()">🔇</button>
         <button class="icon-btn" onclick="clearChat()">🗑️</button>
       </div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 12px;border-radius:10px;font-size:.82rem;margin-top:8px;text-align:center" data-i18n="doc_unavail_auto">الدكتور غير متوفر حاليا سنحولك الى الرد الالي</div>
       <div class="chat-msgs" id="chat-msgs"></div>
       <div class="chat-input">
         <button class="icon-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
@@ -466,9 +482,13 @@ html[dir="ltr"] .discount-badge{left:auto;right:10px}
   <section class="page-section" id="about">
     <div class="card-box">
       <h3 data-i18n="about_title">ℹ️ عن المشروع</h3>
-      <p style="font-size:.9rem;line-height:1.9" data-i18n="about_desc">DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
+      <p style="font-size:.9rem;line-height:1.9" data-i18n="about_desc">DermaSense منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
     </div>
   </section>
+  <footer class="site-footer">
+    <strong data-i18n="footer_rights">© 2026 DermaSense. جميع الحقوق محفوظة.</strong>
+    <span data-i18n="footer_privacy">🔒 سياسة الخصوصية وسرية المعلومات: جميع بياناتك وصورك ومحادثاتك تُعامل بسرية تامة وخصوصية كاملة، ولا يتم مشاركتها أو بيعها لأي طرف ثالث.</span>
+  </footer>
 </main>
 
 <!-- CART MODAL -->
@@ -521,12 +541,12 @@ const I18N = {
     auth_login_tab:"تسجيل الدخول", auth_signup_tab:"حساب جديد",
     lbl_email:"البريد الإلكتروني", lbl_password:"كلمة المرور", lbl_fullname:"الاسم الكامل",
     ph_username:"اسم المستخدم", btn_login:"تسجيل الدخول", btn_signup:"إنشاء حساب جديد",
-    nav_home:"🏠 الصفحة الرئيسية", nav_scanner:"📸 فحص الوجه بالذكاء الاصطناعي", nav_daily:"💧 متابعة شرب الماء",
-    nav_doctors:"👨‍⚕️ عيادة الأطباء", nav_store:"🛍️ المتجر (خصم 50%)",
-    nav_history:"📜 سجل الاستخدام", nav_settings:"⚙️ الإعدادات", nav_about:"ℹ️ عن المشروع",
+    nav_home:"🏠 الصفحة الرئيسية", nav_scanner:"📸 فحص الوجه", nav_daily:"💧 الماء وروتيني اليومي",
+    nav_doctors:"👨‍⚕️ تواصل مع طبيب", nav_store:"🛍️ المتجر",
+    nav_history:"📜 سجل الاستخدام", nav_settings:"⚙️ الإعدادات", nav_about:"ℹ️ فكرة الموقع",
     btn_logout:"🚪 تسجيل الخروج", guest:"زائر", cart_label:"السلة",
     greet_morn:"صباح الخير", greet_aft:"طاب يومك", greet_eve:"مساء الخير", greet_def:"مرحباً",
-    hero_desc:"حلّلي بشرتك بالكاميرا، احصلي على جدول روتينك الأسبوعي المتنوع وروتين غذائي، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.",
+    hero_desc:"حلّلي نوع بشرتك بإرفاق صورة، احصلي على جدول عناية، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.",
     btn_start_scan:"📸 ابدئي الفحص", btn_shop_50:"🛍️ تسوقي بخصم 50%",
     st_water_lbl:"أكواب الماء اليوم", st_streak_lbl:"أيام شرب الماء المتتالية 🔥", st_scans_lbl:"عدد الفحوصات", st_cart_lbl:"منتجات في السلة",
     qc_scan_t:"فحص الوجه", qc_scan_d:"كاميرا أو صورة + جدول روتينك الأسبوعي وروتين غذائي.",
@@ -540,7 +560,10 @@ const I18N = {
     scan_title:"📸 فحص الوجه بالذكاء الاصطناعي", ph_age:"العمر",
     sens_no:"بشرتي غير حساسة", sens_yes:"بشرتي حساسة",
     con_none:"أهم مشكلة: لا يوجد", con_acne:"حبوب", con_dark:"تصبغات / هالات", con_aging:"خطوط دقيقة",
-    btn_open_cam:"📷 فتح الكاميرا", btn_upload_img:"رفع صورة", btn_capture:"✨ التقاط وتحليل", btn_stop_cam:"إيقاف الكاميرا",
+    btn_open_cam:"📷 فتح الكاميرا", btn_upload_img:"رفع صورة", btn_capture:"📸 التقاط الصورة", btn_stop_cam:"إيقاف الكاميرا", btn_run_analysis:"✨ ابدئي التحليل الآن",
+    scan_img_ready:"تم تجهيز الصورة ✅ تأكدي من إدخال العمر وحساسية البشرة وأهم مشكلة، ثم اضغطي (ابدئي التحليل الآن).",
+    scan_need_age:"يرجى إدخال العمر أولاً (من 10 إلى 90 سنة) قبل بدء التحليل.",
+    scan_need_img:"يرجى رفع صورة للوجه أو التقاطها بالكاميرا أولاً.",
     scan_loading_models:"جاري تجهيز نموذج كشف الوجه...", scan_ready:"النظام جاهز ✅ افتحي الكاميرا أو ارفعي صورة.",
     scan_no_face_model:"تعذر تحميل نموذج كشف الوجه. سيتم التحليل بدون كشف الوجه.",
     scan_no_face_api:"تعذر تحميل مكتبة face-api (تحققي من الإنترنت).",
@@ -560,7 +583,9 @@ const I18N = {
     water_track_title:"💧 متابعة شرب الماء", rem_title:"⏰ التذكير", goal_lbl:"الهدف اليومي (أكواب)", int_lbl:"ذكّريني كل",
     int_30:"30 دقيقة", int_45:"45 دقيقة", int_60:"ساعة", int_90:"ساعة ونصف", int_120:"ساعتين",
     en_rem_lbl:"تفعيل التذكير (إشعار + صوت)", rem_note:"التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.",
-    docs_title:"👨‍⚕️ عيادة الأطباء", docs_disc:"المحادثة تكون مع مساعد ذكي بشخصية الطبيب، وليست استشارة طبية حقيقية.",
+    btn_test_rem:"🔔 اختبري التذكير الآن", btn_drank_now:"💧 شربت كوب الآن", btn_dismiss_rem:"إخفاء التذكير",
+    rem_alert_msg:"⏰ حان وقت شرب الماء! شربتِ {cups} من {goal} {unit} اليوم.",
+    docs_title:"👨‍⚕️ عيادة الأطباء", docs_start_title:"إبدأ بمحادثة طبيب",
     btn_chat:"💬 محادثة", ai_badge:"🤖 مساعد ذكي", ph_chat:"اكتبي سؤالك...", btn_send:"إرسال",
     chat_emer:"في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.",
     store_title:"🛍️ المتجر", cat_all:"كل المنتجات", cat_cleanser:"غسول", cat_serum:"سيروم",
@@ -571,7 +596,7 @@ const I18N = {
     hist_title:"📜 سجل الاستخدام", hist_empty:"لا يوجد سجل بعد.", btn_clear_hist:"مسح السجل",
     set_title:"⚙️ الإعدادات", ph_name:"الاسم", ph_email:"البريد الإلكتروني", btn_save:"حفظ", theme_title:"🎨 الثيم",
     about_title:"ℹ️ عن المشروع",
-    about_desc:"DermaSenseAI منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.",
+    about_desc:"DermaSense منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.",
     cart_modal_title:"🛒 سلة المشتريات", cart_empty:"السلة فارغة.", total_lbl:"الإجمالي:", btn_checkout:"متابعة للدفع",
     checkout_modal_title:"💳 إتمام الطلب", ph_fullname:"الاسم الكامل", ph_phone:"رقم الجوال (05xxxxxxxx)",
     ph_city:"المدينة", ph_address:"العنوان بالتفصيل", pay_online_t:"دفع إلكتروني", pay_online_m:"مدى / بطاقة / Apple Pay",
@@ -581,6 +606,9 @@ const I18N = {
     toast_rem_on:"تم تفعيل تذكير شرب الماء 💧", toast_rem_off:"تم إيقاف التذكير",
     toast_added:"🛒 أُضيف للسلة: ",
     toast_order_ok:"✅ تم استلام طلبك! سنتواصل معك لتأكيده.", toast_lang:"تم تغيير اللغة إلى العربية",
+    doc_unavail_auto:"الدكتور غير متوفر حاليا سنحولك الى الرد الالي",
+    footer_rights:"© 2026 DermaSense. جميع الحقوق محفوظة.",
+    footer_privacy:"🔒 سياسة الخصوصية وسرية المعلومات: جميع بياناتك وصورك ومحادثاتك تُعامل بسرية تامة وخصوصية كاملة، ولا يتم مشاركتها أو بيعها لأي طرف ثالث.",
     meal_labels:{breakfast:"🍳 الفطور",lunch:"🥗 الغداء",dinner:"🍲 العشاء",snack:"🍏 السناك (اختياري)"},
     skin_types:{oily:"دهنية",dry:"جافة",combo:"مختلطة",sensitive:"حساسة",normal:"عادية"},
     week_days:["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"],
@@ -593,12 +621,12 @@ const I18N = {
     auth_login_tab:"Login", auth_signup_tab:"Sign Up",
     lbl_email:"Email", lbl_password:"Password", lbl_fullname:"Full Name",
     ph_username:"Username", btn_login:"Login", btn_signup:"Create Account",
-    nav_home:"🏠 Home", nav_scanner:"📸 AI Face Scanner", nav_daily:"💧 Water Intake Tracker",
-    nav_doctors:"👨‍⚕️ Doctors Clinic", nav_store:"🛍️ Store (50% Off)",
-    nav_history:"📜 Usage History", nav_settings:"⚙️ Settings", nav_about:"ℹ️ About Us",
+    nav_home:"🏠 Home", nav_scanner:"📸 Face Scan", nav_daily:"💧 Water & Routine",
+    nav_doctors:"👨‍⚕️ Contact a Doctor", nav_store:"🛍️ Store",
+    nav_history:"📜 History", nav_settings:"⚙️ Settings", nav_about:"ℹ️ Site Idea",
     btn_logout:"🚪 Logout", guest:"Guest", cart_label:"Cart",
     greet_morn:"Good morning", greet_aft:"Good afternoon", greet_eve:"Good evening", greet_def:"Welcome",
-    hero_desc:"Analyze your skin with your camera, get a varied weekly routine table and diet routine, track water intake, and chat with the smart skin assistant—all in one place.",
+    hero_desc:"Analyze your skin by attaching a photo, get a care schedule, track your water intake, and chat with the smart skincare assistant—all in one place.",
     btn_start_scan:"📸 Start Scan", btn_shop_50:"🛍️ Shop 50% Off",
     st_water_lbl:"Water Cups Today", st_streak_lbl:"Water Streak Days 🔥", st_scans_lbl:"Total Scans", st_cart_lbl:"Items in Cart",
     qc_scan_t:"Face Scanner", qc_scan_d:"Camera or photo + varied weekly routine & diet routine.",
@@ -612,7 +640,10 @@ const I18N = {
     scan_title:"📸 AI Face Scanner", ph_age:"Age",
     sens_no:"Skin is not sensitive", sens_yes:"Skin is sensitive",
     con_none:"Main concern: None", con_acne:"Acne", con_dark:"Pigmentation / Dark circles", con_aging:"Fine lines",
-    btn_open_cam:"📷 Open Camera", btn_upload_img:"Upload Photo", btn_capture:"✨ Capture & Analyze", btn_stop_cam:"Stop Camera",
+    btn_open_cam:"📷 Open Camera", btn_upload_img:"Upload Photo", btn_capture:"📸 Capture Photo", btn_stop_cam:"Stop Camera", btn_run_analysis:"✨ Start Analysis Now",
+    scan_img_ready:"Photo ready ✅ Verify your age, skin sensitivity, and main concern, then click (Start Analysis Now).",
+    scan_need_age:"Please enter your age first (10–90) before starting the analysis.",
+    scan_need_img:"Please upload a face photo or capture one with the camera first.",
     scan_loading_models:"Loading face detection model...", scan_ready:"System ready ✅ Open camera or upload a photo.",
     scan_no_face_model:"Could not load face detection model. Analyzing without face detection.",
     scan_no_face_api:"Could not load face-api (check your internet connection).",
@@ -632,7 +663,9 @@ const I18N = {
     water_track_title:"💧 Water Intake Tracker", rem_title:"⏰ Reminders", goal_lbl:"Daily Goal (cups)", int_lbl:"Remind me every",
     int_30:"30 minutes", int_45:"45 minutes", int_60:"1 hour", int_90:"1.5 hours", int_120:"2 hours",
     en_rem_lbl:"Enable reminders (notification + sound)", rem_note:"Reminders run while the page is open in your browser.",
-    docs_title:"👨‍⚕️ Doctors Clinic", docs_disc:"Chat is with an AI assistant in a doctor persona, not a real medical consultation.",
+    btn_test_rem:"🔔 Test Reminder Now", btn_drank_now:"💧 Drank a Cup Now", btn_dismiss_rem:"Dismiss",
+    rem_alert_msg:"⏰ Time to drink water! You have had {cups} of {goal} {unit} today.",
+    docs_title:"👨‍⚕️ Doctors Clinic", docs_start_title:"Start a Chat with a Doctor",
     btn_chat:"💬 Chat", ai_badge:"🤖 AI Assistant", ph_chat:"Type your question...", btn_send:"Send",
     chat_emer:"In emergencies (severe swelling, trouble breathing, spreading infection) go to emergency care immediately.",
     store_title:"🛍️ Store", cat_all:"All Products", cat_cleanser:"Cleanser", cat_serum:"Serum",
@@ -643,7 +676,7 @@ const I18N = {
     hist_title:"📜 Usage History", hist_empty:"No history yet.", btn_clear_hist:"Clear History",
     set_title:"⚙️ Settings", ph_name:"Name", ph_email:"Email", btn_save:"Save", theme_title:"🎨 Theme",
     about_title:"ℹ️ About Us",
-    about_desc:"DermaSenseAI helps users estimate skin type, suggests care routines, suitable products, and a diet routine, tracks water intake, and lets them chat with a smart skincare assistant.",
+    about_desc:"DermaSense helps users estimate skin type, suggests care routines, suitable products, and a diet routine, tracks water intake, and lets them chat with a smart skincare assistant.",
     cart_modal_title:"🛒 Shopping Cart", cart_empty:"Cart is empty.", total_lbl:"Total:", btn_checkout:"Proceed to Checkout",
     checkout_modal_title:"💳 Checkout", ph_fullname:"Full Name", ph_phone:"Mobile Number (05xxxxxxxx)",
     ph_city:"City", ph_address:"Detailed Address", pay_online_t:"Online Payment", pay_online_m:"Mada / Card / Apple Pay",
@@ -653,6 +686,9 @@ const I18N = {
     toast_rem_on:"Water reminder enabled 💧", toast_rem_off:"Reminder disabled",
     toast_added:"🛒 Added to cart: ",
     toast_order_ok:"✅ Order received! We will contact you to confirm.", toast_lang:"Language switched to English",
+    doc_unavail_auto:"Doctor is currently unavailable; transferring you to automated reply.",
+    footer_rights:"© 2026 DermaSense. All Rights Reserved.",
+    footer_privacy:"🔒 Privacy & Confidentiality Policy: All your personal data, photos, and chats are kept strictly confidential and private, and are never shared or sold to any third party.",
     meal_labels:{breakfast:"🍳 Breakfast",lunch:"🥗 Lunch",dinner:"🍲 Dinner",snack:"🍏 Snack (Optional)"},
     skin_types:{oily:"Oily",dry:"Dry",combo:"Combination",sensitive:"Sensitive",normal:"Normal"},
     week_days:["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"],
@@ -665,12 +701,12 @@ const I18N = {
     auth_login_tab:"Connexion", auth_signup_tab:"Nouveau compte",
     lbl_email:"Adresse e-mail", lbl_password:"Mot de passe", lbl_fullname:"Nom complet",
     ph_username:"Nom d'utilisateur", btn_login:"Connexion", btn_signup:"Créer un compte",
-    nav_home:"🏠 Accueil", nav_scanner:"📸 Scanner facial IA", nav_daily:"💧 Suivi de consommation d'eau",
-    nav_doctors:"👨‍⚕️ Clinique des médecins", nav_store:"🛍️ Boutique (50% de réduction)",
-    nav_history:"📜 Historique", nav_settings:"⚙️ Paramètres", nav_about:"ℹ️ À propos",
+    nav_home:"🏠 Accueil", nav_scanner:"📸 Analyse du visage", nav_daily:"💧 Eau et routine",
+    nav_doctors:"👨‍⚕️ Contacter un médecin", nav_store:"🛍️ Boutique",
+    nav_history:"📜 Historique", nav_settings:"⚙️ Paramètres", nav_about:"ℹ️ Idée du site",
     btn_logout:"🚪 Déconnexion", guest:"Invité", cart_label:"Panier",
     greet_morn:"Bonjour", greet_aft:"Bon après-midi", greet_eve:"Bonsoir", greet_def:"Bienvenue",
-    hero_desc:"Analysez votre peau avec votre caméra, obtenez un tableau de routine hebdomadaire varié et une routine alimentaire, suivez votre eau et discutez avec l'assistant peau.",
+    hero_desc:"Analysez votre type de peau en joignant une photo, obtenez un planning de soins, suivez votre eau et discutez avec l'assistant peau intelligent—le tout au même endroit.",
     btn_start_scan:"📸 Commencer l'analyse", btn_shop_50:"🛍️ Boutique -50%",
     st_water_lbl:"Verres d'eau aujourd'hui", st_streak_lbl:"Jours d'eau consécutifs 🔥", st_scans_lbl:"Analyses effectuées", st_cart_lbl:"Articles au panier",
     qc_scan_t:"Scanner facial", qc_scan_d:"Caméra ou photo + routine hebdomadaire variée et alimentaire.",
@@ -684,7 +720,10 @@ const I18N = {
     scan_title:"📸 Scanner facial IA", ph_age:"Âge",
     sens_no:"Peau non sensible", sens_yes:"Peau sensible",
     con_none:"Problème principal : Aucun", con_acne:"Acné", con_dark:"Pigmentation / Cernes", con_aging:"Ridules",
-    btn_open_cam:"📷 Ouvrir la caméra", btn_upload_img:"Importer une photo", btn_capture:"✨ Capturer et analyser", btn_stop_cam:"Arrêter la caméra",
+    btn_open_cam:"📷 Ouvrir la caméra", btn_upload_img:"Importer une photo", btn_capture:"📸 Capturer la photo", btn_stop_cam:"Arrêter la caméra", btn_run_analysis:"✨ Lancer l'analyse maintenant",
+    scan_img_ready:"Photo prête ✅ Vérifiez votre âge, la sensibilité et le problème principal, puis cliquez sur (Lancer l'analyse maintenant).",
+    scan_need_age:"Veuillez d'abord saisir votre âge (10–90) avant de lancer l'analyse.",
+    scan_need_img:"Veuillez d'abord importer ou capturer une photo du visage.",
     scan_loading_models:"Chargement du modèle de détection faciale...", scan_ready:"Système prêt ✅ Ouvrez la caméra ou importez une photo.",
     scan_no_face_model:"Impossible de charger le modèle facial. Analyse sans détection du visage.",
     scan_no_face_api:"Impossible de charger face-api (vérifiez votre connexion internet).",
@@ -704,7 +743,9 @@ const I18N = {
     water_track_title:"💧 Suivi de consommation d'eau", rem_title:"⏰ Rappels", goal_lbl:"Objectif quotidien (verres)", int_lbl:"Me rappeler toutes les",
     int_30:"30 minutes", int_45:"45 minutes", int_60:"1 heure", int_90:"1 heure 30", int_120:"2 heures",
     en_rem_lbl:"Activer les rappels (notification + son)", rem_note:"Les rappels fonctionnent tant que la page reste ouverte dans le navigateur.",
-    docs_title:"👨‍⚕️ Clinique des médecins", docs_disc:"La discussion se fait avec un assistant IA incarnant le médecin et ne remplace pas une consultation médicale.",
+    btn_test_rem:"🔔 Tester le rappel maintenant", btn_drank_now:"💧 J'ai bu un verre", btn_dismiss_rem:"Masquer",
+    rem_alert_msg:"⏰ C'est l'heure de boire de l'eau ! Vous avez bu {cups} sur {goal} {unit} aujourd'hui.",
+    docs_title:"👨‍⚕️ Clinique des médecins", docs_start_title:"Démarrer une discussion avec un médecin",
     btn_chat:"💬 Discuter", ai_badge:"🤖 Assistant IA", ph_chat:"Écrivez votre question...", btn_send:"Envoyer",
     chat_emer:"En cas d'urgence (gonflement sévère, gêne respiratoire, infection étendue), consultez immédiatement les urgences.",
     store_title:"🛍️ Boutique", cat_all:"Tous les produits", cat_cleanser:"Nettoyant", cat_serum:"Sérum",
@@ -715,7 +756,7 @@ const I18N = {
     hist_title:"📜 Historique", hist_empty:"Aucun historique pour le moment.", btn_clear_hist:"Effacer l'historique",
     set_title:"⚙️ Paramètres", ph_name:"Nom", ph_email:"Adresse e-mail", btn_save:"Enregistrer", theme_title:"🎨 Thème",
     about_title:"ℹ️ À propos",
-    about_desc:"DermaSenseAI aide à estimer le type de peau, propose des routines de soin, des produits adaptés et une routine alimentaire, suit la consommation d'eau et permet de discuter avec un assistant peau.",
+    about_desc:"DermaSense aide à estimer le type de peau, propose des routines de soin, des produits adaptés et une routine alimentaire, suit la consommation d'eau et permet de discuter avec un assistant peau.",
     cart_modal_title:"🛒 Panier", cart_empty:"Le panier est vide.", total_lbl:"Total :", btn_checkout:"Passer la commande",
     checkout_modal_title:"💳 Finaliser la commande", ph_fullname:"Nom complet", ph_phone:"Numéro de mobile (05xxxxxxxx)",
     ph_city:"Ville", ph_address:"Adresse détaillée", pay_online_t:"Paiement en ligne", pay_online_m:"Mada / Carte / Apple Pay",
@@ -725,6 +766,9 @@ const I18N = {
     toast_rem_on:"Rappel d'eau activé 💧", toast_rem_off:"Rappel désactivé",
     toast_added:"🛒 Ajouté au panier : ",
     toast_order_ok:"✅ Commande reçue ! Nous vous contacterons pour confirmation.", toast_lang:"Langue changée en français",
+    doc_unavail_auto:"Le médecin n'est pas disponible actuellement ; transfert vers la réponse automatique.",
+    footer_rights:"© 2026 DermaSense. Tous droits réservés.",
+    footer_privacy:"🔒 Politique de confidentialité : Toutes vos données personnelles, photos et discussions sont strictement confidentielles et privées, et ne sont jamais partagées ni vendues à des tiers.",
     meal_labels:{breakfast:"🍳 Petit-déjeuner",lunch:"🥗 Déjeuner",dinner:"🍲 Dîner",snack:"🍏 Collation (Optionnel)"},
     skin_types:{oily:"Grasse",dry:"Sèche",combo:"Mixte",sensitive:"Sensible",normal:"Normale"},
     week_days:["Samedi","Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi"],
@@ -759,7 +803,7 @@ const WEEKLY_BY_SKIN = {
     },
     {
       am:{ar:"غسول رغوي لطيف ← مرطب جل ← واقي شمس SPF 50",en:"Gentle foaming cleanser ← Gel moisturizer ← SPF 50 sunscreen",fr:"Nettoyant moussant doux ← Gel hydratant ← Écran solaire SPF 50"},
-      mid:{ar:"شرب ماء + تجديد واقي الشمس عند التعرض للشمس",en:"Drink water + reapply sunscreen if exposed to sun",fr:"Boire de l'eau + renouveler la protection solaire si exposée"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند التعرض للشمس",en:"Drink water + reapply sunscreen if exposed to sun",fr:"Boire de l'eau + renouveler l'écran solaire si exposée"},
       aft:{ar:"شرب كوب ماء + راحة قصيرة للعينين والوجه",en:"Drink a cup of water + short screen break",fr:"Boire un verre d'eau + pause écran"},
       pm:{ar:"تنظيف ← سيروم هيالورونيك/نياسيناميد ← مرطب خفيف",en:"Cleanse ← Hyaluronic/Niacinamide serum ← Light moisturizer",fr:"Nettoyage ← Sérum hyaluronique/niacinamide ← Hydratant léger",special:false},
       sleep:{ar:"نوم مريح وهادئ",en:"Comfortable restful sleep",fr:"Sommeil paisible et réparateur"}
@@ -985,7 +1029,7 @@ const WEEKLY_BY_SKIN = {
     {
       am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire"},
       mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
-      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable day for skin",fr:"Boire de l'eau + journée douce pour la peau"},
+      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable skin day",fr:"Boire de l'eau + journée douce pour la peau"},
       pm:{ar:"تنظيف لطيف ← مرطب",en:"Gentle cleanse ← Moisturizer",fr:"Nettoyage doux ← Hydratant",special:false},
       sleep:{ar:"نوم عميق",en:"Deep sleep",fr:"Sommeil profond"}
     }
@@ -1141,6 +1185,10 @@ function applyLanguage(){
   updateCart();
   refreshStats();
   renderDietRoutine();
+  const banner = $("water-reminder-banner");
+  if(banner && banner.style.display !== "none" && $("water-reminder-text")){
+    $("water-reminder-text").textContent = formatWaterReminderMsg();
+  }
   if($("scan-result") && $("scan-result").classList.contains("show")){
     const last = ls("dermaLastScan", null);
     if(last){
@@ -1184,21 +1232,21 @@ function docName(d){const l=getLang();return l==="en"?d.name_en:l==="fr"?d.name_
 function docSpec(d){const l=getLang();return l==="en"?d.specialty_en:l==="fr"?d.specialty_fr:d.specialty;}
 
 const PRODUCTS = [
-  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"",for:["oily","combo","normal"],note:"غسول رغوي بالنياسيناميد والسيراميد",note_en:"Foaming cleanser with niacinamide & ceramides",note_fr:"Nettoyant moussant à la niacinamide et aux céramides"},
-  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"",for:["dry","sensitive","normal"],note:"غسول كريمي لطيف للبشرة الجافة",note_en:"Gentle hydrating cream cleanser for dry skin",note_fr:"Nettoyant crème hydratant doux pour peaux sèches"},
-  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"",for:["sensitive","oily","combo"],note:"لطيف على البشرة الحساسة",note_en:"Gentle on sensitive skin",note_fr:"Doux pour les peaux sensibles"},
-  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"",for:["oily","combo","acne"],note:"يقلل اللمعان والمسام الظاهرة",note_en:"Reduces shine and visible pores",note_fr:"Réduit la brillance et les pores visibles"},
-  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"",for:["dry","normal","combo"],note:"ترطيب مكثف",note_en:"Intensive hydration",note_fr:"Hydratation intense"},
-  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"",for:["dark","normal","combo"],note:"يساعد على تفتيح التصبغات",note_en:"Helps fade dark spots and pigmentation",note_fr:"Aide à atténuer les taches pigmentaires"},
-  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"",for:["oily","acne","combo"],note:"مقشر بحمض الساليسيليك للمسام والحبوب",note_en:"Salicylic acid exfoliant for pores and breakouts",note_fr:"Exfoliant à l'acide salicylique pour pores et imperfections"},
-  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"",for:["acne","oily"],note:"للحبوب والعيوب",note_en:"For blemishes and breakouts",note_fr:"Contre les imperfections et boutons"},
-  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"",for:["dry","normal","sensitive"],note:"مرطب خفيف بالسيراميد",note_en:"Lightweight moisturizer with ceramides",note_fr:"Hydratant léger aux céramides"},
-  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"",for:["oily","combo","normal"],note:"جل مرطب خفيف بحمض الهيالورونيك",note_en:"Lightweight water gel with hyaluronic acid",note_fr:"Gel d'eau léger à l'acide hyaluronique"},
-  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"",for:["sensitive","dry"],note:"يهدئ ويرمم البشرة المتهيجة",note_en:"Soothes and repairs irritated skin",note_fr:"Apaise et répare les peaux irritées"},
-  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"",for:["all"],note:"واقي شمس عالي الحماية",note_en:"High-protection sunscreen",note_fr:"Écran solaire haute protection"},
-  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"",for:["dry","normal","combo","sensitive"],note:"واقي شمس كوري خفيف",note_en:"Lightweight Korean sunscreen",note_fr:"Écran solaire coréen léger"},
-  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"",for:["dark","aging"],note:"للتصبغات",note_en:"For hyperpigmentation",note_fr:"Contre l'hyperpigmentation"},
-  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"",for:["aging","acne"],note:"ريتينول للخطوط الدقيقة (مساءً فقط)",note_en:"Retinol for fine lines (evening only)",note_fr:"Rétinol contre les ridules (le soir uniquement)"}
+  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"CeraVeFoamingCleanser.avif",for:["oily","combo","normal"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"غسول رغوي بالنياسيناميد والسيراميد",note_en:"Foaming cleanser with niacinamide & ceramides",note_fr:"Nettoyant moussant à la niacinamide et aux céramides"},
+  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"CeraVe Hydrating Facial Cleanser.webp",for:["dry","sensitive","normal"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"غسول كريمي لطيف للبشرة الجافة والحساسة",note_en:"Gentle hydrating cream cleanser for dry & sensitive skin",note_fr:"Nettoyant crème hydratant doux pour peaux sèches et sensibles"},
+  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"La Roche-Posay Toleriane Purifying Foaming Cleanser.jpg",for:["sensitive","oily","combo"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"مخصص ومهدئ للبشرة الحساسة",note_en:"Formulated & soothing for sensitive skin",note_fr:"Formulé et apaisant pour les peaux sensibles"},
+  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"The Ordinary Niacinamide 10% + Zinc 1%.webp",for:["oily","combo","acne"],sensitiveSafe:false,ageMin:16,ageMax:55,note:"يقلل اللمعان والمسام والحبوب (للبشرة غير الحساسة)",note_en:"Reduces shine, pores & acne (for non-sensitive skin)",note_fr:"Réduit la brillance, les pores et l'acné (peau non sensible)"},
+  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"The Ordinary Niacinamide 10% + Zinc 1%.webp",for:["dry","normal","combo","sensitive","aging"],sensitiveSafe:true,ageMin:14,ageMax:90,note:"ترطيب عميق وآمن لجميع الأعمار والبشرة الحساسة",note_en:"Deep hydration safe for all ages & sensitive skin",note_fr:"Hydratation intense sûre pour tous âges et peaux sensibles"},
+  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"The Ordinary Alpha Arbutin 2% + HA.webp",for:["dark","normal","combo"],sensitiveSafe:true,ageMin:18,ageMax:90,note:"يساعد على تفتيح التصبغات بلطف",note_en:"Helps fade dark spots gently",note_fr:"Aide à atténuer les taches pigmentaires en douceur"},
+  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"Paula's Choice 2% BHA Liquid Exfoliant.webp",for:["oily","acne","combo"],sensitiveSafe:false,ageMin:18,ageMax:50,note:"مقشر بحمض الساليسيليك للمسام والحبوب (غير الحساسة)",note_en:"Salicylic acid exfoliant for pores & acne (non-sensitive)",note_fr:"Exfoliant acide salicylique pour pores et acné (non sensible)"},
+  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"La Roche-Posay Effaclar Duo+.webp",for:["acne","oily"],sensitiveSafe:false,ageMin:15,ageMax:45,note:"علاج مركز للحبوب والعيوب (للبشرة غير الحساسة)",note_en:"Targeted blemish & acne care (non-sensitive skin)",note_fr:"Soin ciblé imperfections et acné (peau non sensible)"},
+  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"CeraVe Moisturising Lotion.avif",for:["dry","normal","sensitive"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"مرطب خفيف بالسيراميد بدون عطور",note_en:"Fragrance-free lightweight moisturizer with ceramides",note_fr:"Hydratant léger sans parfum aux céramides"},
+  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"Neutrogena Hydro Boost Water Gel.webp",for:["oily","combo","normal"],sensitiveSafe:false,ageMin:15,ageMax:55,note:"جل مرطب خفيف بحمض الهيالورونيك",note_en:"Lightweight water gel with hyaluronic acid",note_fr:"Gel d'eau léger à l'acide hyaluronique"},
+  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"La Roche-Posay Cicaplast Baume B5.jpg",for:["sensitive","dry","acne"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"يهدئ ويرمم البشرة الحساسة والمتهيجة",note_en:"Soothes and repairs sensitive & irritated skin",note_fr:"Apaise et répare les peaux sensibles et irritées"},
+  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"La Roche-Posay Anthelios UVMune 400 SPF 50+.webp",for:["oily","combo","normal","dark","aging"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"واقي شمس عالي الحماية",note_en:"High-protection sunscreen",note_fr:"Écran solaire haute protection"},
+  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"Beauty of Joseon Relief Sun SPF 50+.webp",for:["dry","normal","combo","sensitive"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"واقي شمس كوري خفيف ومهدئ للبشرة الحساسة",note_en:"Lightweight soothing Korean sunscreen for sensitive skin",note_fr:"Écran solaire coréen léger et apaisant"},
+  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"Eucerin Anti-Pigment Day SPF 30.webp",for:["dark","aging"],sensitiveSafe:false,ageMin:25,ageMax:90,note:"مخصص للتصبغات وتوحيد اللون (25+ سنة)",note_en:"Targeted pigmentation & tone correction (25+ yrs)",note_fr:"Ciblé taches pigmentaires et teint (25+ ans)"},
+  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"The Ordinary Retinol 0.5% in Squalane.webp",for:["aging"],sensitiveSafe:false,ageMin:28,ageMax:90,note:"ريتينول للخطوط الدقيقة وتجديد البشرة (28+ سنة، غير حساسة)",note_en:"Retinol for fine lines & renewal (28+ yrs, non-sensitive)",note_fr:"Rétinol contre les ridules (28+ ans, non sensible)"}
 ];
 function prodNote(p){const l=getLang();return l==="en"?p.note_en:l==="fr"?p.note_fr:p.note;}
 
@@ -1351,14 +1399,66 @@ function saveWaterSettings(){
   startWaterTimer(); renderWater();
   toast(s.enabled?tr("toast_rem_on"):tr("toast_rem_off"));
 }
+function formatWaterReminderMsg(){
+  const s=waterSettings(), w=waterState();
+  return tr("rem_alert_msg")
+    .replace("{cups}", w.cups)
+    .replace("{goal}", s.goal)
+    .replace("{unit}", tr("cup_word"));
+}
+function showWaterReminderBanner(){
+  const banner=$("water-reminder-banner"), txt=$("water-reminder-text");
+  if(banner && txt){
+    txt.textContent = formatWaterReminderMsg();
+    banner.style.display = "block";
+  }
+}
+function dismissWaterReminderBanner(){
+  const banner=$("water-reminder-banner");
+  if(banner) banner.style.display = "none";
+}
+function confirmWaterReminderDrank(){
+  addWater(1);
+  dismissWaterReminderBanner();
+}
+function deliverWaterReminder(){
+  const s=waterSettings(), w=waterState();
+  if(w.cups >= s.goal) return;
+  const msg = formatWaterReminderMsg();
+  beep();
+  toast(msg);
+  showWaterReminderBanner();
+  if("Notification" in window && Notification.permission === "granted"){
+    try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+  }
+  addHistoryLog(msg);
+}
+function triggerWaterReminderNow(){
+  const msg = formatWaterReminderMsg();
+  beep();
+  toast(msg);
+  showWaterReminderBanner();
+  if("Notification" in window){
+    if(Notification.permission === "granted"){
+      try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+    } else if(Notification.permission === "default"){
+      Notification.requestPermission().then(perm=>{
+        if(perm === "granted"){
+          try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+        }
+      }).catch(()=>{});
+    }
+  }
+  addHistoryLog(msg);
+}
 function startWaterTimer(){
   clearInterval(waterTimer); const s=waterSettings(); if(!s.enabled) return;
+  const intervalMs = Math.max(1000, (parseInt(s.interval,10) || 60) * 60000);
   waterTimer=setInterval(()=>{
-    const w=waterState(); if(w.cups>=s.goal) return;
-    const msg="💧 "+w.cups+" / "+s.goal+" "+tr("cup_word");
-    toast(msg); beep();
-    if("Notification" in window && Notification.permission==="granted") new Notification("DermaSenseAI",{body:msg});
-  },s.interval*60000);
+    const cur=waterSettings();
+    if(!cur.enabled) return;
+    deliverWaterReminder();
+  }, intervalMs);
 }
 function loadWaterUI(){const s=waterSettings();$("water-goal").value=s.goal;$("water-interval").value=s.interval;$("water-enabled").checked=s.enabled;startWaterTimer();renderWater();}
 
@@ -1388,15 +1488,16 @@ function loadDoctors(){
 const chatKey=()=>"dermaChat_"+activeDoc;
 function chatHistory(){return ls(chatKey(),[]);}
 function openChat(i){
+  toast(tr("doc_unavail_auto"));
   activeDoc=i; const d=doctors[i];
   $("chat-avatar").textContent=d.emoji; $("chat-name").textContent=docName(d); $("chat-spec").textContent=docSpec(d);
   if(!chatHistory().length){
     const uName=currentUser?currentUser.name:"";
     const greeting = getLang()==="en"
-      ? `Hello ${uName} 🌸 I'm ${docName(d)} (AI skincare assistant). How can I help? Tell me when it started and what products you use.`
+      ? `Doctor is currently unavailable; transferring you to automated reply.\nHello ${uName} 🌸 I'm ${docName(d)} (AI skincare assistant). How can I help? Tell me when it started and what products you use.`
       : getLang()==="fr"
-      ? `Bonjour ${uName} 🌸 Je suis ${docName(d)} (assistant IA en soins de la peau). Comment puis-je vous aider ? Dites-moi quand cela a commencé et quels produits vous utilisez.`
-      : `أهلاً ${uName} 🌸 أنا ${docName(d)} (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟`;
+      ? `Le médecin n'est pas disponible actuellement ; transfert vers la réponse automatique.\nBonjour ${uName} 🌸 Je suis ${docName(d)} (assistant IA en soins de la peau). Comment puis-je vous aider ? Dites-moi quand cela a commencé et quels produits vous utilisez.`
+      : `الدكتور غير متوفر حاليا سنحولك الى الرد الالي\nأهلاً ${uName} 🌸 أنا ${docName(d)} (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟`;
     pushMsg("assistant",greeting);
   }
   renderChat();
@@ -1596,16 +1697,40 @@ function stopCamera(){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   $("video-wrap").classList.remove("show"); $("camera-controls").style.display="none";
 }
-function captureAndAnalyze(){
+let pendingImageReady = false;
+
+function capturePhoto(){
   const v=$("scan-video"); if(!v.videoWidth){alert(getLang()==="en"?"Camera is not ready yet.":getLang()==="fr"?"La caméra n'est pas encore prête.":"الكاميرا لم تجهز بعد.");return;}
   const c=$("work-canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
   const ctx=c.getContext("2d"); ctx.translate(c.width,0); ctx.scale(-1,1); ctx.drawImage(v,0,0);
-  const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=c.toDataURL("image/jpeg",.9);
-  $("img-wrap").classList.add("show"); stopCamera();
+  const img=$("scan-img");
+  img.onload=()=>{ pendingImageReady=true; scanStatus(tr("scan_img_ready")); };
+  img.src=c.toDataURL("image/jpeg",.9);
+  $("img-wrap").classList.add("show");
+  $("scan-result").classList.remove("show");
+  stopCamera();
 }
 function loadImageFile(e){
   const f=e.target.files[0]; if(!f) return; stopCamera();
-  const img=$("scan-img"); img.onload=()=>analyzeImage(img); img.src=URL.createObjectURL(f); $("img-wrap").classList.add("show");
+  const img=$("scan-img");
+  img.onload=()=>{ pendingImageReady=true; scanStatus(tr("scan_img_ready")); };
+  img.src=URL.createObjectURL(f);
+  $("img-wrap").classList.add("show");
+  $("scan-result").classList.remove("show");
+}
+function startManualAnalysis(){
+  const ageVal = parseInt($("scan-age").value);
+  if(!ageVal || ageVal < 10 || ageVal > 90){
+    alert(tr("scan_need_age"));
+    $("scan-age").focus();
+    return;
+  }
+  const img = $("scan-img");
+  if(!pendingImageReady || !img.src || !img.complete || !img.naturalWidth){
+    alert(tr("scan_need_img"));
+    return;
+  }
+  analyzeImage(img);
 }
 async function analyzeImage(img){
   scanStatus(tr("scan_analyzing"));
@@ -1745,50 +1870,147 @@ function showResult(type,m){
   const l=getLang();
   const key=normalizeSkinKey(type);
   const displayType=localizeSkinType(type);
-  const age=parseInt($("scan-age").value)||0, sensitive=$("scan-sensitivity").value==="yes", concern=$("scan-concern").value;
-  $("res-type").textContent=displayType; $("m-oil").style.width=m.oil+"%"; $("m-red").style.width=m.red+"%"; $("m-dry").style.width=m.dry+"%";
-  const sol=[]; let tags=[];
+  const age=parseInt($("scan-age").value)||22;
+  const isSensitive=$("scan-sensitivity").value==="yes" || key==="sensitive";
+  const concern=$("scan-concern").value;
 
-  if(key==="oily"){
-    sol.push(l==="en"?"Gentle foaming cleanser twice daily; avoid overwashing.":l==="fr"?"Nettoyant moussant doux deux fois par jour ; évitez le lavage excessif.":"غسول رغوي لطيف مرتين يومياً، وتجنبي الغسل المفرط.");
-    sol.push(l==="en"?"Niacinamide serum in the morning to reduce shine and pores.":l==="fr"?"Sérum à la niacinamide le matin pour réduire la brillance et les pores.":"سيروم نياسيناميد صباحاً لتقليل اللمعان والمسام.");
-    sol.push(l==="en"?"Oil-free lightweight gel moisturizer.":l==="fr"?"Gel hydratant léger sans huile.":"مرطب جل خفيف بدون زيوت.");
-    tags=["oily"];
-  } else if(key==="dry"){
-    sol.push(l==="en"?"Alcohol-free creamy cleanser.":l==="fr"?"Nettoyant crème sans alcool.":"غسول كريمي بدون كحول.");
-    sol.push(l==="en"?"Hyaluronic serum on damp skin followed by ceramide moisturizer.":l==="fr"?"Sérum hyaluronique sur peau humide puis crème aux céramides.":"سيروم هيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد.");
-    sol.push(l==="en"?"Drink enough water and avoid very hot water.":l==="fr"?"Buvez suffisamment d'eau et évitez l'eau très chaude.":"اشربي ماء كفاية وتجنبي الماء الساخن جداً.");
-    tags=["dry"];
-  } else if(key==="combo"){
-    sol.push(l==="en"?"Balanced cleanser, lighter moisturizer on T-zone and richer on cheeks.":l==="fr"?"Nettoyant équilibré, hydratant léger sur la zone T et plus riche sur les joues.":"غسول متوازن، ومرطب خفيف لمنطقة T ومرطب أغنى للخدين.");
-    sol.push(l==="en"?"Niacinamide for the T-zone.":l==="fr"?"Niacinamide pour la zone T.":"نياسيناميد لمنطقة T.");
-    tags=["combo"];
-  } else if(key==="sensitive"){
-    sol.push(l==="en"?"Minimal routine: gentle cleanser + soothing moisturizer + sunscreen.":l==="fr"?"Routine minimale : nettoyant doux + hydratant apaisant + écran solaire.":"روتين مختصر: غسول لطيف + مرطب مهدئ + واقي شمس.");
-    sol.push(l==="en"?"Avoid exfoliants and strong fragrances until calm.":l==="fr"?"Évitez les exfoliants et parfums forts jusqu'à apaisement.":"تجنبي المقشرات والعطور القوية حتى تهدأ البشرة.");
-    tags=["sensitive"];
+  $("res-type").textContent=displayType;
+  $("m-oil").style.width=m.oil+"%";
+  $("m-red").style.width=m.red+"%";
+  $("m-dry").style.width=m.dry+"%";
+
+  const sol=[];
+  const tags=[key];
+
+  // 1. توصيات مخصصة حسب الفئة العمرية
+  if(age < 25){
+    sol.push(l==="en"
+      ? `Age (${age}): Focus on gentle cleansing, lightweight hydration, and daily SPF 50 without heavy anti-aging actives.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Privilégiez un nettoyage doux, une hydratation légère et un SPF 50 quotidien sans actifs anti-âge forts.`
+      : `الفئة العمرية (${age} سنة): ركّزي على التنظيف اللطيف والترطيب الخفيف وواقي الشمس اليومي دون إجهاد البشرة بأحماض أو ريتينول قوي.`);
+  } else if(age >= 25 && age < 35){
+    sol.push(l==="en"
+      ? `Age (${age}): Preventive care stage—add antioxidants (Vitamin C or Niacinamide) in the morning to protect collagen and even skin tone.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Phase préventive — ajoutez des antioxydants (Vitamine C ou Niacinamide) le matin pour protéger le collagène.`
+      : `الفئة العمرية (${age} سنة): مرحلة الوقاية والحفاظ على النضارة—أضيفي مضادات الأكسدة صباحاً لحماية الكولاجين وتوحيد اللون.`);
   } else {
-    sol.push(l==="en"?"Keep a simple routine: cleanser, moisturizer, and sunscreen.":l==="fr"?"Gardez une routine simple : nettoyant, hydratant et écran solaire.":"حافظي على روتين بسيط: غسول، مرطب، وواقي شمس.");
-    tags=["normal"];
+    sol.push(l==="en"
+      ? `Age (${age}): Renewal & firming stage—prioritize barrier-repair ceramides, peptides/retinol (if non-sensitive), and strict sun protection.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Phase renouvellement — privilégiez les céramides réparateurs, le rétinol doux (si non sensible) et une protection solaire stricte.`
+      : `الفئة العمرية (${age} سنة): مرحلة تجديد الخلايا ودعم المرونة—ركّزي على السيراميد المرمم، وتجديد البشرة مساءً مع ترطيب عميق وواقي شمس يومي.`);
+    if(!isSensitive) tags.push("aging");
   }
 
-  if(sensitive&&!tags.includes("sensitive")){tags.push("sensitive");sol.push(l==="en"?"Sensitive skin: patch-test new products on a small area first.":l==="fr"?"Peau sensible : testez d'abord les nouveaux produits sur une petite zone.":"بشرتك حساسة: جرّبي أي منتج جديد على منطقة صغيرة أولاً (Patch test).");}
-  if(concern==="acne"){sol.push(l==="en"?"For acne: 2% salicylic acid twice weekly at first; don't squeeze pimples.":l==="fr"?"Pour l'acné : acide salicylique 2% deux fois par semaine au début ; ne percez pas les boutons.":"للحبوب: حمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ولا تعصري الحبوب.");tags.push("acne");}
-  if(concern==="dark"){sol.push(l==="en"?"For pigmentation: alpha arbutin or vitamin C with daily sunscreen.":l==="fr"?"Pour la pigmentation : alpha arbutine ou vitamine C avec écran solaire quotidien.":"للتصبغات: ألفا أربوتين أو فيتامين سي مع واقي شمس يومياً.");tags.push("dark");}
-  if(concern==="aging"||age>=35){sol.push(l==="en"?"For fine lines: low-strength retinol at night; avoid during pregnancy/breastfeeding.":l==="fr"?"Pour les ridules : rétinol à faible dose le soir ; à éviter pendant la grossesse ou l'allaitement.":"للخطوط الدقيقة: ريتينول بتركيز منخفض مساءً، وتجنبيه في الحمل والرضاعة.");tags.push("aging");}
-  sol.push(l==="en"?"SPF 50 every morning is key for all skin types.":l==="fr"?"Un SPF 50 chaque matin est essentiel pour tous les types de peau.":"واقي شمس SPF 50 كل صباح هو أهم خطوة لكل أنواع البشرة.");
-  sol.push(l==="en"?"Drink 8 cups of water daily (enable reminders in Water Intake Tracker).":l==="fr"?"Buvez 8 verres d'eau par jour (activez les rappels dans Suivi de consommation d'eau).":"اشربي 8 أكواب ماء يومياً (فعّلي تذكير الماء من صفحة متابعة شرب الماء).");
-  if(m.red>70) sol.push(l==="en"?"Redness is high in the photo; see a dermatologist if persistent or painful/itchy.":l==="fr"?"Les rougeurs sont élevées sur la photo ; consultez un dermatologue si elles persistent ou démangent.":"الاحمرار مرتفع في الصورة؛ إذا كان مستمراً أو مع حكة/ألم راجعي طبيب جلدية.");
+  // 2. توصيات مخصصة حسب نوع البشرة + هل هي حساسة أم غير حساسة
+  if(isSensitive){
+    tags.push("sensitive");
+    sol.push(l==="en"
+      ? "Sensitive skin protocol: Use fragrance-free, alcohol-free soothing formulas (Panthenol, Centella, Ceramides) and avoid harsh acids/scrubs."
+      : l==="fr"
+      ? "Protocole peau sensible : Utilisez des formules apaisantes sans parfum ni alcool (Panthénol, Céramides) et évitez les acides irritants."
+      : "بما أن بشرتك حساسة: تم استبعاد المقشرات القوية والعطور، والتركيز على المكونات المهدئة والمرممة للحاجز مثل البانثينول والسيراميد.");
+    if(key==="oily"||key==="combo"){
+      sol.push(l==="en"?"For sensitive oily/combination skin: use a gentle foaming cleanser (Toleriane/CeraVe) and lightweight non-comedogenic soothing gel."
+        :l==="fr"?"Pour peau mixte/grasse sensible : nettoyant moussant très doux et gel apaisant léger non comédogène."
+        :"لبشرتك الدهنية/المختلطة الحساسة: استخدمي غسولاً رغوياً لطيفاً خالياً من العطور مع ترطيب خفيف يهدئ الاحمرار دون سد المسام.");
+    } else if(key==="dry"){
+      sol.push(l==="en"?"For sensitive dry skin: creamy soap-free cleanser + Hyaluronic Acid on damp skin + rich barrier balm."
+        :l==="fr"?"Pour peau sèche sensible : nettoyant crème sans savon + acide hyaluronique + baume réparateur riche."
+        :"لبشرتك الجافة الحساسة: غسول كريمي بدون صابون + هيالورونيك على بشرة رطبة + بلسم مرمم غني بالسيراميد.");
+    }
+  } else {
+    if(key==="oily"){
+      sol.push(l==="en"?"Non-sensitive oily skin: use Niacinamide 10% in the morning and Salicylic Acid (BHA 2%) 2–3 nights/week to control sebum and pores."
+        :l==="fr"?"Peau grasse non sensible : Niacinamide 10% le matin et acide salicylique (BHA 2%) 2 à 3 soirs/semaine pour réguler le sébum."
+        :"لبشرتك الدهنية غير الحساسة: استخدمي النياسيناميد صباحاً ومقشر BHA (ساليسيليك 2%) مرتين إلى 3 مرات أسبوعياً لتنظيم الدهون وتنقية المسام.");
+    } else if(key==="dry"){
+      sol.push(l==="en"?"Non-sensitive dry skin: layer Hyaluronic Acid serum under a rich Ceramide cream and avoid hot water."
+        :l==="fr"?"Peau sèche non sensible : superposez un sérum hyaluronique sous une crème riche aux céramides."
+        :"لبشرتك الجافة غير الحساسة: ضعي سيروم الهيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد لحبس الرطوبة.");
+    } else if(key==="combo"){
+      sol.push(l==="en"?"Non-sensitive combination skin: apply Niacinamide/BHA on the T-zone and richer hydration on the cheeks."
+        :l==="fr"?"Peau mixte non sensible : Niacinamide/BHA sur la zone T et hydratation plus riche sur les joues."
+        :"لبشرتك المختلطة غير الحساسة: وزّعي النياسيناميد على منطقة الجبهة والأنف، ومرطباً أغنى على الخدين.");
+    } else {
+      sol.push(l==="en"?"Balanced normal skin: maintain glow with gentle cleansing, antioxidant serum, moisturizer, and daily SPF 50."
+        :l==="fr"?"Peau normale équilibrée : maintenez l'éclat avec nettoyage doux, sérum antioxydant, hydratant et SPF 50."
+        :"لبشرتك العادية: حافظي على توازنها بغسول لطيف، وسيروم مرطب ومضاد للأكسدة، وواقي شمس SPF 50 يومياً.");
+    }
+  }
+
+  // 3. توصيات مخصصة حسب المشكلة الأساسية المختارة
+  if(concern==="acne"){
+    tags.push("acne");
+    sol.push(isSensitive
+      ? (l==="en"?"Acne on sensitive skin: avoid harsh scrubs; use soothing B5 repair care and spot-treat gently."
+        :l==="fr"?"Acné sur peau sensible : évitez les exfoliants forts ; privilégiez un soin réparateur apaisant B5."
+        :"للحبوب مع البشرة الحساسة: تجنبي المقشرات القوية والأحماض المركزة، واعتمدي على تهدئة الالتهاب وترميم الحاجز بمنتجات لطيفة.")
+      : (l==="en"?"Acne on non-sensitive skin: incorporate 2% Salicylic Acid (BHA) and Niacinamide to unclog pores; never squeeze blemishes."
+        :l==="fr"?"Acné sur peau non sensible : intégrez l'acide salicylique 2% (BHA) et la niacinamide pour désincruster les pores."
+        :"للحبوب مع البشرة غير الحساسة: استخدمي حمض الساليسيليك 2% (BHA) أو علاج الحبوب الموضعي مع النياسيناميد لتنظيف المسام وتقليل البثور."));
+  } else if(concern==="dark"){
+    tags.push("dark");
+    sol.push(l==="en"
+      ? "Pigmentation & dark spots: pair Alpha Arbutin or Anti-Pigment care with strict daily SPF 50 reapplication to prevent darkening."
+      : l==="fr"
+      ? "Pigmentation et taches : associez l'Alpha Arbutine ou un soin anti-taches à une application stricte de SPF 50."
+      : "للتصبغات والهالات: استخدمي ألفا أربوتين أو سيروم تفتيح لطيف مع الالتزام بواقي الشمس SPF 50 وتجديده نهاراً لمنع عودة التصبغ.");
+  } else if(concern==="aging"){
+    tags.push("aging");
+    sol.push(isSensitive
+      ? (l==="en"?"Fine lines on sensitive skin: prioritize deep Hyaluronic + Ceramide plumping hydration rather than strong retinol."
+        :l==="fr"?"Ridules sur peau sensible : privilégiez l'hydratation repulpante acide hyaluronique + céramides plutôt qu'un rétinol fort."
+        :"للخطوط الدقيقة مع البشرة الحساسة: اعتمدي على الترطيب المكثف بالهيالورونيك والسيراميد لملء الخطوط بلطف دون تهيج.")
+      : (l==="en"?"Fine lines on non-sensitive skin: apply Retinol 0.5% at night 2–3 times a week (avoid during pregnancy/breastfeeding) + SPF 50 every morning."
+        :l==="fr"?"Ridules sur peau non sensible : appliquez du Rétinol 0,5% le soir 2 à 3 fois/semaine + SPF 50 chaque matin."
+        :"للخطوط الدقيقة مع البشرة غير الحساسة: استخدمي الريتينول مساءً بالتدريج (ممنوع في الحمل والرضاعة) مع ترطيب جيد وواقي شمس صباحاً."));
+  }
+
+  if(m.red>70){
+    sol.push(l==="en"?"High redness detected in photo: keep routine minimal and consult a dermatologist if persistent."
+      :l==="fr"?"Rougeurs élevées détectées : gardez une routine minimale et consultez un dermatologue si cela persiste."
+      :"نسبة الاحمرار مرتفعة في الصورة: التزمي بالمنتجات المهدئة فقط، وراجعي طبيب جلدية إذا استمر التهيج.");
+  }
+
   $("res-solutions").innerHTML=sol.map(s=>`<li>${escapeHtml(s)}</li>`).join("");
-  lastResultMeta = {skinKey:key, tags, sensitive: sensitive||tags.includes("sensitive")};
+  lastResultMeta = {skinKey:key, tags, sensitive: isSensitive};
   renderWeekRoutineSection();
   renderDietRoutine();
-  const picks=PRODUCTS.filter(p=>p.for.includes("all")||p.for.some(t=>tags.includes(t))).slice(0,5), box=$("res-products"); box.innerHTML="";
-  picks.forEach(p=>{const b=document.createElement("button");b.className="btn-secondary";b.textContent=tr("btn_add_short")+p.name;b.onclick=()=>{addToCart(p.id);b.disabled=true;};box.appendChild(b);});
+
+  // تصفية وترتيب المنتجات بدقة حسب: الحساسية أولاً، ثم العمر، ثم المشكلة ونوع البشرة
+  const scoredProducts = PRODUCTS.filter(p => {
+    if(isSensitive && !p.sensitiveSafe) return false;
+    if(age < p.ageMin || age > p.ageMax) return false;
+    return true;
+  }).map(p => {
+    let score = 0;
+    if(concern !== "none" && p.for.includes(concern)) score += 5;
+    if(p.for.includes(key)) score += 3;
+    if(isSensitive && p.for.includes("sensitive")) score += 4;
+    if(!isSensitive && concern === "acne" && !p.sensitiveSafe) score += 2;
+    if(age >= 30 && p.for.includes("aging")) score += 3;
+    return {product: p, score};
+  }).filter(x => x.score > 0 || x.product.cat === "sunscreen")
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 5)
+    .map(x => x.product);
+
+  const box=$("res-products"); box.innerHTML="";
+  scoredProducts.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="btn-secondary";
+    b.textContent=tr("btn_add_short")+p.name;
+    b.onclick=()=>{addToCart(p.id);b.disabled=true;};
+    box.appendChild(b);
+  });
+
   $("scan-result").classList.add("show");
   localStorage.setItem("dermaScans",String((ls("dermaScans",0)||0)+1));
-  localStorage.setItem("dermaLastScan",JSON.stringify({type:displayType,rawType:type,tags}));
-  addHistoryLog(displayType);
+  localStorage.setItem("dermaLastScan",JSON.stringify({type:displayType,rawType:type,tags,age,sensitive:isSensitive,concern}));
+  addHistoryLog(`${displayType} (${age} ${l==="en"?"yrs":l==="fr"?"ans":"سنة"} - ${isSensitive?(l==="en"?"Sensitive":l==="fr"?"Sensible":"حساسة"):(l==="en"?"Non-sensitive":l==="fr"?"Non sensible":"غير حساسة")})`);
 }
 
 /* ================= تشغيل ================= */
