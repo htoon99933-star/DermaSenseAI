@@ -1,536 +1,2026 @@
-import os
-import warnings
-warnings.filterwarnings("ignore")
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DermaSense</title>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+:root{--bg-color:#fcf9fb;--sidebar-bg:#fff;--card-bg:#fff;--primary-color:#b17dc9;--primary-light:#fdf2f8;--secondary-color:#ffccd5;--text-main:#333;--text-muted:#888;--border-color:#f1e4ec;--accent-green:#10b981;--error-red:#ef4444}
+body.theme-yellow{--primary-color:#eab308;--primary-light:#fefce8;--secondary-color:#fef08a}
+body.theme-pink{--primary-color:#ec4899;--primary-light:#fdf2f8;--secondary-color:#fbcfe8}
+body.theme-green{--primary-color:#10b981;--primary-light:#ecfdf5;--secondary-color:#a7f3d0}
+body.theme-blue{--primary-color:#2563eb;--primary-light:#eff6ff;--secondary-color:#bfdbfe}
+body.theme-purple{--primary-color:#7c3aed;--primary-light:#f5f3ff;--secondary-color:#ddd6fe}
+body.theme-light-purple{--primary-color:#c084fc;--primary-light:#faf5ff;--secondary-color:#e9d5ff}
+body.theme-lavender{--primary-color:#8b5cf6;--primary-light:#f3e8ff;--secondary-color:#ddd6fe}
+body.theme-sky{--primary-color:#0284c7;--primary-light:#e0f2fe;--secondary-color:#bae6fd}
+body.theme-sage{--primary-color:#059669;--primary-light:#ecfdf5;--secondary-color:#a7f3d0}
+body.theme-warm{--primary-color:#e11d48;--primary-light:#ffe4e6;--secondary-color:#fecdd3}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:var(--bg-color);color:var(--text-main);display:flex;height:100vh;overflow:hidden}
+button{font-family:inherit}
+/* Auth */
+.auth-container{position:fixed;inset:0;background:linear-gradient(135deg,#fff0f3,#f3e8ff);z-index:2000;display:flex;justify-content:center;align-items:center}
+.auth-box{background:#fff;width:440px;max-width:90%;border-radius:20px;padding:35px 30px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid var(--secondary-color);text-align:center}
+.auth-tabs{display:flex;margin-bottom:25px;border-bottom:2px solid var(--border-color)}
+.auth-tab-btn{flex:1;padding:10px;border:none;background:transparent;font-weight:bold;color:var(--text-muted);cursor:pointer}
+.auth-tab-btn.active{color:var(--primary-color);border-bottom:3px solid var(--primary-color)}
+.auth-form{display:none;flex-direction:column;gap:15px;text-align:right}
+.auth-form.active{display:flex}
+.auth-form label{font-size:.8rem;font-weight:600;color:#555}
+.auth-form input{padding:11px 14px;border:1px solid #ddd;border-radius:10px;outline:none}
+.auth-form button{background:var(--primary-color);color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:10px}
+/* Layout */
+.sidebar{width:250px;background:var(--sidebar-bg);border-left:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:25px 20px;flex-shrink:0;overflow-y:auto}
+.logo-area{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo-area h2{font-size:1.2rem;color:#4a235a}
+.nav-links{list-style:none;display:flex;flex-direction:column;gap:6px}
+.nav-links li button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;background:transparent;color:var(--text-muted);border-radius:10px;font-weight:500;font-size:.88rem;cursor:pointer;text-align:right;transition:.3s}
+.nav-links li button:hover,.nav-links li button.active{background:var(--primary-light);color:var(--primary-color);font-weight:600}
+.main-content{flex:1;overflow-y:auto;padding:25px 35px;display:flex;flex-direction:column;gap:20px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top-bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-select{background:#fff;color:#4a235a;border:1px solid var(--primary-color);padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:600;font-size:.84rem;outline:none}
+.page-section{display:none;flex-direction:column;gap:20px}
+.page-section.active-section{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-box{background:var(--card-bg);padding:22px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.03);border:1px solid #f1f3f5}
+.card-box h3{font-size:1.05rem;color:#4a235a;margin-bottom:15px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.field{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%;font-size:.9rem}
+.btn-primary,.btn-add{background:var(--primary-color);color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-secondary{background:#fff;color:var(--primary-color);border:1px solid var(--primary-color);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.disclaimer{font-size:.75rem;color:#999;margin-top:12px}
+.tag{display:inline-block;background:var(--primary-light);color:var(--primary-color);font-size:.7rem;padding:2px 8px;border-radius:10px}
+/* Home */
+.hero{background:linear-gradient(135deg,#ffe4ec 0%,#efe2ff 55%,#e0f2fe 100%);border-radius:20px;padding:30px 34px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--secondary-color);position:relative;overflow:hidden}
+.hero h1{font-size:1.7rem;color:#4a235a;margin-bottom:8px}
+.hero p{color:#6b5b7b;font-size:.9rem;max-width:460px;line-height:1.8}
+.hero .blob{font-size:5rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.1))}
+.stat-card{background:#fff;border-radius:14px;padding:16px;border:1px solid var(--border-color);text-align:center}
+.stat-card .n{font-size:1.6rem;font-weight:800;color:var(--primary-color)}
+.stat-card .l{font-size:.78rem;color:var(--text-muted);margin-top:4px}
+.quick-card{background:#fff;border:1px solid var(--border-color);border-radius:16px;padding:20px;cursor:pointer;transition:.25s;text-align:right}
+.quick-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(177,125,201,.18);border-color:var(--primary-color)}
+.quick-card .ic{font-size:1.9rem;margin-bottom:8px}
+.quick-card h4{color:#4a235a;font-size:.95rem;margin-bottom:4px}
+.quick-card p{font-size:.78rem;color:var(--text-muted);line-height:1.6}
+.tip-box{background:linear-gradient(135deg,var(--primary-light),#fff);border:1px dashed var(--primary-color);border-radius:14px;padding:18px;font-size:.92rem;line-height:1.9}
+/* Water */
+.water-only-card{max-width:640px;width:100%;margin:0 auto}
+.water-ring{position:relative;width:150px;height:150px;margin:0 auto}
+.water-ring svg{transform:rotate(-90deg)}
+.water-ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.water-ring .center b{font-size:1.5rem;color:#0284c7}
+.meter{background:#eee;border-radius:10px;height:10px;overflow:hidden;margin:4px 0 12px}
+.meter>div{height:100%;background:var(--primary-color);width:0;transition:width .6s}
+/* Store */
+.store-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px;flex-wrap:wrap}
+.cart-btn-trigger{background:var(--primary-color);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.product-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:15px;position:relative;display:flex;flex-direction:column;gap:8px}
+.discount-badge{position:absolute;top:10px;left:10px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:bold;padding:3px 7px;border-radius:20px;z-index:2}
+.product-visual-box{width:100%;height:130px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
+.product-visual-box img{max-width:100%;max-height:100%;object-fit:contain}
+.product-card small{color:var(--text-muted);font-size:.75rem}
+.cart-modal{background:#fff;width:480px;max-width:92%;max-height:90vh;overflow-y:auto;border-radius:16px;padding:25px;display:flex;flex-direction:column;gap:14px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1500;justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.86rem;border-bottom:1px solid #f3f3f3;padding-bottom:8px}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty button{width:24px;height:24px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.pay-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border-color);border-radius:10px;padding:10px;cursor:pointer;font-size:.85rem}
+.pay-opt.disabled{opacity:.5;cursor:not-allowed}
+/* Doctors / Chat */
+.doctors-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.doctor-card{border:1px solid var(--border-color);border-radius:12px;padding:15px;background:#fff;display:flex;gap:12px;align-items:center}
+.doc-avatar{width:56px;height:56px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;border:2px solid var(--secondary-color)}
+.stars{color:#f59e0b;font-size:.85rem}
+.chat-box{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px}
+.chat-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-color)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 4px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%;padding:10px 14px;border-radius:14px;font-size:.9rem;line-height:1.8;white-space:pre-wrap}
+.msg.user{align-self:flex-start;background:var(--primary-color);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--primary-light);color:#333;border-bottom-left-radius:4px}
+.chat-input{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border-color)}
+.chat-input input{flex:1;padding:11px;border-radius:10px;border:1px solid #ccc}
+.icon-btn{border:1px solid var(--primary-color);background:#fff;color:var(--primary-color);border-radius:10px;padding:0 14px;cursor:pointer;font-size:1.1rem}
+.icon-btn.rec{background:#ef4444;color:#fff;border-color:#ef4444}
+/* Scanner & Diet Routine */
+.scanner-box{border:2px dashed var(--primary-color);padding:25px;border-radius:14px;text-align:center;background:var(--primary-light)}
+.scanner-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.scanner-inputs input,.scanner-inputs select{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%}
+.media-wrap{position:relative;display:none;justify-content:center;margin:15px auto;max-width:480px}
+.media-wrap.show{display:flex}
+.media-wrap video,.media-wrap img{width:100%;border-radius:14px;background:#000}
+.media-wrap video{transform:scaleX(-1)}
+.status-msg{font-size:.85rem;color:var(--text-muted);margin-top:10px}
+.result-card{display:none;text-align:right;margin-top:15px}
+.result-card.show{display:block}
+.solution-list{padding-right:20px;font-size:.9rem;line-height:1.9}
+.table-wrap{overflow-x:auto}
+.schedule-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.82rem;min-width:560px}
+.schedule-table th,.schedule-table td{border:1px solid #e5e7eb;padding:9px;text-align:center}
+.schedule-table th{background:var(--primary-light);color:#4a235a}
+.schedule-table td.special{background:#fff7ed}
+.day-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.day-tab-btn{padding:6px 12px;border-radius:18px;border:1px solid var(--primary-color);background:#fff;color:var(--primary-color);font-size:.8rem;font-weight:600;cursor:pointer}
+.day-tab-btn.active{background:var(--primary-color);color:#fff}
+.day-tab-btn.completed-day{border-color:var(--accent-green);background:#ecfdf5;color:#065f46}
+.day-tab-btn.active.completed-day{background:var(--accent-green);color:#fff}
+.check-btn-mini{padding:5px 10px;border-radius:7px;border:1px solid var(--accent-green);background:#fff;color:#065f46;font-size:.78rem;font-weight:700;cursor:pointer}
+.check-btn-mini.done{background:var(--accent-green);color:#fff}
+.diet-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
+.meal-card{background:var(--primary-light);border:1px solid var(--border-color);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.meal-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meal-top b{color:#4a235a;font-size:.95rem}
+.meal-counter{font-size:.75rem;color:var(--text-muted);font-weight:600}
+.meal-text{font-size:.88rem;line-height:1.7;color:var(--text-main);min-height:44px}
+.meal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn-mini{background:#fff;color:var(--primary-color);border:1px solid var(--primary-color);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.78rem;font-weight:600}
+.btn-mini.chosen{background:var(--primary-color);color:#fff}
+.selected-meals-box{margin-top:12px;background:#fafafa;border:1px solid var(--border-color);border-radius:12px;padding:12px 14px;font-size:.86rem;line-height:1.9}
+.theme-picker-grid{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.theme-btn{width:35px;height:35px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 5px rgba(0,0,0,.2)}
+/* Footer */
+.site-footer{margin-top:auto;padding:18px 20px;border-top:1px solid var(--border-color);text-align:center;font-size:.8rem;color:var(--text-muted);line-height:1.7;background:rgba(255,255,255,.7);border-radius:12px}
+.site-footer strong{color:#4a235a;display:block;margin-bottom:4px}
+/* Toast */
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(80px);background:#4a235a;color:#fff;padding:12px 22px;border-radius:30px;font-size:.88rem;z-index:3000;opacity:0;transition:.4s;max-width:90%;text-align:center}
+#toast.show{transform:translateX(-50%);opacity:1}
+/* LTR support when English or French is selected */
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .sidebar{border-left:none;border-right:1px solid var(--border-color)}
+html[dir="ltr"] .nav-links li button,.quick-card,.auth-form,.result-card,.solution-list,.selected-meals-box{text-align:left}
+html[dir="ltr"] .solution-list{padding-right:0;padding-left:20px}
+html[dir="ltr"] .discount-badge{left:auto;right:10px}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto}.sidebar{width:100%}.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid,.scanner-inputs{grid-template-columns:1fr 1fr}.hero .blob{display:none}.main-content{padding:18px}}
+@media(max-width:560px){.grid-2,.grid-3,.grid-4,.doctors-grid,.diet-grid,.scanner-inputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
 
-import numpy as np
-import pandas as pd
-import matplotlib
-import matplotlib.pyplot as plt
-import seaborn as sns
-from matplotlib.colors import LinearSegmentedColormap
-from sklearn.model_selection import (
-    train_test_split,
-    cross_val_score,
-    cross_validate,
-    RepeatedStratifiedKFold,
-)
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.feature_selection import SelectKBest, f_classif
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC
-from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import (
-    accuracy_score,
-    confusion_matrix,
-    classification_report,
-    make_scorer,
-    recall_score,
-)
+<div id="toast"></div>
 
-RANDOM_STATE = 42
+<!-- Auth -->
+<div class="auth-container" id="auth-screen">
+  <div class="auth-box">
+    <div style="font-size:2.2rem;margin-bottom:8px">🌸</div>
+    <h2 style="color:#4a235a;margin-bottom:5px">DermaSense</h2>
+    <p style="font-size:.8rem;color:#888;margin-bottom:20px" data-i18n="auth_sub">تحليلات ذكية لنوع البشرة والعناية الصحية</p>
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" onclick="switchAuthTab('login',this)" data-i18n="auth_login_tab">تسجيل الدخول</button>
+      <button class="auth-tab-btn" onclick="switchAuthTab('signup',this)" data-i18n="auth_signup_tab">حساب جديد</button>
+    </div>
+    <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+      <label data-i18n="lbl_email">البريد الإلكتروني</label>
+      <input type="email" id="login-email" placeholder="example@gmail.com" required>
+      <label data-i18n="lbl_password">كلمة المرور</label>
+      <input type="password" id="login-pass" placeholder="••••••••" required>
+      <button type="submit" data-i18n="btn_login">تسجيل الدخول</button>
+    </form>
+    <form class="auth-form" id="signup-form" onsubmit="handleSignUp(event)">
+      <label data-i18n="lbl_fullname">الاسم الكامل</label>
+      <input type="text" id="signup-name" data-i18n-placeholder="ph_username" placeholder="اسم المستخدم" required>
+      <label data-i18n="lbl_email">البريد الإلكتروني</label>
+      <input type="email" id="signup-email" placeholder="user@gmail.com" required>
+      <label data-i18n="lbl_password">كلمة المرور</label>
+      <input type="password" id="signup-pass" placeholder="••••••••" required minlength="6">
+      <button type="submit" data-i18n="btn_signup">إنشاء حساب جديد</button>
+    </form>
+  </div>
+</div>
 
-SKIN_FILES = [
-    ("skinalaysis_labeling_train1.csv", "dark spots(0-5)"),
-    ("skinanalysis_valid1.csv", "pigmentation(0-5)"),
-]
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div>
+    <div class="logo-area"><span style="font-size:1.5rem">🌸</span><h2>DermaSense</h2></div>
+    <ul class="nav-links">
+      <li><button class="nav-btn active" data-section="home" data-i18n="nav_home" onclick="showSection('home')">🏠 الصفحة الرئيسية</button></li>
+      <li><button class="nav-btn" data-section="ai-scanner" data-i18n="nav_scanner" onclick="showSection('ai-scanner')">📸 فحص الوجه</button></li>
+      <li><button class="nav-btn" data-section="daily" data-i18n="nav_daily" onclick="showSection('daily')">💧 الماء وروتيني اليومي</button></li>
+      <li><button class="nav-btn" data-section="doctors" data-i18n="nav_doctors" onclick="showSection('doctors')">👨‍⚕️تواصل مع طبيب</button></li>
+      <li><button class="nav-btn" data-section="store" data-i18n="nav_store" onclick="showSection('store')">🛍️ المتجر</button></li>
+      <li><button class="nav-btn" data-section="history" data-i18n="nav_history" onclick="showSection('history')">📜 سجل الاستخدام</button></li>
+      <li><button class="nav-btn" data-section="settings" data-i18n="nav_settings" onclick="showSection('settings')">⚙️ الإعدادات</button></li>
+      <li><button class="nav-btn" data-section="about" data-i18n="nav_about" onclick="showSection('about')">ℹ️ فكرة الموقع</button></li>
+    </ul>
+  </div>
+  <div style="text-align:center;margin-top:15px">
+    <button onclick="logout()" style="background:none;border:none;color:#ef4444;font-weight:bold;cursor:pointer;font-size:.8rem" data-i18n="btn_logout">🚪 تسجيل الخروج</button>
+  </div>
+</aside>
 
-BASE_COLS = [
-    "Acne_Severity (0-5)",
-    "blackheads",
-    "whiteheads",
-    "Open pores (0-5)",
-    "Excessive oil (0-5)",
-    "Skin irritation (0-5)",
-    "Skin sensitivity (0-5)",
-    "Redness Severity (0-5)",
-    "Fine line around eyes(0-5)",
-    "Eye puffiness(0-5)",
-    "Dark circles around eyes(0-5)",
-    "Wrinkes on forehead(0-5)",
-    "Skin elasticity(0-5)(5-not elastic at all)",
-    "Dehydration (0-5)(5 very dehydrated)",
-    "post acne marks(0-5)",
-    "uneven skin(0-5)",
-    "freckles(0-5)",
-    "Pigmentation_Score (0-5)",
-]
+<main class="main-content">
+  <div class="top-bar">
+    <span id="user-badge" style="font-weight:600;color:#4a235a">👤 <span data-i18n="guest">زائر</span></span>
+    <div class="top-bar-actions">
+      <select id="lang-switcher" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+      <button class="cart-btn-trigger" onclick="toggleCartModal()">🛒 <span data-i18n="cart_label">السلة</span> (<span class="cart-count">0</span>)</button>
+    </div>
+  </div>
 
-ENGINEERED_COLS = [
-    "Shine_Oil_Index",
-    "Redness_Irritation_Index",
-    "Dryness_Index",
-    "Acne_Index",
-    "Aging_Lines_Index",
-    "Oil_vs_Dry_Diff",
-    "Dry_vs_Oil_Axis",
-    "Dry_Not_Oily",
-]
+  <!-- HOME -->
+  <section class="page-section active-section" id="home">
+    <div class="hero">
+      <div>
+        <h1 id="home-greeting">مرحباً 🌸</h1>
+        <p data-i18n="hero_desc">حلّلي نوع بشرتك بإرفاق صورة، احصلي على جدول عناية، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.</p>
+        <div class="btn-row" style="justify-content:flex-start">
+          <button class="btn-primary" data-i18n="btn_start_scan" onclick="showSection('ai-scanner')">📸 ابدئي الفحص</button>
+          <button class="btn-secondary" data-i18n="btn_shop_50" onclick="showSection('store')">🛍️ تسوقي بخصم 50%</button>
+        </div>
+      </div>
+      <div class="blob">🌺</div>
+    </div>
 
-FEATURE_COLS = BASE_COLS + ENGINEERED_COLS
+    <div class="grid-4">
+      <div class="stat-card"><div class="n" id="st-water">0</div><div class="l" data-i18n="st_water_lbl">أكواب الماء اليوم</div></div>
+      <div class="stat-card"><div class="n" id="st-streak">0</div><div class="l" data-i18n="st_streak_lbl">أيام شرب الماء المتتالية 🔥</div></div>
+      <div class="stat-card"><div class="n" id="st-scans">0</div><div class="l" data-i18n="st_scans_lbl">عدد الفحوصات</div></div>
+      <div class="stat-card"><div class="n cart-count">0</div><div class="l" data-i18n="st_cart_lbl">منتجات في السلة</div></div>
+    </div>
 
+    <div class="grid-3">
+      <div class="quick-card" onclick="showSection('ai-scanner')"><div class="ic">📸</div><h4 data-i18n="qc_scan_t">فحص الوجه</h4><p data-i18n="qc_scan_d">كاميرا أو صورة + جدول روتينك الأسبوعي وروتين غذائي.</p></div>
+      <div class="quick-card" onclick="showSection('daily')"><div class="ic">💧</div><h4 data-i18n="qc_daily_t">متابعة شرب الماء</h4><p data-i18n="qc_daily_d">تذكير بالماء ومتابعة أكوابك اليومية.</p></div>
+      <div class="quick-card" onclick="showSection('doctors')"><div class="ic">💬</div><h4 data-i18n="qc_doc_t">عيادة الأطباء</h4><p data-i18n="qc_doc_d">محادثة كتابية أو صوتية مع المساعد الذكي.</p></div>
+      <div class="quick-card" onclick="showSection('store')"><div class="ic">🛍️</div><h4 data-i18n="qc_store_t">المتجر</h4><p data-i18n="qc_store_d">منتجات عناية معروفة بخصم 50%.</p></div>
+      <div class="quick-card" onclick="showSection('history')"><div class="ic">📜</div><h4 data-i18n="qc_hist_t">سجل الاستخدام</h4><p data-i18n="qc_hist_d">كل فحوصاتك وطلباتك وتقييماتك.</p></div>
+      <div class="quick-card" onclick="showSection('settings')"><div class="ic">🎨</div><h4 data-i18n="qc_set_t">الإعدادات</h4><p data-i18n="qc_set_d">غيّري الثيم والبيانات.</p></div>
+    </div>
 
-def _make_knn(k_feat, k: int, weights: str = "distance", p: int = 1):
-    return make_pipeline(
-        StandardScaler(),
-        SelectKBest(f_classif, k=k_feat),
-        KNeighborsClassifier(n_neighbors=k, weights=weights, p=p),
-    )
+    <div class="grid-2">
+      <div class="card-box">
+        <h3 data-i18n="tip_title">✨ نصيحة اليوم</h3>
+        <div class="tip-box" id="tip-of-day"></div>
+      </div>
+      <div class="card-box">
+        <h3 data-i18n="water_home_title">💧 متابعة شرب الماء</h3>
+        <div style="display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap">
+          <div style="font-size:2.4rem">🥤</div>
+          <div><b class="water-cups-text">0 / 8</b> <span data-i18n="cup_word">كوب</span><div class="meter" style="width:160px"><div class="water-bar"></div></div></div>
+          <button class="btn-primary" onclick="addWater(1)" data-i18n="btn_plus_cup">+ كوب</button>
+        </div>
+      </div>
+    </div>
 
+    <div class="card-box">
+      <div class="store-header"><h3 style="margin:0" data-i18n="home_prod_title">⭐ منتجات مقترحة</h3><button class="btn-secondary" onclick="showSection('store')" data-i18n="btn_all_prods">كل المنتجات ←</button></div>
+      <div class="store-grid" id="home-products"></div>
+    </div>
+  </section>
 
-def _make_svm(k_feat, C: float, kernel: str, gamma="scale", class_weight="balanced"):
-    return make_pipeline(
-        StandardScaler(),
-        SelectKBest(f_classif, k=k_feat),
-        SVC(C=C, kernel=kernel, gamma=gamma, class_weight=class_weight,
-            random_state=RANDOM_STATE),
-    )
+  <!-- SCANNER -->
+  <section class="page-section" id="ai-scanner">
+    <div class="card-box">
+      <h3 data-i18n="scan_title">📸 فحص الوجه بالذكاء الاصطناعي</h3>
+      <div class="scanner-box">
+        <div class="scanner-inputs">
+          <input type="number" id="scan-age" data-i18n-placeholder="ph_age" placeholder="العمر" min="10" max="90">
+          <select id="scan-sensitivity">
+            <option value="no" data-i18n="sens_no">بشرتي غير حساسة</option>
+            <option value="yes" data-i18n="sens_yes">بشرتي حساسة</option>
+          </select>
+          <select id="scan-concern">
+            <option value="none" data-i18n="con_none">أهم مشكلة: لا يوجد</option>
+            <option value="acne" data-i18n="con_acne">حبوب</option>
+            <option value="dark" data-i18n="con_dark">تصبغات / هالات</option>
+            <option value="aging" data-i18n="con_aging">خطوط دقيقة</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" type="button" onclick="startCamera()" data-i18n="btn_open_cam">📷 فتح الكاميرا</button>
+          <label class="btn-secondary" style="display:inline-block">🖼️ <span data-i18n="btn_upload_img">رفع صورة</span>
+            <input type="file" id="scan-file" accept="image/*" hidden onchange="loadImageFile(event)">
+          </label>
+        </div>
+        <div class="media-wrap" id="video-wrap"><video id="scan-video" autoplay playsinline muted></video></div>
+        <div class="btn-row" id="camera-controls" style="display:none">
+          <button class="btn-primary" type="button" onclick="capturePhoto()" data-i18n="btn_capture">📸 التقاط الصورة</button>
+          <button class="btn-secondary" type="button" onclick="stopCamera()" data-i18n="btn_stop_cam">إيقاف الكاميرا</button>
+        </div>
+        <div class="media-wrap" id="img-wrap"><img id="scan-img" alt="Face"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn-primary" type="button" id="start-analysis-btn" onclick="startManualAnalysis()" style="padding:11px 24px;font-size:.98rem" data-i18n="btn_run_analysis">✨ ابدئي التحليل الآن</button>
+        </div>
+        <canvas id="work-canvas" style="display:none"></canvas>
+        <p class="status-msg" id="scan-status">جاري تجهيز نموذج كشف الوجه...</p>
+      </div>
 
+      <div class="result-card" id="scan-result">
+        <h3 data-i18n="res_title">📊 نتيجة التحليل</h3>
+        <p><strong data-i18n="res_type_lbl">نوع البشرة المتوقع: </strong><span id="res-type"></span></p>
+        <div style="margin-top:10px">
+          <small data-i18n="m_oil_lbl">اللمعان / الدهون</small><div class="meter"><div id="m-oil"></div></div>
+          <small data-i18n="m_red_lbl">الاحمرار / التهيج</small><div class="meter"><div id="m-red"></div></div>
+          <small data-i18n="m_dry_lbl">الجفاف / عدم الانتظام</small><div class="meter"><div id="m-dry"></div></div>
+        </div>
+        <h4 style="margin:10px 0" data-i18n="res_sol_title">✅ الحلول المقترحة</h4>
+        <ul class="solution-list" id="res-solutions"></ul>
 
-def _add_features(df_num: pd.DataFrame) -> pd.DataFrame:
-    out = pd.DataFrame(index=df_num.index)
-    for col in BASE_COLS:
-        if col in df_num.columns:
-            out[col] = pd.to_numeric(df_num[col], errors="coerce").clip(0, 5)
-        else:
-            out[col] = np.nan
+        <h4 style="margin:18px 0 4px" data-i18n="res_sched_title">📅 جدول روتينك الأسبوعي</h4>
+        <div class="day-tabs" id="week-day-tabs"></div>
+        <div class="table-wrap"><table class="schedule-table" id="res-schedule"></table></div>
+        <p class="disclaimer" data-i18n="sched_note">كل يوم له روتين مختلف حسب نوع بشرتك. الخانات الملونة = فترات المنتجات الفعّالة (مقشر/ريتينول/أحماض).</p>
 
-    out["Shine_Oil_Index"] = (out["Excessive oil (0-5)"] + out["Open pores (0-5)"]) / 2.0
-    out["Redness_Irritation_Index"] = (
-        out["Redness Severity (0-5)"]
-        + out["Skin irritation (0-5)"]
-        + out["Skin sensitivity (0-5)"]
-    ) / 3.0
-    out["Dryness_Index"] = (
-        out["Dehydration (0-5)(5 very dehydrated)"]
-        + out["Skin elasticity(0-5)(5-not elastic at all)"]
-    ) / 2.0
-    out["Acne_Index"] = (
-        out["Acne_Severity (0-5)"]
-        + out["blackheads"]
-        + out["whiteheads"]
-        + out["post acne marks(0-5)"]
-    ) / 4.0
-    out["Aging_Lines_Index"] = (
-        out["Fine line around eyes(0-5)"] + out["Wrinkes on forehead(0-5)"]
-    ) / 2.0
-    out["Oil_vs_Dry_Diff"] = (
-        out["Excessive oil (0-5)"] - out["Dehydration (0-5)(5 very dehydrated)"]
-    )
-    out["Dry_vs_Oil_Axis"] = out["Dryness_Index"] - out["Shine_Oil_Index"]
-    out["Dry_Not_Oily"] = (
-        out["Dehydration (0-5)(5 very dehydrated)"]
-        * (5.0 - out["Excessive oil (0-5)"]) / 5.0
-    )
-    return out[FEATURE_COLS]
+        <h4 style="margin:22px 0 6px" data-i18n="diet_title">🥗 الروتين الغذائي (الفطور، الغداء، العشاء، والسناك)</h4>
+        <p class="disclaimer" style="margin:0 0 10px" data-i18n="diet_hint">تنقلي بين 10 خيارات لكل وجبة بالزر واختاري الوجبة المناسبة لكِ (والسناك اختياري).</p>
+        <div class="diet-grid" id="diet-meals-grid"></div>
+        <div class="selected-meals-box" id="selected-meals-summary"></div>
 
+        <h4 style="margin:18px 0 10px" data-i18n="res_prods_title">🛍️ منتجات مناسبة من المتجر</h4>
+        <div class="btn-row" id="res-products" style="justify-content:flex-start"></div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:16px">
+          <button class="btn-primary" onclick="showSection('doctors')" data-i18n="btn_ask_doc">💬 اسألي الدكتور عن نتيجتك</button>
+        </div>
+        <p class="disclaimer" data-i18n="scan_disc">⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.</p>
+      </div>
+    </div>
+  </section>
 
-def load_dataset():
-    frames = []
-    missing_before = 0
+  <!-- WATER TRACKER ONLY -->
+  <section class="page-section" id="daily">
+    <div class="card-box water-only-card">
+      <h3 data-i18n="water_track_title">💧 متابعة شرب الماء</h3>
+      <div class="water-ring">
+        <svg width="150" height="150"><circle cx="75" cy="75" r="62" stroke="#e0f2fe" stroke-width="14" fill="none"/><circle id="water-arc" cx="75" cy="75" r="62" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset .6s"/></svg>
+        <div class="center"><b class="water-cups-text">0 / 8</b><small data-i18n="cup_word">كوب</small></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="addWater(1)" data-i18n="btn_plus_cup">+ كوب</button>
+        <button class="btn-secondary" onclick="addWater(-1)" data-i18n="btn_minus_cup">− كوب</button>
+      </div>
+      <hr style="margin:18px 0;border:none;border-top:1px solid var(--border-color)">
+      <h4 style="margin-bottom:10px" data-i18n="rem_title">⏰ التذكير</h4>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label style="font-size:.85rem"><span data-i18n="goal_lbl">الهدف اليومي (أكواب)</span>
+          <input class="field" type="number" id="water-goal" min="1" max="20" value="8" onchange="saveWaterSettings()"></label>
+        <label style="font-size:.85rem"><span data-i18n="int_lbl">ذكّريني كل</span>
+          <select class="field" id="water-interval" onchange="saveWaterSettings()">
+            <option value="30" data-i18n="int_30">30 دقيقة</option><option value="45" data-i18n="int_45">45 دقيقة</option>
+            <option value="60" selected data-i18n="int_60">ساعة</option><option value="90" data-i18n="int_90">ساعة ونصف</option><option value="120" data-i18n="int_120">ساعتين</option>
+          </select></label>
+        <label style="font-size:.85rem;display:flex;gap:8px;align-items:center">
+          <input type="checkbox" id="water-enabled" onchange="saveWaterSettings()"> <span data-i18n="en_rem_lbl">تفعيل التذكير (إشعار + صوت)</span></label>
+        <div id="water-reminder-banner" style="display:none;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;padding:12px 14px;border-radius:10px;font-size:.88rem;line-height:1.7">
+          <div id="water-reminder-text" style="font-weight:700;margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-primary" onclick="confirmWaterReminderDrank()" data-i18n="btn_drank_now">💧 شربت كوب الآن</button>
+            <button type="button" class="btn-secondary" onclick="dismissWaterReminderBanner()" data-i18n="btn_dismiss_rem">إخفاء التذكير</button>
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:4px">
+          <button type="button" class="btn-secondary" onclick="triggerWaterReminderNow()" data-i18n="btn_test_rem">🔔 اختبري التذكير الآن</button>
+        </div>
+        <p class="disclaimer" style="margin:0" data-i18n="rem_note">التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.</p>
+      </div>
+    </div>
+  </section>
 
-    for fname, pig_col in SKIN_FILES:
-        if not os.path.exists(fname):
-            continue
-        df = pd.read_csv(fname, sep=None, engine="python", encoding="utf-8-sig")
-        df.columns = df.columns.str.strip()
-        df = df.dropna(subset=["Image_ID"]).copy()
-        df["Skin_Type"] = (
-            df["Image_ID"].astype(str).str.split("_").str[0].str.strip().str.lower()
-        )
-        df = df[df["Skin_Type"].isin(["dry", "normal", "oily"])].copy()
+  <!-- DOCTORS -->
+  <section class="page-section" id="doctors">
+    <div class="card-box">
+      <h3 data-i18n="docs_start_title">إبدأ بمحادثة طبيب</h3>
+      <div class="doctors-grid" id="doctors-container"></div>
+    </div>
+  </section>
 
-        if "Pigmentation_Score (0-5)" not in df.columns and pig_col in df.columns:
-            df["Pigmentation_Score (0-5)"] = df[pig_col]
+  <!-- CHAT -->
+  <section class="page-section" id="chat">
+    <div class="card-box chat-box">
+      <div class="chat-head">
+        <button class="icon-btn" style="padding:8px 12px" onclick="showSection('doctors')">→</button>
+        <div class="doc-avatar" id="chat-avatar">👨‍⚕️</div>
+        <div style="flex:1">
+          <b id="chat-name"></b><br><small id="chat-spec" style="color:var(--text-muted)"></small>
+          <span class="tag" style="margin-right:6px" data-i18n="ai_badge">🤖 مساعد ذكي</span>
+        </div>
+        <button class="icon-btn" id="speak-toggle" onclick="toggleSpeak()">🔇</button>
+        <button class="icon-btn" onclick="clearChat()">🗑️</button>
+      </div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 12px;border-radius:10px;font-size:.82rem;margin-top:8px;text-align:center" data-i18n="doc_unavail_auto">الدكتور غير متوفر حاليا سنحولك الى الرد الالي</div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-input">
+        <button class="icon-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+        <input id="chat-text" data-i18n-placeholder="ph_chat" placeholder="اكتبي سؤالك..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn-primary" onclick="sendChat()" data-i18n="btn_send">إرسال</button>
+      </div>
+      <p class="disclaimer" style="margin-top:8px" data-i18n="chat_emer">في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.</p>
+    </div>
+  </section>
 
-        sub_num = pd.DataFrame(index=df.index)
-        for col in BASE_COLS:
-            if col in df.columns:
-                sub_num[col] = pd.to_numeric(df[col], errors="coerce")
-                missing_before += int(sub_num[col].isna().sum())
-            else:
-                sub_num[col] = np.nan
-                missing_before += int(len(df))
+  <!-- STORE -->
+  <section class="page-section" id="store">
+    <div class="card-box">
+      <div class="store-header">
+        <h3 style="margin:0" data-i18n="store_title">🛍️ المتجر</h3>
+        <select class="field" id="store-filter" onchange="loadProducts()" style="max-width:220px">
+          <option value="all" data-i18n="cat_all">كل المنتجات</option><option value="cleanser" data-i18n="cat_cleanser">غسول</option><option value="serum" data-i18n="cat_serum">سيروم</option>
+          <option value="moisturizer" data-i18n="cat_moisturizer">مرطب</option><option value="sunscreen" data-i18n="cat_sunscreen">واقي شمس</option><option value="treatment" data-i18n="cat_treatment">علاج</option>
+        </select>
+      </div>
+      <div class="store-grid" id="store-grid-container"></div>
+      <p class="disclaimer" data-i18n="store_disc">الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.</p>
+    </div>
+    <div class="card-box">
+      <h3 data-i18n="rate_title">⭐ قيّمي منتج</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:420px">
+        <select class="field" id="rating-product-select"></select>
+        <select class="field" id="rating-opinion"><option data-i18n="op_exc">ممتاز</option><option data-i18n="op_good">جيد</option><option data-i18n="op_avg">متوسط</option><option data-i18n="op_bad">سيئ</option></select>
+        <textarea class="field" id="rating-notes" rows="3" data-i18n-placeholder="ph_notes" placeholder="ملاحظاتك"></textarea>
+        <button class="btn-primary" onclick="submitProductFeedback()" data-i18n="btn_rate">إرسال التقييم</button>
+        <p id="feedback-alert" style="color:var(--accent-green);font-size:.85rem"></p>
+      </div>
+    </div>
+  </section>
 
-        eng_df = _add_features(sub_num)
-        eng_df["Skin_Type"] = df["Skin_Type"].values
-        frames.append(eng_df)
+  <!-- HISTORY -->
+  <section class="page-section" id="history">
+    <div class="card-box">
+      <h3 data-i18n="hist_title">📜 سجل الاستخدام</h3>
+      <div id="history-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn-secondary" style="margin-top:12px" onclick="clearHistory()" data-i18n="btn_clear_hist">مسح السجل</button>
+    </div>
+  </section>
 
-    if not frames:
-        raise FileNotFoundError("No skin-analysis CSV files found.")
+  <!-- SETTINGS -->
+  <section class="page-section" id="settings">
+    <div class="card-box">
+      <h3 data-i18n="set_title">⚙️ الإعدادات</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
+        <input class="field" id="settings-username" data-i18n-placeholder="ph_name" placeholder="الاسم">
+        <input class="field" id="settings-email" type="email" data-i18n-placeholder="ph_email" placeholder="البريد الإلكتروني">
+        <button class="btn-primary" onclick="saveSettings()" data-i18n="btn_save">حفظ</button>
+      </div>
+      <h4 style="margin-top:20px" data-i18n="theme_title">🎨 الثيم</h4>
+      <div class="theme-picker-grid">
+        <div class="theme-btn" style="background:#eab308" title="أصفر" onclick="changeTheme('yellow')"></div>
+        <div class="theme-btn" style="background:#ec4899" title="وردي" onclick="changeTheme('pink')"></div>
+        <div class="theme-btn" style="background:#10b981" title="أخضر" onclick="changeTheme('green')"></div>
+        <div class="theme-btn" style="background:#2563eb" title="أزرق" onclick="changeTheme('blue')"></div>
+        <div class="theme-btn" style="background:#7c3aed" title="بنفسجي" onclick="changeTheme('purple')"></div>
+        <div class="theme-btn" style="background:#c084fc" title="بنفسجي فاتح" onclick="changeTheme('light-purple')"></div>
+        <div class="theme-btn" style="background:#b17dc9" onclick="changeTheme('default')"></div>
+        <div class="theme-btn" style="background:#8b5cf6" onclick="changeTheme('lavender')"></div>
+        <div class="theme-btn" style="background:#0284c7" onclick="changeTheme('sky')"></div>
+        <div class="theme-btn" style="background:#059669" onclick="changeTheme('sage')"></div>
+        <div class="theme-btn" style="background:#e11d48" onclick="changeTheme('warm')"></div>
+      </div>
+    </div>
+  </section>
 
-    data = pd.concat(frames, ignore_index=True)
-    y = data["Skin_Type"]
-    X_raw = data[FEATURE_COLS]
-    medians = X_raw.median()
-    X = X_raw.fillna(medians)
-    return X, y, medians, missing_before
+  <!-- ABOUT -->
+  <section class="page-section" id="about">
+    <div class="card-box">
+      <h3 data-i18n="about_title">ℹ️ عن المشروع</h3>
+      <p style="font-size:.9rem;line-height:1.9" data-i18n="about_desc">DermaSense منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.</p>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <strong data-i18n="footer_rights">© 2026 DermaSense. جميع الحقوق محفوظة.</strong>
+    <span data-i18n="footer_privacy">🔒 سياسة الخصوصية وسرية المعلومات: جميع بياناتك وصورك ومحادثاتك تُعامل بسرية تامة وخصوصية كاملة، ولا يتم مشاركتها أو بيعها لأي طرف ثالث.</span>
+  </footer>
+</main>
 
+<!-- CART MODAL -->
+<div class="modal-overlay" id="cart-modal">
+  <div class="cart-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="cart-title">🛒 سلة المشتريات</h3>
+      <button onclick="toggleCartModal()" style="border:none;background:none;font-size:1.2rem;cursor:pointer">✖</button>
+    </div>
 
-def load_and_train_models():
-    X, y, medians, _ = load_dataset()
+    <div id="cart-view">
+      <div id="cart-items-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;margin:12px 0">
+        <span data-i18n="total_lbl">الإجمالي:</span><span id="cart-total">0 SAR</span>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="openCheckout()" data-i18n="btn_checkout">متابعة للدفع</button>
+    </div>
 
-    X_trainval, X_test, y_trainval, y_test = train_test_split(
-        X, y, test_size=0.15, random_state=RANDOM_STATE, stratify=y
-    )
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_trainval,
-        y_trainval,
-        test_size=15 / 85,
-        random_state=RANDOM_STATE,
-        stratify=y_trainval,
-    )
+    <div id="checkout-view" style="display:none;flex-direction:column;gap:10px">
+      <input class="field" id="co-name" data-i18n-placeholder="ph_fullname" placeholder="الاسم الكامل">
+      <input class="field" id="co-phone" data-i18n-placeholder="ph_phone" placeholder="رقم الجوال (05xxxxxxxx)" inputmode="tel">
+      <input class="field" id="co-city" data-i18n-placeholder="ph_city" placeholder="المدينة">
+      <textarea class="field" id="co-address" rows="2" data-i18n-placeholder="ph_address" placeholder="العنوان بالتفصيل"></textarea>
+      <label class="pay-opt" id="pay-online-box"><input type="radio" name="pay" value="online" id="pay-online">
+        <span><b data-i18n="pay_online_t">دفع إلكتروني</b> (<span data-i18n="pay_online_m">مدى / بطاقة / Apple Pay</span>)<br><small id="online-hint">تتحولين لصفحة الدفع الآمنة، ولا نخزن بيانات البطاقة.</small></span></label>
+      <label class="pay-opt"><input type="radio" name="pay" value="cod" id="pay-cod" checked>
+        <span><b data-i18n="pay_cod">الدفع عند الاستلام</b></span></label>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span data-i18n="due_lbl">المبلغ المطلوب:</span><span id="co-total"></span></div>
+      <button class="btn-primary" id="co-pay-btn" onclick="submitOrder()" data-i18n="btn_confirm_order">تأكيد الطلب</button>
+      <button class="btn-secondary" onclick="backToCart()" data-i18n="btn_back_cart">رجوع للسلة</button>
+    </div>
+  </div>
+</div>
 
-    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=RANDOM_STATE)
+<script>
+/* ===== إعدادات الاتصال بسيرفر Flask + ML.py ===== */
+const CONFIG = {
+  API_BASE: window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:5000",
+  INFO_ENDPOINT: "/api/info",
+  PREDICT_ENDPOINT: "/api/predict"
+};
 
-    feat_counts = [10, 14, 18, 22, "all"]
-    knn_grid = [
-        (kf, k, w, p)
-        for kf in feat_counts
-        for k in (3, 5, 7, 9, 11, 13)
-        for w in ("uniform", "distance")
-        for p in (1, 2)
-    ]
-    svm_grid = [
-        (kf, c, "linear", "scale")
-        for kf in feat_counts
-        for c in (0.05, 0.1, 0.25, 0.5, 1.0)
-    ] + [
-        (kf, c, "rbf", g)
-        for kf in feat_counts
-        for c in (0.5, 1.0, 5.0, 10.0)
-        for g in ("scale", 0.01, 0.03)
-    ]
+let mlFeatureCols = [];
 
-    print(f"Searching KNN settings ({len(knn_grid)})...", flush=True)
-    knn_cv_scores = {}
-    for i, params in enumerate(knn_grid, 1):
-        knn_cv_scores[params] = float(
-            cross_val_score(_make_knn(*params), X_trainval, y_trainval, cv=cv).mean() * 100
-        )
-        if i % 20 == 0:
-            print(f"  KNN {i}/{len(knn_grid)}", flush=True)
+/* ================= الترجمة (العربية / الإنجليزية / الفرنسية) ================= */
+const I18N = {
+  ar: {
+    dir:"rtl", lang:"ar", speechLang:"ar-SA", locale:"ar-SA",
+    auth_sub:"تحليلات ذكية لنوع البشرة والعناية الصحية",
+    auth_login_tab:"تسجيل الدخول", auth_signup_tab:"حساب جديد",
+    lbl_email:"البريد الإلكتروني", lbl_password:"كلمة المرور", lbl_fullname:"الاسم الكامل",
+    ph_username:"اسم المستخدم", btn_login:"تسجيل الدخول", btn_signup:"إنشاء حساب جديد",
+    nav_home:"🏠 الصفحة الرئيسية", nav_scanner:"📸 فحص الوجه", nav_daily:"💧 الماء وروتيني اليومي",
+    nav_doctors:"👨‍⚕️ تواصل مع طبيب", nav_store:"🛍️ المتجر",
+    nav_history:"📜 سجل الاستخدام", nav_settings:"⚙️ الإعدادات", nav_about:"ℹ️ فكرة الموقع",
+    btn_logout:"🚪 تسجيل الخروج", guest:"زائر", cart_label:"السلة",
+    greet_morn:"صباح الخير", greet_aft:"طاب يومك", greet_eve:"مساء الخير", greet_def:"مرحباً",
+    hero_desc:"حلّلي نوع بشرتك بإرفاق صورة، احصلي على جدول عناية، تابعي شرب الماء، وتحدثي مع مساعد الجلدية الذكي، كل شي في مكان واحد.",
+    btn_start_scan:"📸 ابدئي الفحص", btn_shop_50:"🛍️ تسوقي بخصم 50%",
+    st_water_lbl:"أكواب الماء اليوم", st_streak_lbl:"أيام شرب الماء المتتالية 🔥", st_scans_lbl:"عدد الفحوصات", st_cart_lbl:"منتجات في السلة",
+    qc_scan_t:"فحص الوجه", qc_scan_d:"كاميرا أو صورة + جدول روتينك الأسبوعي وروتين غذائي.",
+    qc_daily_t:"متابعة شرب الماء", qc_daily_d:"تذكير بالماء ومتابعة أكوابك اليومية.",
+    qc_doc_t:"عيادة الأطباء", qc_doc_d:"محادثة كتابية أو صوتية مع المساعد الذكي.",
+    qc_store_t:"المتجر", qc_store_d:"منتجات عناية معروفة بخصم 50%.",
+    qc_hist_t:"سجل الاستخدام", qc_hist_d:"كل فحوصاتك وطلباتك وتقييماتك.",
+    qc_set_t:"الإعدادات", qc_set_d:"غيّري الثيم والبيانات.",
+    tip_title:"✨ نصيحة اليوم", tip_prefix:"💡 ", water_home_title:"💧 متابعة شرب الماء", cup_word:"كوب", day_word:"يوم",
+    btn_plus_cup:"+ كوب", btn_minus_cup:"− كوب", home_prod_title:"⭐ منتجات مقترحة", btn_all_prods:"كل المنتجات ←",
+    scan_title:"📸 فحص الوجه بالذكاء الاصطناعي", ph_age:"العمر",
+    sens_no:"بشرتي غير حساسة", sens_yes:"بشرتي حساسة",
+    con_none:"أهم مشكلة: لا يوجد", con_acne:"حبوب", con_dark:"تصبغات / هالات", con_aging:"خطوط دقيقة",
+    btn_open_cam:"📷 فتح الكاميرا", btn_upload_img:"رفع صورة", btn_capture:"📸 التقاط الصورة", btn_stop_cam:"إيقاف الكاميرا", btn_run_analysis:"✨ ابدئي التحليل الآن",
+    scan_img_ready:"تم تجهيز الصورة ✅ تأكدي من إدخال العمر وحساسية البشرة وأهم مشكلة، ثم اضغطي (ابدئي التحليل الآن).",
+    scan_need_age:"يرجى إدخال العمر أولاً (من 10 إلى 90 سنة) قبل بدء التحليل.",
+    scan_need_img:"يرجى رفع صورة للوجه أو التقاطها بالكاميرا أولاً.",
+    scan_loading_models:"جاري تجهيز نموذج كشف الوجه...", scan_ready:"النظام جاهز ✅ افتحي الكاميرا أو ارفعي صورة.",
+    scan_no_face_model:"تعذر تحميل نموذج كشف الوجه. سيتم التحليل بدون كشف الوجه.",
+    scan_no_face_api:"تعذر تحميل مكتبة face-api (تحققي من الإنترنت).",
+    scan_cam_guide:"وجّهي وجهك للكاميرا في إضاءة طبيعية وبدون مكياج، ثم اضغطي التقاط.",
+    scan_analyzing:"جاري التحليل...", scan_no_face:"لم يتم اكتشاف وجه واضح. جرّبي صورة أوضح وبإضاءة أفضل.",
+    scan_done:"تم التحليل بنجاح ✅", scan_api_err:"تعذر الاتصال بسيرفر التحليل. تأكدي من تشغيل السيرفر على المنفذ 5000.",
+    res_title:"📊 نتيجة التحليل", res_type_lbl:"نوع البشرة المتوقع: ",
+    m_oil_lbl:"اللمعان / الدهون", m_red_lbl:"الاحمرار / التهيج", m_dry_lbl:"الجفاف / عدم الانتظام",
+    res_sol_title:"✅ الحلول المقترحة", res_sched_title:"📅 جدول روتينك الأسبوعي",
+    sched_note:"كل يوم له روتين مختلف حسب نوع بشرتك. الخانات الملونة = فترات المنتجات الفعّالة (مقشر/ريتينول/أحماض).",
+    diet_title:"🥗 الروتين الغذائي (الفطور، الغداء، العشاء، والسناك)",
+    diet_hint:"تنقلي بين 10 خيارات لكل وجبة بالزر واختاري الوجبة المناسبة لكِ (والسناك اختياري).",
+    btn_next_meal:"🔄 خيار آخر", btn_choose_meal:"✔ اختيار هذه الوجبة", btn_chosen_meal:"✓ مختارة", btn_clear_snack:"إزالة السناك الاختياري",
+    meal_chosen_prefix:"الوجبات المختارة لليوم:", meal_not_selected:"لم يتم الاختيار بعد",
+    res_prods_title:"🛍️ منتجات مناسبة من المتجر", btn_add_short:"➕ أضيفي: ", btn_ask_doc:"💬 اسألي الدكتور عن نتيجتك",
+    scan_disc:"⚠️ هذا تقدير مبدئي مبني على تحليل صورة وليس تشخيصاً طبياً. إذا كانت لديك مشكلة مستمرة راجعي طبيب جلدية.",
+    water_track_title:"💧 متابعة شرب الماء", rem_title:"⏰ التذكير", goal_lbl:"الهدف اليومي (أكواب)", int_lbl:"ذكّريني كل",
+    int_30:"30 دقيقة", int_45:"45 دقيقة", int_60:"ساعة", int_90:"ساعة ونصف", int_120:"ساعتين",
+    en_rem_lbl:"تفعيل التذكير (إشعار + صوت)", rem_note:"التذكير يشتغل طالما الصفحة مفتوحة في المتصفح.",
+    btn_test_rem:"🔔 اختبري التذكير الآن", btn_drank_now:"💧 شربت كوب الآن", btn_dismiss_rem:"إخفاء التذكير",
+    rem_alert_msg:"⏰ حان وقت شرب الماء! شربتِ {cups} من {goal} {unit} اليوم.",
+    docs_title:"👨‍⚕️ عيادة الأطباء", docs_start_title:"إبدأ بمحادثة طبيب",
+    btn_chat:"💬 محادثة", ai_badge:"🤖 مساعد ذكي", ph_chat:"اكتبي سؤالك...", btn_send:"إرسال",
+    chat_emer:"في الحالات الطارئة (تورم شديد، صعوبة تنفس، التهاب منتشر) توجهي للطوارئ فوراً.",
+    store_title:"🛍️ المتجر", cat_all:"كل المنتجات", cat_cleanser:"غسول", cat_serum:"سيروم",
+    cat_moisturizer:"مرطب", cat_sunscreen:"واقي شمس", cat_treatment:"علاج",
+    store_disc:"الأسعار تقريبية بالريال السعودي وقد تختلف حسب المتجر.", discount_badge:"خصم 50%", btn_add_cart:"إضافة للسلة",
+    rate_title:"⭐ قيّمي منتج", choose_prod:"اختر المنتج", op_exc:"ممتاز", op_good:"جيد", op_avg:"متوسط", op_bad:"سيئ",
+    ph_notes:"ملاحظاتك", btn_rate:"إرسال التقييم",
+    hist_title:"📜 سجل الاستخدام", hist_empty:"لا يوجد سجل بعد.", btn_clear_hist:"مسح السجل",
+    set_title:"⚙️ الإعدادات", ph_name:"الاسم", ph_email:"البريد الإلكتروني", btn_save:"حفظ", theme_title:"🎨 الثيم",
+    about_title:"ℹ️ عن المشروع",
+    about_desc:"DermaSense منصة تساعد المستخدمات على تقدير نوع البشرة، واقتراح روتين عناية ومنتجات مناسبة وروتين غذائي، ومتابعة شرب الماء، والتحدث مع مساعد ذكي متخصص في العناية بالبشرة.",
+    cart_modal_title:"🛒 سلة المشتريات", cart_empty:"السلة فارغة.", total_lbl:"الإجمالي:", btn_checkout:"متابعة للدفع",
+    checkout_modal_title:"💳 إتمام الطلب", ph_fullname:"الاسم الكامل", ph_phone:"رقم الجوال (05xxxxxxxx)",
+    ph_city:"المدينة", ph_address:"العنوان بالتفصيل", pay_online_t:"دفع إلكتروني", pay_online_m:"مدى / بطاقة / Apple Pay",
+    online_unavail:"غير متاح حالياً (يحتاج ربط بوابة دفع).", pay_cod:"الدفع عند الاستلام",
+    due_lbl:"المبلغ المطلوب:", btn_confirm_order:"تأكيد الطلب", btn_back_cart:"رجوع للسلة",
+    toast_saved:"تم حفظ الإعدادات ✅", toast_water_goal:"🎉 وصلتِ لهدف شرب الماء اليوم!",
+    toast_rem_on:"تم تفعيل تذكير شرب الماء 💧", toast_rem_off:"تم إيقاف التذكير",
+    toast_added:"🛒 أُضيف للسلة: ",
+    toast_order_ok:"✅ تم استلام طلبك! سنتواصل معك لتأكيده.", toast_lang:"تم تغيير اللغة إلى العربية",
+    doc_unavail_auto:"الدكتور غير متوفر حاليا سنحولك الى الرد الالي",
+    footer_rights:"© 2026 DermaSense. جميع الحقوق محفوظة.",
+    footer_privacy:"🔒 سياسة الخصوصية وسرية المعلومات: جميع بياناتك وصورك ومحادثاتك تُعامل بسرية تامة وخصوصية كاملة، ولا يتم مشاركتها أو بيعها لأي طرف ثالث.",
+    meal_labels:{breakfast:"🍳 الفطور",lunch:"🥗 الغداء",dinner:"🍲 العشاء",snack:"🍏 السناك (اختياري)"},
+    skin_types:{oily:"دهنية",dry:"جافة",combo:"مختلطة",sensitive:"حساسة",normal:"عادية"},
+    week_days:["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"],
+    periods:["الصباح","الظهر","العصر","المساء","قبل النوم"],
+    sched_th_period:"الوقت اليومي", sched_th_routine:"روتين العناية لليوم", sched_th_done:"تم"
+  },
+  en: {
+    dir:"ltr", lang:"en", speechLang:"en-US", locale:"en-US",
+    auth_sub:"Smart Skin Type Analytics & Healthcare",
+    auth_login_tab:"Login", auth_signup_tab:"Sign Up",
+    lbl_email:"Email", lbl_password:"Password", lbl_fullname:"Full Name",
+    ph_username:"Username", btn_login:"Login", btn_signup:"Create Account",
+    nav_home:"🏠 Home", nav_scanner:"📸 Face Scan", nav_daily:"💧 Water & Routine",
+    nav_doctors:"👨‍⚕️ Contact a Doctor", nav_store:"🛍️ Store",
+    nav_history:"📜 History", nav_settings:"⚙️ Settings", nav_about:"ℹ️ Site Idea",
+    btn_logout:"🚪 Logout", guest:"Guest", cart_label:"Cart",
+    greet_morn:"Good morning", greet_aft:"Good afternoon", greet_eve:"Good evening", greet_def:"Welcome",
+    hero_desc:"Analyze your skin by attaching a photo, get a care schedule, track your water intake, and chat with the smart skincare assistant—all in one place.",
+    btn_start_scan:"📸 Start Scan", btn_shop_50:"🛍️ Shop 50% Off",
+    st_water_lbl:"Water Cups Today", st_streak_lbl:"Water Streak Days 🔥", st_scans_lbl:"Total Scans", st_cart_lbl:"Items in Cart",
+    qc_scan_t:"Face Scanner", qc_scan_d:"Camera or photo + varied weekly routine & diet routine.",
+    qc_daily_t:"Water Intake Tracker", qc_daily_d:"Water reminders and daily cup tracking.",
+    qc_doc_t:"Doctors Clinic", qc_doc_d:"Text or voice chat with the smart assistant.",
+    qc_store_t:"Store", qc_store_d:"Well-known skincare products at 50% off.",
+    qc_hist_t:"Usage History", qc_hist_d:"All your scans, orders, and reviews.",
+    qc_set_t:"Settings", qc_set_d:"Change theme and profile details.",
+    tip_title:"✨ Tip of the Day", tip_prefix:"💡 ", water_home_title:"💧 Water Intake Tracker", cup_word:"cups", day_word:"days",
+    btn_plus_cup:"+ Cup", btn_minus_cup:"− Cup", home_prod_title:"⭐ Recommended Products", btn_all_prods:"All Products →",
+    scan_title:"📸 AI Face Scanner", ph_age:"Age",
+    sens_no:"Skin is not sensitive", sens_yes:"Skin is sensitive",
+    con_none:"Main concern: None", con_acne:"Acne", con_dark:"Pigmentation / Dark circles", con_aging:"Fine lines",
+    btn_open_cam:"📷 Open Camera", btn_upload_img:"Upload Photo", btn_capture:"📸 Capture Photo", btn_stop_cam:"Stop Camera", btn_run_analysis:"✨ Start Analysis Now",
+    scan_img_ready:"Photo ready ✅ Verify your age, skin sensitivity, and main concern, then click (Start Analysis Now).",
+    scan_need_age:"Please enter your age first (10–90) before starting the analysis.",
+    scan_need_img:"Please upload a face photo or capture one with the camera first.",
+    scan_loading_models:"Loading face detection model...", scan_ready:"System ready ✅ Open camera or upload a photo.",
+    scan_no_face_model:"Could not load face detection model. Analyzing without face detection.",
+    scan_no_face_api:"Could not load face-api (check your internet connection).",
+    scan_cam_guide:"Face the camera in natural light without makeup, then click Capture.",
+    scan_analyzing:"Analyzing...", scan_no_face:"No clear face detected. Try a clearer photo with better lighting.",
+    scan_done:"Analysis completed ✅", scan_api_err:"Could not reach the server (/api/predict). Make sure it is running on port 5000.",
+    res_title:"📊 Analysis Result", res_type_lbl:"Predicted Skin Type: ",
+    m_oil_lbl:"Shine / Oiliness", m_red_lbl:"Redness / Irritation", m_dry_lbl:"Dryness / Unevenness",
+    res_sol_title:"✅ Suggested Solutions", res_sched_title:"📅 Your Weekly Routine Table",
+    sched_note:"Each day has a different routine tailored to your skin type. Highlighted rows = active steps (exfoliant/retinol/acids).",
+    diet_title:"🥗 Diet Routine (Breakfast, Lunch, Dinner & Optional Snack)",
+    diet_hint:"Cycle through 10 options per meal using the button and pick your favorite (snack is optional).",
+    btn_next_meal:"🔄 Next Option", btn_choose_meal:"✔ Choose This Meal", btn_chosen_meal:"✓ Selected", btn_clear_snack:"Clear Optional Snack",
+    meal_chosen_prefix:"Selected meals for today:", meal_not_selected:"Not selected yet",
+    res_prods_title:"🛍️ Suitable Store Products", btn_add_short:"➕ Add: ", btn_ask_doc:"💬 Ask the Doctor About Your Result",
+    scan_disc:"⚠️ This is an initial estimate based on image analysis, not a medical diagnosis. Consult a dermatologist for persistent issues.",
+    water_track_title:"💧 Water Intake Tracker", rem_title:"⏰ Reminders", goal_lbl:"Daily Goal (cups)", int_lbl:"Remind me every",
+    int_30:"30 minutes", int_45:"45 minutes", int_60:"1 hour", int_90:"1.5 hours", int_120:"2 hours",
+    en_rem_lbl:"Enable reminders (notification + sound)", rem_note:"Reminders run while the page is open in your browser.",
+    btn_test_rem:"🔔 Test Reminder Now", btn_drank_now:"💧 Drank a Cup Now", btn_dismiss_rem:"Dismiss",
+    rem_alert_msg:"⏰ Time to drink water! You have had {cups} of {goal} {unit} today.",
+    docs_title:"👨‍⚕️ Doctors Clinic", docs_start_title:"Start a Chat with a Doctor",
+    btn_chat:"💬 Chat", ai_badge:"🤖 AI Assistant", ph_chat:"Type your question...", btn_send:"Send",
+    chat_emer:"In emergencies (severe swelling, trouble breathing, spreading infection) go to emergency care immediately.",
+    store_title:"🛍️ Store", cat_all:"All Products", cat_cleanser:"Cleanser", cat_serum:"Serum",
+    cat_moisturizer:"Moisturizer", cat_sunscreen:"Sunscreen", cat_treatment:"Treatment",
+    store_disc:"Prices are approximate in SAR and may vary by store.", discount_badge:"50% OFF", btn_add_cart:"Add to Cart",
+    rate_title:"⭐ Rate a Product", choose_prod:"Choose Product", op_exc:"Excellent", op_good:"Good", op_avg:"Average", op_bad:"Poor",
+    ph_notes:"Your notes", btn_rate:"Submit Review",
+    hist_title:"📜 Usage History", hist_empty:"No history yet.", btn_clear_hist:"Clear History",
+    set_title:"⚙️ Settings", ph_name:"Name", ph_email:"Email", btn_save:"Save", theme_title:"🎨 Theme",
+    about_title:"ℹ️ About Us",
+    about_desc:"DermaSense helps users estimate skin type, suggests care routines, suitable products, and a diet routine, tracks water intake, and lets them chat with a smart skincare assistant.",
+    cart_modal_title:"🛒 Shopping Cart", cart_empty:"Cart is empty.", total_lbl:"Total:", btn_checkout:"Proceed to Checkout",
+    checkout_modal_title:"💳 Checkout", ph_fullname:"Full Name", ph_phone:"Mobile Number (05xxxxxxxx)",
+    ph_city:"City", ph_address:"Detailed Address", pay_online_t:"Online Payment", pay_online_m:"Mada / Card / Apple Pay",
+    online_unavail:"Currently unavailable (requires payment gateway integration).", pay_cod:"Cash on Delivery",
+    due_lbl:"Amount Due:", btn_confirm_order:"Confirm Order", btn_back_cart:"Back to Cart",
+    toast_saved:"Settings saved ✅", toast_water_goal:"🎉 You reached your daily water goal!",
+    toast_rem_on:"Water reminder enabled 💧", toast_rem_off:"Reminder disabled",
+    toast_added:"🛒 Added to cart: ",
+    toast_order_ok:"✅ Order received! We will contact you to confirm.", toast_lang:"Language switched to English",
+    doc_unavail_auto:"Doctor is currently unavailable; transferring you to automated reply.",
+    footer_rights:"© 2026 DermaSense. All Rights Reserved.",
+    footer_privacy:"🔒 Privacy & Confidentiality Policy: All your personal data, photos, and chats are kept strictly confidential and private, and are never shared or sold to any third party.",
+    meal_labels:{breakfast:"🍳 Breakfast",lunch:"🥗 Lunch",dinner:"🍲 Dinner",snack:"🍏 Snack (Optional)"},
+    skin_types:{oily:"Oily",dry:"Dry",combo:"Combination",sensitive:"Sensitive",normal:"Normal"},
+    week_days:["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"],
+    periods:["Morning","Midday","Afternoon","Evening","Before Sleep"],
+    sched_th_period:"Time of Day", sched_th_routine:"Today's Care Routine", sched_th_done:"Done"
+  },
+  fr: {
+    dir:"ltr", lang:"fr", speechLang:"fr-FR", locale:"fr-FR",
+    auth_sub:"Analyses intelligentes du type de peau et soins de santé",
+    auth_login_tab:"Connexion", auth_signup_tab:"Nouveau compte",
+    lbl_email:"Adresse e-mail", lbl_password:"Mot de passe", lbl_fullname:"Nom complet",
+    ph_username:"Nom d'utilisateur", btn_login:"Connexion", btn_signup:"Créer un compte",
+    nav_home:"🏠 Accueil", nav_scanner:"📸 Analyse du visage", nav_daily:"💧 Eau et routine",
+    nav_doctors:"👨‍⚕️ Contacter un médecin", nav_store:"🛍️ Boutique",
+    nav_history:"📜 Historique", nav_settings:"⚙️ Paramètres", nav_about:"ℹ️ Idée du site",
+    btn_logout:"🚪 Déconnexion", guest:"Invité", cart_label:"Panier",
+    greet_morn:"Bonjour", greet_aft:"Bon après-midi", greet_eve:"Bonsoir", greet_def:"Bienvenue",
+    hero_desc:"Analysez votre type de peau en joignant une photo, obtenez un planning de soins, suivez votre eau et discutez avec l'assistant peau intelligent—le tout au même endroit.",
+    btn_start_scan:"📸 Commencer l'analyse", btn_shop_50:"🛍️ Boutique -50%",
+    st_water_lbl:"Verres d'eau aujourd'hui", st_streak_lbl:"Jours d'eau consécutifs 🔥", st_scans_lbl:"Analyses effectuées", st_cart_lbl:"Articles au panier",
+    qc_scan_t:"Scanner facial", qc_scan_d:"Caméra ou photo + routine hebdomadaire variée et alimentaire.",
+    qc_daily_t:"Suivi de consommation d'eau", qc_daily_d:"Rappels d'eau et suivi quotidien des verres.",
+    qc_doc_t:"Clinique des médecins", qc_doc_d:"Chat écrit ou vocal avec l'assistant intelligent.",
+    qc_store_t:"Boutique", qc_store_d:"Produits de soin reconnus à 50% de réduction.",
+    qc_hist_t:"Historique", qc_hist_d:"Toutes vos analyses, commandes et avis.",
+    qc_set_t:"Paramètres", qc_set_d:"Modifiez le thème et votre profil.",
+    tip_title:"✨ Conseil du jour", tip_prefix:"💡 ", water_home_title:"💧 Suivi de consommation d'eau", cup_word:"verres", day_word:"jours",
+    btn_plus_cup:"+ Verre", btn_minus_cup:"− Verre", home_prod_title:"⭐ Produits recommandés", btn_all_prods:"Tous les produits →",
+    scan_title:"📸 Scanner facial IA", ph_age:"Âge",
+    sens_no:"Peau non sensible", sens_yes:"Peau sensible",
+    con_none:"Problème principal : Aucun", con_acne:"Acné", con_dark:"Pigmentation / Cernes", con_aging:"Ridules",
+    btn_open_cam:"📷 Ouvrir la caméra", btn_upload_img:"Importer une photo", btn_capture:"📸 Capturer la photo", btn_stop_cam:"Arrêter la caméra", btn_run_analysis:"✨ Lancer l'analyse maintenant",
+    scan_img_ready:"Photo prête ✅ Vérifiez votre âge, la sensibilité et le problème principal, puis cliquez sur (Lancer l'analyse maintenant).",
+    scan_need_age:"Veuillez d'abord saisir votre âge (10–90) avant de lancer l'analyse.",
+    scan_need_img:"Veuillez d'abord importer ou capturer une photo du visage.",
+    scan_loading_models:"Chargement du modèle de détection faciale...", scan_ready:"Système prêt ✅ Ouvrez la caméra ou importez une photo.",
+    scan_no_face_model:"Impossible de charger le modèle facial. Analyse sans détection du visage.",
+    scan_no_face_api:"Impossible de charger face-api (vérifiez votre connexion internet).",
+    scan_cam_guide:"Placez votre visage face à la caméra à la lumière naturelle sans maquillage, puis cliquez sur Capturer.",
+    scan_analyzing:"Analyse en cours...", scan_no_face:"Aucun visage clair détecté. Essayez une photo plus nette avec un meilleur éclairage.",
+    scan_done:"Analyse terminée avec succès ✅", scan_api_err:"Impossible de joindre le serveur (/api/predict). Vérifiez qu'il tourne sur le port 5000.",
+    res_title:"📊 Résultat de l'analyse", res_type_lbl:"Type de peau estimé : ",
+    m_oil_lbl:"Brillance / Sébum", m_red_lbl:"Rougeurs / Irritation", m_dry_lbl:"Sécheresse / Irrégularité",
+    res_sol_title:"✅ Solutions suggérées", res_sched_title:"📅 Tableau de votre routine hebdomadaire",
+    sched_note:"Chaque jour a une routine différente selon votre type de peau. Lignes surlignées = étapes actives (exfoliant/rétinol/acides).",
+    diet_title:"🥗 Routine alimentaire (Petit-déjeuner, Déjeuner, Dîner et Collation)",
+    diet_hint:"Parcourez 10 options par repas avec le bouton et choisissez celle qui vous convient (la collation est optionnelle).",
+    btn_next_meal:"🔄 Autre option", btn_choose_meal:"✔ Choisir ce repas", btn_chosen_meal:"✓ Sélectionné", btn_clear_snack:"Retirer la collation",
+    meal_chosen_prefix:"Repas sélectionnés pour aujourd'hui :", meal_not_selected:"Pas encore sélectionné",
+    res_prods_title:"🛍️ Produits adaptés de la boutique", btn_add_short:"➕ Ajouter : ", btn_ask_doc:"💬 Demander au médecin à propos du résultat",
+    scan_disc:"⚠️ Ceci est une estimation initiale basée sur l'analyse d'image et non un diagnostic médical. Consultez un dermatologue si nécessaire.",
+    water_track_title:"💧 Suivi de consommation d'eau", rem_title:"⏰ Rappels", goal_lbl:"Objectif quotidien (verres)", int_lbl:"Me rappeler toutes les",
+    int_30:"30 minutes", int_45:"45 minutes", int_60:"1 heure", int_90:"1 heure 30", int_120:"2 heures",
+    en_rem_lbl:"Activer les rappels (notification + son)", rem_note:"Les rappels fonctionnent tant que la page reste ouverte dans le navigateur.",
+    btn_test_rem:"🔔 Tester le rappel maintenant", btn_drank_now:"💧 J'ai bu un verre", btn_dismiss_rem:"Masquer",
+    rem_alert_msg:"⏰ C'est l'heure de boire de l'eau ! Vous avez bu {cups} sur {goal} {unit} aujourd'hui.",
+    docs_title:"👨‍⚕️ Clinique des médecins", docs_start_title:"Démarrer une discussion avec un médecin",
+    btn_chat:"💬 Discuter", ai_badge:"🤖 Assistant IA", ph_chat:"Écrivez votre question...", btn_send:"Envoyer",
+    chat_emer:"En cas d'urgence (gonflement sévère, gêne respiratoire, infection étendue), consultez immédiatement les urgences.",
+    store_title:"🛍️ Boutique", cat_all:"Tous les produits", cat_cleanser:"Nettoyant", cat_serum:"Sérum",
+    cat_moisturizer:"Hydratant", cat_sunscreen:"Écran solaire", cat_treatment:"Traitement",
+    store_disc:"Les prix sont approximatifs en SAR et peuvent varier selon la boutique.", discount_badge:"-50%", btn_add_cart:"Ajouter au panier",
+    rate_title:"⭐ Noter un produit", choose_prod:"Choisir un produit", op_exc:"Excellent", op_good:"Bon", op_avg:"Moyen", op_bad:"Mauvais",
+    ph_notes:"Vos remarques", btn_rate:"Envoyer l'avis",
+    hist_title:"📜 Historique", hist_empty:"Aucun historique pour le moment.", btn_clear_hist:"Effacer l'historique",
+    set_title:"⚙️ Paramètres", ph_name:"Nom", ph_email:"Adresse e-mail", btn_save:"Enregistrer", theme_title:"🎨 Thème",
+    about_title:"ℹ️ À propos",
+    about_desc:"DermaSense aide à estimer le type de peau, propose des routines de soin, des produits adaptés et une routine alimentaire, suit la consommation d'eau et permet de discuter avec un assistant peau.",
+    cart_modal_title:"🛒 Panier", cart_empty:"Le panier est vide.", total_lbl:"Total :", btn_checkout:"Passer la commande",
+    checkout_modal_title:"💳 Finaliser la commande", ph_fullname:"Nom complet", ph_phone:"Numéro de mobile (05xxxxxxxx)",
+    ph_city:"Ville", ph_address:"Adresse détaillée", pay_online_t:"Paiement en ligne", pay_online_m:"Mada / Carte / Apple Pay",
+    online_unavail:"Indisponible pour le moment (nécessite une passerelle de paiement).", pay_cod:"Paiement à la livraison",
+    due_lbl:"Montant dû :", btn_confirm_order:"Confirmer la commande", btn_back_cart:"Retour au panier",
+    toast_saved:"Paramètres enregistrés ✅", toast_water_goal:"🎉 Objectif d'eau quotidien atteint !",
+    toast_rem_on:"Rappel d'eau activé 💧", toast_rem_off:"Rappel désactivé",
+    toast_added:"🛒 Ajouté au panier : ",
+    toast_order_ok:"✅ Commande reçue ! Nous vous contacterons pour confirmation.", toast_lang:"Langue changée en français",
+    doc_unavail_auto:"Le médecin n'est pas disponible actuellement ; transfert vers la réponse automatique.",
+    footer_rights:"© 2026 DermaSense. Tous droits réservés.",
+    footer_privacy:"🔒 Politique de confidentialité : Toutes vos données personnelles, photos et discussions sont strictement confidentielles et privées, et ne sont jamais partagées ni vendues à des tiers.",
+    meal_labels:{breakfast:"🍳 Petit-déjeuner",lunch:"🥗 Déjeuner",dinner:"🍲 Dîner",snack:"🍏 Collation (Optionnel)"},
+    skin_types:{oily:"Grasse",dry:"Sèche",combo:"Mixte",sensitive:"Sensible",normal:"Normale"},
+    week_days:["Samedi","Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi"],
+    periods:["Matin","Midi","Après-midi","Soir","Avant le coucher"],
+    sched_th_period:"Moment de la journée", sched_th_routine:"Routine du jour", sched_th_done:"Fait"
+  }
+};
 
-    print(f"Searching SVM settings ({len(svm_grid)})...", flush=True)
-    svm_cv_scores = {}
-    for i, params in enumerate(svm_grid, 1):
-        svm_cv_scores[params] = float(
-            cross_val_score(_make_svm(*params), X_trainval, y_trainval, cv=cv).mean() * 100
-        )
-        if i % 20 == 0:
-            print(f"  SVM {i}/{len(svm_grid)}", flush=True)
-
-    best_knn_params = max(
-        knn_cv_scores,
-        key=lambda prm: (knn_cv_scores[prm], prm[2] == "distance", -abs(prm[1] - 7)),
-    )
-    best_svm_params = max(
-        svm_cv_scores,
-        key=lambda prm: (svm_cv_scores[prm], prm[2] == "linear", -abs(prm[1] - 0.5)),
-    )
-
-    knn_model = _make_knn(*best_knn_params).fit(X_train, y_train)
-    svm_model = _make_svm(*best_svm_params).fit(X_train, y_train)
-
-    selected_svm_features = [
-        str(col)
-        for col in np.array(FEATURE_COLS)[svm_model.named_steps["selectkbest"].get_support()]
-    ]
-
-    test_acc = {
-        "KNN": round(float(accuracy_score(y_test, knn_model.predict(X_test)) * 100), 2),
-        "SVM": round(float(accuracy_score(y_test, svm_model.predict(X_test)) * 100), 2),
+/* ================= روتين مختلف لكل يوم من أيام الأسبوع حسب نوع البشرة ================= */
+const WEEKLY_BY_SKIN = {
+  oily: [
+    {
+      am:{ar:"غسول رغوي منظف ← نياسيناميد ← مرطب جل خفيف ← واقي شمس",en:"Foaming cleanser ← Niacinamide ← Light gel moisturizer ← Sunscreen",fr:"Nettoyant moussant ← Niacinamide ← Gel hydratant léger ← Écran solaire"},
+      mid:{ar:"كوب ماء بارد + مسح اللمعان بمنديل ورقي دون فرك",en:"Glass of water + blot shine gently with tissue without rubbing",fr:"Verre d'eau + tamponner délicatement l'excès de sébum sans frotter"},
+      aft:{ar:"كوب ماء + تجنب لمس منطقة الجبهة والأنف",en:"Glass of water + avoid touching T-zone (forehead & nose)",fr:"Verre d'eau + éviter de toucher la zone T (front et nez)"},
+      pm:{ar:"تنظيف مزدوج لطيف ← مقشر BHA 2% (بحذر) ← مرطب جل",en:"Gentle cleanse ← 2% BHA exfoliant (carefully) ← Gel moisturizer",fr:"Nettoyage doux ← Exfoliant BHA 2% (avec précaution) ← Gel hydratant",special:true},
+      sleep:{ar:"نوم 7–8 ساعات + رشفة ماء قبل النوم",en:"7–8h sleep + sip of water before bed",fr:"7–8h de sommeil + une gorgée d'eau avant de dormir"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب خفيف ← مرطب جل ← واقي شمس",en:"Gentle cleanser ← Light hydrating serum ← Gel moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant léger ← Gel hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوبين ماء + تجديد واقي الشمس إذا كنتِ بالخارج",en:"Drink 2 cups of water + reapply sunscreen if outdoors",fr:"Boire 2 verres d'eau + renouveler l'écran solaire si en extérieur"},
+      aft:{ar:"شرب ماء + الحفاظ على برودة الغرفة لتقليل إفراز الدهون",en:"Drink water + keep room cool to minimize excess sebum",fr:"Boire de l'eau + garder une température fraîche pour limiter le sébum"},
+      pm:{ar:"تنظيف رغوي ← نياسيناميد ← مرطب جل مهدئ",en:"Foaming cleanse ← Niacinamide ← Soothing gel moisturizer",fr:"Nettoyage moussant ← Niacinamide ← Gel hydratant apaisant",special:false},
+      sleep:{ar:"تغيير غطاء الوسادة إذا مر أسبوع + نوم هادئ",en:"Fresh pillowcase if due + restful sleep",fr:"Taie d'oreiller propre si nécessaire + sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول جل منعش ← نياسيناميد ← مرطب خالي من الزيوت ← واقي شمس",en:"Fresh gel cleanser ← Niacinamide ← Oil-free moisturizer ← Sunscreen",fr:"Nettoyant gel frais ← Niacinamide ← Hydratant sans huile ← Écran solaire"},
+      mid:{ar:"كوب ماء + تجنب الأطعمة المقلية والمالحة وقت الغداء",en:"Glass of water + skip heavy fried/salty lunch items",fr:"Verre d'eau + éviter les plats trop gras ou salés au déjeuner"},
+      aft:{ar:"شرب ماء + فحص المسام دون عصر أي شوائب",en:"Drink water + check pores without squeezing blemishes",fr:"Boire de l'eau + ne jamais percer les imperfections"},
+      pm:{ar:"تنظيف لطيف ← ريتينول بتركيز خفيف (مساءً) ← مرطب مرطّب",en:"Gentle cleanse ← Low-strength retinol (night) ← Hydrating moisturizer",fr:"Nettoyage doux ← Rétinol doux (le soir) ← Crème hydratante",special:true},
+      sleep:{ar:"نوم مبكر ومنتظم لراحة البشرة",en:"Early consistent sleep for skin recovery",fr:"Sommeil régulier et précoce pour la récupération cutanée"}
+    },
+    {
+      am:{ar:"غسول رغوي لطيف ← مرطب جل ← واقي شمس SPF 50",en:"Gentle foaming cleanser ← Gel moisturizer ← SPF 50 sunscreen",fr:"Nettoyant moussant doux ← Gel hydratant ← Écran solaire SPF 50"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند التعرض للشمس",en:"Drink water + reapply sunscreen if exposed to sun",fr:"Boire de l'eau + renouveler l'écran solaire si exposée"},
+      aft:{ar:"شرب كوب ماء + راحة قصيرة للعينين والوجه",en:"Drink a cup of water + short screen break",fr:"Boire un verre d'eau + pause écran"},
+      pm:{ar:"تنظيف ← سيروم هيالورونيك/نياسيناميد ← مرطب خفيف",en:"Cleanse ← Hyaluronic/Niacinamide serum ← Light moisturizer",fr:"Nettoyage ← Sérum hyaluronique/niacinamide ← Hydratant léger",special:false},
+      sleep:{ar:"نوم مريح وهادئ",en:"Comfortable restful sleep",fr:"Sommeil paisible et réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← نياسيناميد ← مرطب جل ← واقي شمس",en:"Gentle cleanser ← Niacinamide ← Gel moisturizer ← Sunscreen",fr:"Nettoyant doux ← Niacinamide ← Gel hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + تجنب لمس الوجه أثناء العمل أو الدراسة",en:"Drink water + keep hands away from face while working/studying",fr:"Boire de l'eau + éviter de toucher le visage au travail ou aux études"},
+      pm:{ar:"تنظيف ← مقشر BHA لطيف ← مرطب جل مرطّب",en:"Cleanse ← Gentle BHA exfoliant ← Hydrating gel moisturizer",fr:"Nettoyage ← Exfoliant BHA doux ← Gel hydratant",special:true},
+      sleep:{ar:"نوم كافٍ + رشفة ماء",en:"Adequate sleep + sip of water",fr:"Sommeil suffisant + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول رغوي خفيف ← مرطب جل ← واقي شمس",en:"Light foaming cleanser ← Gel moisturizer ← Sunscreen",fr:"Nettoyant moussant léger ← Gel hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + الحفاظ على ترطيب الجسم",en:"Drink water + stay well hydrated",fr:"Boire de l'eau + maintenir une bonne hydratation"},
+      aft:{ar:"شرب ماء + تنظيف فرش المكياج أو أدوات العناية إن وُجدت",en:"Drink water + clean makeup brushes/tools if used",fr:"Boire de l'eau + nettoyer les pinceaux ou accessoires si utilisés"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب جل",en:"Gentle cleanse ← Hydrating serum ← Gel moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Gel hydratant",special:false},
+      sleep:{ar:"استرخاء ونوم هادئ",en:"Relax and get restful sleep",fr:"Détente et sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← نياسيناميد ← مرطب جل ← واقي شمس",en:"Gentle cleanser ← Niacinamide ← Gel moisturizer ← Sunscreen",fr:"Nettoyant doux ← Niacinamide ← Gel hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen when going out",fr:"Boire de l'eau + renouveler l'écran solaire avant de sortir"},
+      aft:{ar:"شرب ماء + جلسة راحة وهدوء للبشرة",en:"Drink water + calm skin relaxation time",fr:"Boire de l'eau + moment de détente pour la peau"},
+      pm:{ar:"تنظيف لطيف ← ترطيب مريح دون إجهاد البشرة",en:"Gentle cleanse ← Soothing hydration without over-treating",fr:"Nettoyage doux ← Hydratation apaisante sans surcharge",special:false},
+      sleep:{ar:"نوم عميق واستعداد لأسبوع جديد",en:"Deep sleep to start a fresh week",fr:"Sommeil profond pour bien démarrer la semaine"}
     }
-
-    return {
-        "feature_cols": FEATURE_COLS,
-        "selected_svm_features": selected_svm_features,
-        "knn_model": knn_model,
-        "svm_model": svm_model,
-        "best_k": best_knn_params[1],
-        "best_knn": {
-            "top_features": best_knn_params[0],
-            "n_neighbors": best_knn_params[1],
-            "weights": best_knn_params[2],
-            "p": best_knn_params[3],
-        },
-        "best_svm": {
-            "top_features": best_svm_params[0],
-            "C": best_svm_params[1],
-            "kernel": best_svm_params[2],
-            "gamma": best_svm_params[3],
-        },
-        "cv_accuracy": {
-            "KNN": round(knn_cv_scores[best_knn_params], 2),
-            "SVM": round(svm_cv_scores[best_svm_params], 2),
-        },
-        "test_accuracy": test_acc,
-        "medians": medians.to_dict(),
+  ],
+  dry: [
+    {
+      am:{ar:"غسول كريمي مرطّب ← سيروم هيالورونيك على بشرة رطبة ← مرطب غني ← واقي شمس",en:"Creamy cleanser ← Hyaluronic serum on damp skin ← Rich moisturizer ← Sunscreen",fr:"Nettoyant crème ← Sérum hyaluronique sur peau humide ← Crème riche ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + ترطيب الشفاه واليدين",en:"Drink water + moisturize lips and hands",fr:"Boire de l'eau + hydrater les lèvres et les mains"},
+      aft:{ar:"شرب ماء + تجنب الهواء الساخن المباشر على الوجه",en:"Drink water + avoid hot air blowing directly on face",fr:"Boire de l'eau + éviter l'air chaud direct sur le visage"},
+      pm:{ar:"تنظيف لطيف بماء فاتر ← سيروم ترطيب ← مرطب غني بالسيراميد",en:"Lukewarm gentle cleanse ← Hydrating serum ← Ceramide rich moisturizer",fr:"Nettoyage tiède doux ← Sérum hydratant ← Crème riche aux céramides",special:false},
+      sleep:{ar:"نوم هادئ + كوب ماء بجانبك",en:"Restful sleep + water nearby",fr:"Sommeil réparateur + verre d'eau à portée"}
+    },
+    {
+      am:{ar:"شطف بماء فاتر أو غسول كريمي ← هيالورونيك ← مرطب مغذٍ ← واقي شمس",en:"Lukewarm rinse or cream cleanser ← Hyaluronic ← Nourishing cream ← Sunscreen",fr:"Rinçage tiède ou nettoyant crème ← Hyaluronique ← Crème nourrissante ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس إذا كنتِ في الشمس",en:"Drink water + reapply sunscreen if in the sun",fr:"Boire de l'eau + renouveler l'écran solaire si exposé au soleil"},
+      aft:{ar:"شرب ماء + إضافة طبقة مرطب خفيفة إذا شعرتِ بشدّ",en:"Drink water + add a light layer of moisturizer if feeling tight",fr:"Boire de l'eau + ajouter une fine couche d'hydratant si tiraillements"},
+      pm:{ar:"تنظيف كريمي ← سيروم ترطيب ← طبقة مرطب غنية",en:"Cream cleanse ← Hydrating serum ← Rich moisturizer layer",fr:"Nettoyage crème ← Sérum hydratant ← Couche de crème riche",special:false},
+      sleep:{ar:"نوم مريح 7–8 ساعات",en:"Comfortable 7–8h sleep",fr:"Sommeil confortable de 7–8h"}
+    },
+    {
+      am:{ar:"غسول كريمي لطيف ← سيروم ترطيب ← مرطب غني ← واقي شمس مرطّب",en:"Gentle cream cleanser ← Hydrating serum ← Rich cream ← Hydrating sunscreen",fr:"Nettoyant crème doux ← Sérum hydratant ← Crème riche ← Solaire hydratant"},
+      mid:{ar:"شرب ماء + تجنب الإكثار من الكافيين دون ماء",en:"Drink water + balance caffeine with extra water",fr:"Boire de l'eau + compenser la caféine par de l'eau"},
+      aft:{ar:"شرب ماء + الحفاظ على ترطيب الجو الداخلي إن أمكن",en:"Drink water + keep indoor air comfortable if possible",fr:"Boire de l'eau + garder un air intérieur agréable si possible"},
+      pm:{ar:"تنظيف لطيف ← ريتينول خفيف جداً (مساءً) ← مرطب غني بالسيراميد",en:"Gentle cleanse ← Very mild retinol (night) ← Ceramide rich cream",fr:"Nettoyage doux ← Rétinol très doux (le soir) ← Crème riche aux céramides",special:true},
+      sleep:{ar:"نوم هادئ ومريح",en:"Calm restful sleep",fr:"Sommeil calme et réparateur"}
+    },
+    {
+      am:{ar:"غسول كريمي ← سيروم هيالورونيك ← مرطب ← واقي شمس",en:"Cream cleanser ← Hyaluronic serum ← Moisturizer ← Sunscreen",fr:"Nettoyant crème ← Sérum hyaluronique ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس عند الحاجة",en:"Drink water + reapply sunscreen as needed",fr:"Boire de l'eau + renouveler l'écran solaire si nécessaire"},
+      aft:{ar:"شرب ماء + تجنب فرك القشور الجافة بقوة",en:"Drink water + never scrub dry flakes harshly",fr:"Boire de l'eau + ne jamais frotter les zones sèches"},
+      pm:{ar:"تنظيف لطيف ← سيروم مرطّب ← مرطب غني",en:"Gentle cleanse ← Hydrating serum ← Rich moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Crème riche",special:false},
+      sleep:{ar:"نوم هادئ + رشفة ماء",en:"Restful sleep + sip of water",fr:"Sommeil réparateur + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول كريمي لطيف ← مرطب غني ← واقي شمس SPF 50",en:"Gentle cream cleanser ← Rich moisturizer ← SPF 50 sunscreen",fr:"Nettoyant crème doux ← Crème riche ← Écran solaire SPF 50"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس",en:"Drink water + reapply sunscreen",fr:"Boire de l'eau + renouveler l'écran solaire"},
+      aft:{ar:"شرب ماء + ترطيب إضافي للمناطق الجافة",en:"Drink water + extra moisture on dry patches",fr:"Boire de l'eau + hydratation ciblée sur les zones sèches"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب غني بالسيراميد",en:"Gentle cleanse ← Hydrating serum ← Ceramide moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Crème aux céramides",special:false},
+      sleep:{ar:"نوم مريح 7–8 ساعات",en:"Comfortable 7–8h sleep",fr:"Sommeil confortable de 7–8h"}
+    },
+    {
+      am:{ar:"غسول كريمي ← هيالورونيك ← مرطب ← واقي شمس",en:"Cream cleanser ← Hyaluronic ← Moisturizer ← Sunscreen",fr:"Nettoyant crème ← Hyaluronique ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + الاهتمام بالوجبات الغنية بالدهون الصحية",en:"Drink water + include healthy fats in meals",fr:"Boire de l'eau + intégrer de bons lipides aux repas"},
+      aft:{ar:"شرب ماء + راحة للبشرة",en:"Drink water + skin rest",fr:"Boire de l'eau + pause pour la peau"},
+      pm:{ar:"تنظيف لطيف ← مرطب غني مغذٍ",en:"Gentle cleanse ← Nourishing rich moisturizer",fr:"Nettoyage doux ← Crème nourrissante riche",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول كريمي لطيف ← سيروم ترطيب ← مرطب غني ← واقي شمس",en:"Gentle cream cleanser ← Hydrating serum ← Rich cream ← Sunscreen",fr:"Nettoyant crème doux ← Sérum hydratant ← Crème riche ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen when outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
+      aft:{ar:"شرب ماء + يوم ترطيب ولطف كامل مع البشرة",en:"Drink water + full gentle hydration day",fr:"Boire de l'eau + journée douce et hydratante"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب غني",en:"Gentle cleanse ← Hydrating serum ← Rich moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Crème riche",special:false},
+      sleep:{ar:"نوم عميق ومريح",en:"Deep comfortable sleep",fr:"Sommeil profond et réparateur"}
     }
-
-
-BUNDLE = load_and_train_models()
-
-
-def predict_skin_type(features_dict: dict, model_name: str = "SVM") -> dict:
-    base_input = {}
-    for col in BASE_COLS:
-        val = features_dict.get(col, BUNDLE["medians"].get(col, 0.0))
-        try:
-            num_val = float(val)
-        except (TypeError, ValueError):
-            num_val = float(BUNDLE["medians"].get(col, 0.0))
-        base_input[col] = num_val
-
-    row_df = _add_features(pd.DataFrame([base_input]))
-    row_df = row_df.fillna(BUNDLE["medians"])
-
-    chosen = model_name.upper()
-    if chosen == "KNN":
-        pred = BUNDLE["knn_model"].predict(row_df)[0]
-    else:
-        chosen = "SVM"
-        pred = BUNDLE["svm_model"].predict(row_df)[0]
-
-    return {
-        "model_used": chosen,
-        "predicted_skin_type": str(pred),
-        "inputs": row_df.iloc[0].to_dict(),
+  ],
+  combo: [
+    {
+      am:{ar:"غسول لطيف متوازن ← نياسيناميد لمنطقة T ← مرطب متوازن ← واقي شمس",en:"Balanced gentle cleanser ← Niacinamide on T-zone ← Balanced moisturizer ← Sunscreen",fr:"Nettoyant doux équilibré ← Niacinamide sur zone T ← Hydratant équilibré ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + مرطب خفيف على الجبهة والأنف فقط إذا لزم",en:"Drink water + light gel on T-zone only if needed",fr:"Boire de l'eau + gel léger sur la zone T uniquement si besoin"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب متوازن",en:"Gentle cleanse ← Hydrating serum ← Balanced moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant équilibré",special:false},
+      sleep:{ar:"نوم 7–8 ساعات + رشفة ماء",en:"7–8h sleep + sip of water",fr:"7–8h de sommeil + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم هيالورونيك ← مرطب خفيف ← واقي شمس",en:"Gentle cleanser ← Hyaluronic serum ← Light moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hyaluronique ← Hydratant léger ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس إذا كنتِ معرضة للشمس",en:"Drink water + reapply sunscreen if sun-exposed",fr:"Boire de l'eau + renouveler l'écran solaire si exposée"},
+      aft:{ar:"شرب ماء + تركيز الترطيب الإضافي على الخدين إن جفّا",en:"Drink water + extra moisture on cheeks if dry",fr:"Boire de l'eau + hydratation ciblée sur les joues si sèches"},
+      pm:{ar:"تنظيف لطيف ← مقشر BHA على منطقة T فقط ← مرطب",en:"Gentle cleanse ← BHA exfoliant on T-zone only ← Moisturizer",fr:"Nettoyage doux ← Exfoliant BHA sur zone T uniquement ← Hydratant",special:true},
+      sleep:{ar:"نوم هادئ ومريح",en:"Calm restful sleep",fr:"Sommeil calme et réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← نياسيناميد ← مرطب ← واقي شمس",en:"Gentle cleanser ← Niacinamide ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Niacinamide ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجنب لمس الوجه",en:"Drink water + avoid touching face",fr:"Boire de l'eau + éviter de toucher le visage"},
+      aft:{ar:"شرب ماء + الحفاظ على توازن الترطيب",en:"Drink water + maintain hydration balance",fr:"Boire de l'eau + maintenir l'équilibre d'hydratation"},
+      pm:{ar:"تنظيف لطيف ← سيروم مرطّب ← مرطب متوازن",en:"Gentle cleanse ← Hydrating serum ← Balanced moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant équilibré",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس SPF 50",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← SPF 50 sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire SPF 50"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس",en:"Drink water + reapply sunscreen",fr:"Boire de l'eau + renouveler l'écran solaire"},
+      aft:{ar:"شرب ماء + راحة قصيرة",en:"Drink water + short break",fr:"Boire de l'eau + petite pause"},
+      pm:{ar:"تنظيف لطيف ← ريتينول خفيف (مساءً) ← مرطب مرطّب",en:"Gentle cleanse ← Mild retinol (night) ← Hydrating moisturizer",fr:"Nettoyage doux ← Rétinol doux (le soir) ← Crème hydratante",special:true},
+      sleep:{ar:"نوم مريح 7–8 ساعات",en:"Comfortable 7–8h sleep",fr:"Sommeil confortable de 7–8h"}
+    },
+    {
+      am:{ar:"غسول لطيف ← نياسيناميد ← مرطب ← واقي شمس",en:"Gentle cleanser ← Niacinamide ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Niacinamide ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + ترطيب خفيف",en:"Drink water + light hydration",fr:"Boire de l'eau + hydratation légère"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب",en:"Gentle cleanse ← Hydrating serum ← Moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant",special:false},
+      sleep:{ar:"نوم هادئ + رشفة ماء",en:"Restful sleep + sip of water",fr:"Sommeil réparateur + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب ← واقي شمس",en:"Gentle cleanser ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + الاهتمام بالترطيب الداخلي",en:"Drink water + focus on internal hydration",fr:"Boire de l'eau + miser sur l'hydratation interne"},
+      aft:{ar:"شرب ماء + راحة البشرة",en:"Drink water + rest skin",fr:"Boire de l'eau + repos de la peau"},
+      pm:{ar:"تنظيف لطيف ← سيروم مرطّب ← مرطب متوازن",en:"Gentle cleanse ← Hydrating serum ← Balanced moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant équilibré",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
+      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable skin day",fr:"Boire de l'eau + journée douce pour la peau"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ",en:"Gentle cleanse ← Soothing moisturizer",fr:"Nettoyage doux ← Hydratant apaisant",special:false},
+      sleep:{ar:"نوم عميق",en:"Deep sleep",fr:"Sommeil profond"}
     }
-
-
-if __name__ == "__main__":
-    SHOW_PLOTS = True
-    if not SHOW_PLOTS:
-        matplotlib.use("Agg")
-
-    OUT_DIR = "outputs"
-    os.makedirs(OUT_DIR, exist_ok=True)
-
-    X, y, medians, missing_before = load_dataset()
-    class_names = sorted(y.unique())
-
-    X_trainval, X_test, y_trainval, y_test = train_test_split(
-        X, y, test_size=0.15, random_state=RANDOM_STATE, stratify=y
-    )
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_trainval,
-        y_trainval,
-        test_size=15 / 85,
-        random_state=RANDOM_STATE,
-        stratify=y_trainval,
-    )
-
-    knn_cfg = (
-        BUNDLE["best_knn"]["top_features"],
-        BUNDLE["best_knn"]["n_neighbors"],
-        BUNDLE["best_knn"]["weights"],
-        BUNDLE["best_knn"]["p"],
-    )
-    svm_cfg = (
-        BUNDLE["best_svm"]["top_features"],
-        BUNDLE["best_svm"]["C"],
-        BUNDLE["best_svm"]["kernel"],
-        BUNDLE["best_svm"]["gamma"],
-    )
-
-    knn_val_acc = accuracy_score(y_val, BUNDLE["knn_model"].predict(X_val)) * 100
-    svm_val_acc = accuracy_score(y_val, BUNDLE["svm_model"].predict(X_val)) * 100
-
-    print("=" * 60)
-    print(
-        f" Total samples: {len(X)} | Total features: {len(FEATURE_COLS)} "
-        f"| Missing values before imputation: {missing_before}"
-    )
-    print(" Class distribution:", y.value_counts().to_dict())
-    print("=" * 60)
-    print(f"Train: {len(X_train)} | Validation: {len(X_val)} | Test: {len(X_test)}")
-    print("=" * 60)
-    print(
-        f"-> Selected KNN: top_features={knn_cfg[0]}, k={knn_cfg[1]}, "
-        f"weights={knn_cfg[2]}, p={knn_cfg[3]}"
-    )
-    print(
-        f"-> Selected SVM: top_features={svm_cfg[0]}, C={svm_cfg[1]}, "
-        f"kernel={svm_cfg[2]}, gamma={svm_cfg[3]}"
-    )
-    print("-> Top informative features kept for SVM:", BUNDLE["selected_svm_features"])
-    print("=" * 60)
-
-    results = {}
-    for name, model in (("KNN", BUNDLE["knn_model"]), ("SVM", BUNDLE["svm_model"])):
-        preds = model.predict(X_test)
-        acc = accuracy_score(y_test, preds) * 100
-        results[name] = {"preds": preds, "acc": acc}
-        print(f"\n[{name}] Test Accuracy: {acc:.2f}%")
-        print("Confusion Matrix (rows=true, cols=predicted):")
-        print(confusion_matrix(y_test, preds, labels=class_names))
-        print(classification_report(y_test, preds, labels=class_names, zero_division=0))
-        print("=" * 60)
-
-    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=RANDOM_STATE)
-    cv_knn = cross_val_score(_make_knn(*knn_cfg), X_trainval, y_trainval, cv=cv)
-    cv_svm = cross_val_score(_make_svm(*svm_cfg), X_trainval, y_trainval, cv=cv)
-    print("Repeated 5-Fold CV on train+val (mean +/- std):")
-    print(f"  KNN: {cv_knn.mean() * 100:.2f}% +/- {cv_knn.std() * 100:.2f}")
-    print(f"  SVM: {cv_svm.mean() * 100:.2f}% +/- {cv_svm.std() * 100:.2f}")
-    print("=" * 60)
-
-    N_REPEATS = 10
-    fractions = [0.05, 0.1, 0.3, 0.5, 1.0]
-    lc = {"KNN": [], "SVM": []}
-    n_classes = len(np.unique(y_train))
-    print(f"Learning curve (mean test accuracy %, {N_REPEATS} random subsets):")
-    for frac in fractions:
-        accs_k, accs_s = [], []
-        reps = 1 if frac == 1.0 else N_REPEATS
-        for r in range(reps):
-            if frac < 1.0:
-                n_sub = max(n_classes, int(np.floor(len(X_train) * frac)))
-                Xs, _, ys, _ = train_test_split(
-                    X_train,
-                    y_train,
-                    train_size=n_sub,
-                    random_state=RANDOM_STATE + r,
-                    stratify=y_train,
-                )
-            else:
-                Xs, ys = X_train, y_train
-            k_eff = max(1, min(knn_cfg[1], len(Xs)))
-            accs_k.append(
-                accuracy_score(
-                    y_test,
-                    _make_knn(knn_cfg[0], k_eff, knn_cfg[2], knn_cfg[3]).fit(Xs, ys).predict(X_test),
-                )
-                * 100
-            )
-            accs_s.append(
-                accuracy_score(y_test, _make_svm(*svm_cfg).fit(Xs, ys).predict(X_test)) * 100
-            )
-        lc["KNN"].append(np.mean(accs_k))
-        lc["SVM"].append(np.mean(accs_s))
-        n = max(n_classes, int(np.floor(len(X_train) * frac))) if frac < 1.0 else len(X_train)
-        print(f"  {int(frac * 100):>3}% ({n} samples) -> KNN {lc['KNN'][-1]:.2f} | SVM {lc['SVM'][-1]:.2f}")
-
-    noise_levels = [0.0, 0.25, 0.5, 1.0, 1.5]
-    nz = {"KNN": [], "SVM": []}
-    feat_std = X_train.std().values
-    print(f"Noise robustness (mean test accuracy %, {N_REPEATS} noise draws):")
-    for lvl in noise_levels:
-        accs_k, accs_s = [], []
-        reps = 1 if lvl == 0.0 else N_REPEATS
-        for r in range(reps):
-            rng = np.random.RandomState(RANDOM_STATE + r)
-            noise = rng.normal(0, 1, X_test.shape) * feat_std * lvl
-            X_noisy = pd.DataFrame(X_test.values + noise, columns=FEATURE_COLS)
-            accs_k.append(accuracy_score(y_test, BUNDLE["knn_model"].predict(X_noisy)) * 100)
-            accs_s.append(accuracy_score(y_test, BUNDLE["svm_model"].predict(X_noisy)) * 100)
-        nz["KNN"].append(np.mean(accs_k))
-        nz["SVM"].append(np.mean(accs_s))
-        print(f"  noise x{lvl:<4} -> KNN {nz['KNN'][-1]:.2f} | SVM {nz['SVM'][-1]:.2f}")
-    print("=" * 60)
-    print(" Pipeline Execution Completed Successfully.")
-
-    # مقارنة نماذج إضافية (قبل الرسومات حتى تظهر النتائج بدون انتظار النوافذ)
-    print("=" * 60)
-    print("Extra models (Repeated CV on train+val):")
-    dry_recall = make_scorer(recall_score, labels=["dry"], average="macro")
-    candidates = {
-        "SVM (current)": _make_svm(*svm_cfg),
-        "KNN (current)": _make_knn(*knn_cfg),
-        "LogReg C=0.1": make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=2000)),
-        "LogReg C=1": make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000)),
-        "RandomForest": RandomForestClassifier(n_estimators=300, random_state=RANDOM_STATE),
+  ],
+  sensitive: [
+    {
+      am:{ar:"غسول لطيف جداً بدون عطور ← مرطب مهدئ ← واقي شمس",en:"Fragrance-free gentle cleanser ← Soothing moisturizer ← Sunscreen",fr:"Nettoyant doux sans parfum ← Hydratant apaisant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجنب الحرارة والتهيج",en:"Drink water + avoid heat and irritation",fr:"Boire de l'eau + éviter la chaleur et l'irritation"},
+      aft:{ar:"شرب ماء + عدم لمس البشرة",en:"Drink water + don't touch skin",fr:"Boire de l'eau + ne pas toucher la peau"},
+      pm:{ar:"تنظيف لطيف بماء فاتر ← مرطب مهدئ مرمم",en:"Lukewarm gentle cleanse ← Soothing repair moisturizer",fr:"Nettoyage tiède doux ← Crème apaisante réparatrice",special:false},
+      sleep:{ar:"نوم 7–8 ساعات + رشفة ماء",en:"7–8h sleep + sip of water",fr:"7–8h de sommeil + gorgée d'eau"}
+    },
+    {
+      am:{ar:"شطف بماء فاتر أو غسول لطيف ← مرطب مهدئ ← واقي شمس",en:"Lukewarm rinse or gentle cleanser ← Soothing cream ← Sunscreen",fr:"Rinçage tiède ou nettoyant doux ← Crème apaisante ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الحاجة",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + تهدئة البشرة دون منتجات إضافية",en:"Drink water + keep skin calm with minimal steps",fr:"Boire de l'eau + garder une routine apaisante simple"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ بالبانثينول/السيراميد",en:"Gentle cleanse ← Panthenol/Ceramide soothing moisturizer",fr:"Nettoyage doux ← Hydratant apaisant panthénol/céramides",special:false},
+      sleep:{ar:"نوم هادئ ومريح",en:"Calm restful sleep",fr:"Sommeil calme et réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب مهدئ ← واقي شمس SPF 50",en:"Gentle cleanser ← Soothing moisturizer ← SPF 50 sunscreen",fr:"Nettoyant doux ← Hydratant apaisant ← Écran solaire SPF 50"},
+      mid:{ar:"شرب كوب ماء + تجنب الروائح القوية أو الفرك",en:"Drink water + avoid strong scents or friction",fr:"Boire de l'eau + éviter parfums forts ou frottements"},
+      aft:{ar:"شرب ماء + الحفاظ على برودة وراحة البشرة",en:"Drink water + keep skin cool and comfortable",fr:"Boire de l'eau + garder la peau fraîche et apaisée"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ",en:"Gentle cleanse ← Soothing moisturizer",fr:"Nettoyage doux ← Hydratant apaisant",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب بسيط ← مرطب مهدئ ← واقي شمس",en:"Gentle cleanser ← Simple hydrating serum ← Soothing cream ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant simple ← Crème apaisante ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + تجنب تجربة منتجات جديدة وسط الأسبوع",en:"Drink water + avoid testing new products mid-week",fr:"Boire de l'eau + éviter de tester de nouveaux produits en semaine"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ مرمم",en:"Gentle cleanse ← Soothing repair moisturizer",fr:"Nettoyage doux ← Crème apaisante réparatrice",special:false},
+      sleep:{ar:"نوم مريح 7–8 ساعات",en:"Comfortable 7–8h sleep",fr:"Sommeil confortable de 7–8h"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب مهدئ ← واقي شمس",en:"Gentle cleanser ← Soothing moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant apaisant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + ترطيب الجسم",en:"Drink water + hydrate body",fr:"Boire de l'eau + hydrater l'organisme"},
+      aft:{ar:"شرب ماء + راحة قصيرة",en:"Drink water + short rest",fr:"Boire de l'eau + courte pause"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ",en:"Gentle cleanse ← Soothing moisturizer",fr:"Nettoyage doux ← Hydratant apaisant",special:false},
+      sleep:{ar:"نوم هادئ + رشفة ماء",en:"Restful sleep + sip of water",fr:"Sommeil réparateur + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب مهدئ ← واقي شمس",en:"Gentle cleanser ← Soothing moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant apaisant ← Écran solaire"},
+      mid:{ar:"شرب ماء + الحفاظ على روتين بسيط",en:"Drink water + keep routine simple",fr:"Boire de l'eau + garder une routine simple"},
+      aft:{ar:"شرب ماء + راحة البشرة",en:"Drink water + rest skin",fr:"Boire de l'eau + repos de la peau"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ مرمم",en:"Gentle cleanse ← Soothing repair moisturizer",fr:"Nettoyage doux ← Crème apaisante réparatrice",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب مهدئ ← واقي شمس",en:"Gentle cleanser ← Soothing moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant apaisant ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
+      aft:{ar:"شرب ماء + يوم هادئ ومريح للبشرة",en:"Drink water + calm comfortable day for skin",fr:"Boire de l'eau + journée calme pour la peau"},
+      pm:{ar:"تنظيف لطيف ← مرطب مهدئ",en:"Gentle cleanse ← Soothing moisturizer",fr:"Nettoyage doux ← Hydratant apaisant",special:false},
+      sleep:{ar:"نوم عميق",en:"Deep sleep",fr:"Sommeil profond"}
     }
-    for nm, mdl in candidates.items():
-        r = cross_validate(
-            mdl, X_trainval, y_trainval, cv=cv,
-            scoring={"acc": "accuracy", "dry": dry_recall},
-        )
-        print(f"  {nm:<16} acc {r['test_acc'].mean() * 100:5.2f}% | dry recall {r['test_dry'].mean() * 100:5.2f}%")
-    print("=" * 60)
+  ],
+  normal: [
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب أو فيتامين سي ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating or Vitamin C serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ou vitamine C ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + تجنب لمس الوجه",en:"Drink water + avoid touching face",fr:"Boire de l'eau + éviter de toucher le visage"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب",en:"Gentle cleanse ← Hydrating serum ← Moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant",special:false},
+      sleep:{ar:"نوم 7–8 ساعات + رشفة ماء",en:"7–8h sleep + sip of water",fr:"7–8h de sommeil + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب ← واقي شمس SPF 50",en:"Gentle cleanser ← Moisturizer ← SPF 50 sunscreen",fr:"Nettoyant doux ← Hydratant ← Écran solaire SPF 50"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند التعرض للشمس",en:"Drink water + reapply sunscreen if sun-exposed",fr:"Boire de l'eau + renouveler l'écran solaire si exposée"},
+      aft:{ar:"شرب ماء + المحافظة على ترطيب البشرة",en:"Drink water + maintain skin hydration",fr:"Boire de l'eau + maintenir l'hydratation cutanée"},
+      pm:{ar:"تنظيف لطيف ← سيروم مرطّب ← مرطب",en:"Gentle cleanse ← Hydrating serum ← Moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant",special:false},
+      sleep:{ar:"نوم هادئ ومريح",en:"Calm restful sleep",fr:"Sommeil calme et réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم هيالورونيك ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hyaluronic serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hyaluronique ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + راحة قصيرة",en:"Drink water + short break",fr:"Boire de l'eau + petite pause"},
+      aft:{ar:"شرب ماء + تجنب إجهاد البشرة",en:"Drink water + avoid overloading skin",fr:"Boire de l'eau + éviter de surcharger la peau"},
+      pm:{ar:"تنظيف لطيف ← ريتينول خفيف (مساءً) ← مرطب",en:"Gentle cleanse ← Mild retinol (night) ← Moisturizer",fr:"Nettoyage doux ← Rétinol doux (le soir) ← Hydratant",special:true},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب ← واقي شمس",en:"Gentle cleanser ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس إن لزم",en:"Drink water + reapply sunscreen if needed",fr:"Boire de l'eau + renouveler l'écran solaire si besoin"},
+      aft:{ar:"شرب ماء + الحفاظ على توازن العناية",en:"Drink water + keep balanced routine",fr:"Boire de l'eau + garder une routine équilibrée"},
+      pm:{ar:"تنظيف لطيف ← سيروم ترطيب ← مرطب",en:"Gentle cleanse ← Hydrating serum ← Moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant",special:false},
+      sleep:{ar:"نوم مريح 7–8 ساعات",en:"Comfortable 7–8h sleep",fr:"Sommeil confortable de 7–8h"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب كوب ماء + تجديد واقي الشمس",en:"Drink water + reapply sunscreen",fr:"Boire de l'eau + renouveler l'écran solaire"},
+      aft:{ar:"شرب ماء + راحة قصيرة",en:"Drink water + short break",fr:"Boire de l'eau + petite pause"},
+      pm:{ar:"تنظيف لطيف ← مقشر لطيف ← مرطب",en:"Gentle cleanse ← Gentle exfoliant ← Moisturizer",fr:"Nettoyage doux ← Exfoliant doux ← Hydratant",special:true},
+      sleep:{ar:"نوم هادئ + رشفة ماء",en:"Restful sleep + sip of water",fr:"Sommeil réparateur + gorgée d'eau"}
+    },
+    {
+      am:{ar:"غسول لطيف ← مرطب ← واقي شمس",en:"Gentle cleanser ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + الحفاظ على الترطيب",en:"Drink water + stay hydrated",fr:"Boire de l'eau + rester hydratée"},
+      aft:{ar:"شرب ماء + راحة البشرة",en:"Drink water + rest skin",fr:"Boire de l'eau + repos de la peau"},
+      pm:{ar:"تنظيف لطيف ← سيروم مرطّب ← مرطب",en:"Gentle cleanse ← Hydrating serum ← Moisturizer",fr:"Nettoyage doux ← Sérum hydratant ← Hydratant",special:false},
+      sleep:{ar:"نوم هادئ",en:"Restful sleep",fr:"Sommeil réparateur"}
+    },
+    {
+      am:{ar:"غسول لطيف ← سيروم ترطيب ← مرطب ← واقي شمس",en:"Gentle cleanser ← Hydrating serum ← Moisturizer ← Sunscreen",fr:"Nettoyant doux ← Sérum hydratant ← Hydratant ← Écran solaire"},
+      mid:{ar:"شرب ماء + تجديد واقي الشمس عند الخروج",en:"Drink water + reapply sunscreen outdoors",fr:"Boire de l'eau + renouveler l'écran solaire en extérieur"},
+      aft:{ar:"شرب ماء + يوم لطيف ومريح للبشرة",en:"Drink water + gentle comfortable skin day",fr:"Boire de l'eau + journée douce pour la peau"},
+      pm:{ar:"تنظيف لطيف ← مرطب",en:"Gentle cleanse ← Moisturizer",fr:"Nettoyage doux ← Hydratant",special:false},
+      sleep:{ar:"نوم عميق",en:"Deep sleep",fr:"Sommeil profond"}
+    }
+  ]
+};
 
-    soft_pink = LinearSegmentedColormap.from_list(
-        "soft_pink", ["#fff0f3", "#ffccd5", "#ffb3c6", "#ff8fa3"]
-    )
-    PINK, PURPLE = "#ffb3c6", "#d8b4fe"
+/* ================= 10 خيارات لكل وجبة (فطور، غداء، عشاء، سناك اختياري) ================= */
+const DIET_OPTIONS = {
+  breakfast: [
+    {ar:"شوفان بالحليب أو حليب اللوز مع توت أزرق وبذور الشيا",en:"Oats with milk or almond milk, blueberries & chia seeds",fr:"Flocons d'avoine au lait ou lait d'amande, myrtilles et graines de chia"},
+    {ar:"بيض مسلوق أو أومليت خفيف مع أفوكادو وخبز حبوب كاملة",en:"Boiled eggs or light omelet with avocado & whole-grain toast",fr:"Œufs durs ou omelette légère avec avocat et pain complet"},
+    {ar:"زبادي يوناني طبيعي مع عسل خفيف وشرائح فراولة",en:"Plain Greek yogurt with a touch of honey & sliced strawberries",fr:"Yaourt grec nature avec un filet de miel et fraises tranchées"},
+    {ar:"توست أسمر بزبدة الفول السوداني الطبيعية وشرائح موز",en:"Whole-wheat toast with natural peanut butter & banana slices",fr:"Pain complet au beurre de cacahuète naturel et rondelles de banane"},
+    {ar:"جبن قريش أو لبنة قليلة الدسم مع خيار وطماطم وزيت زيتون",en:"Cottage cheese or light labneh with cucumber, tomato & olive oil",fr:"Fromage blanc ou labneh léger avec concombre, tomate et huile d'olive"},
+    {ar:"سموذي سبانخ وموز وتفاح أخضر مع حليب نباتي",en:"Spinach, banana & green apple smoothie with plant milk",fr:"Smoothie épinards, banane et pomme verte au lait végétal"},
+    {ar:"بانكيك شوفان صحي مع رشة قرفة وتوت مشكل",en:"Healthy oat pancakes with a pinch of cinnamon & mixed berries",fr:"Pancakes sains à l'avoine avec une pincée de cannelle et baies"},
+    {ar:"بيض مخفوق بالسبانخ والفطر مع حبة بطاطا حلوة مشوية",en:"Scrambled eggs with spinach & mushrooms + baked sweet potato",fr:"Œufs brouillés aux épinards et champignons + patate douce rôtie"},
+    {ar:"بودنج الشيا بحليب جوز الهند مع قطع مانجو",en:"Coconut milk chia pudding with mango chunks",fr:"Pudding de chia au lait de coco avec morceaux de mangue"},
+    {ar:"فول مدمس بزيت الزيتون والليمون وكمون مع خبز بر",en:"Stewed fava beans with olive oil, lemon & cumin + brown bread",fr:"Fèves mijotées à l'huile d'olive, citron et cumin + pain complet"}
+  ],
+  lunch: [
+    {ar:"صدر دجاج مشوي مع أرز بني وبروكلي مطهو على البخار",en:"Grilled chicken breast with brown rice & steamed broccoli",fr:"Blanc de poulet grillé avec riz brun et brocoli vapeur"},
+    {ar:"سلمون مشوي مع كينوا وسلطة ورقية بزيت الزيتون والليمون",en:"Grilled salmon with quinoa & leafy greens salad with olive oil & lemon",fr:"Saumon grillé avec quinoa et salade verte à l'huile d'olive et citron"},
+    {ar:"عدس مطبوخ مع خضار موسمية وسلطة خيار بالزبادي",en:"Lentil stew with seasonal veggies & cucumber-yogurt salad",fr:"Lentilles mijotées aux légumes de saison et salade concombre-yaourt"},
+    {ar:"سمك أبيض مشوي بالفرن مع بطاطا مشوية وسلطة خضراء",en:"Baked white fish with roasted potatoes & green salad",fr:"Poisson blanc au four avec pommes de terre rôties et salade verte"},
+    {ar:"مكرونة حبوب كاملة بصلصة طماطم طازجة وكوسا وريحان",en:"Whole-grain pasta with fresh tomato sauce, zucchini & basil",fr:"Pâtes complètes à la sauce tomate fraîche, courgette et basilic"},
+    {ar:"حمص مطبوخ مع خضار مشوية وخبز حبوب كاملة",en:"Cooked chickpeas with roasted vegetables & whole-grain bread",fr:"Pois chiches mijotés avec légumes rôtis et pain complet"},
+    {ar:"لحم بقري قليل الدهن مشوي مع برغل وسلطة طماطم وبقدونس",en:"Lean grilled beef with bulgur & tomato-parsley salad",fr:"Bœuf maigre grillé avec boulgour et salade tomate-persil"},
+    {ar:"تونة بالماء أو زيت الزيتون مع ذرة وفلفل رومي وأفوكادو",en:"Tuna with corn, bell pepper & avocado",fr:"Thon au maïs, poivron et avocat"},
+    {ar:"دجاج متبل بالليمون والأعشاب مع خضار سوتيه وأرز",en:"Lemon-herb chicken with sautéed veggies & rice",fr:"Poulet au citron et herbes avec légumes sautés et riz"},
+    {ar:"شوربة خضار غنية بالبروتين مع قطعة خبز أسمر وسلطة",en:"Protein-rich vegetable soup with brown bread & salad",fr:"Soupe de légumes riche en protéines avec pain complet et salade"}
+  ],
+  dinner: [
+    {ar:"حساء عدس أو خضار دافئ مع سلطة خضراء خفيفة",en:"Warm lentil or vegetable soup with a light green salad",fr:"Soupe chaude aux lentilles ou légumes et salade verte légère"},
+    {ar:"زبادي طبيعي مع بذور الكتان أو الشيا وشرائح خيار",en:"Plain yogurt with flax or chia seeds & cucumber slices",fr:"Yaourt nature avec graines de lin ou chia et tranches de concombre"},
+    {ar:"عجة بيض خفيفة بالخضار مع شريحة خبز حبوب كاملة",en:"Light vegetable egg omelet with one whole-grain toast",fr:"Omelette légère aux légumes avec une tranche de pain complet"},
+    {ar:"فيليه سمك مشوي خفيف مع كوسا وجزر مطبوخ بالبخار",en:"Light grilled fish fillet with steamed zucchini & carrots",fr:"Filet de poisson grillé léger avec courgette et carottes vapeur"},
+    {ar:"سلطة أفوكادو وجرجير وطماطم كرزية مع رشة ليمون",en:"Avocado, arugula & cherry tomato salad with a squeeze of lemon",fr:"Salade d'avocat, roquette et tomates cerises avec un filet de citron"},
+    {ar:"جبن قريش أو أبيض قليل الملح مع طماطم ونعناع",en:"Low-salt cottage or white cheese with tomato & mint",fr:"Fromage frais ou blanc peu salé avec tomate et menthe"},
+    {ar:"شرائح ديك رومي مشوية مع خضار ورقية مطهوة على البخار",en:"Grilled turkey slices with steamed leafy greens",fr:"Tranches de dinde grillée avec légumes verts vapeur"},
+    {ar:"شوربة شوفان خفيفة بالخضار وقطرة زيت زيتون",en:"Light oat soup with vegetables & a drop of olive oil",fr:"Soupe légère à l'avoine et aux légumes avec un filet d'huile d'olive"},
+    {ar:"توفو أو فطر مشوي مع بروكلي وفلفل ألوان",en:"Grilled tofu or mushrooms with broccoli & bell peppers",fr:"Tofu ou champignons grillés avec brocoli et poivrons"},
+    {ar:"كوب لبن رايب أو حليب دافئ مع رشة قرفة",en:"Glass of buttermilk/laban or warm milk with a pinch of cinnamon",fr:"Verre de lait fermenté ou lait chaud avec une pincée de cannelle"}
+  ],
+  snack: [
+    {ar:"حفنة لوز أو جوز غير مملح (حوالي 20–25 غرام)",en:"Handful of unsalted almonds or walnuts (~20–25g)",fr:"Poignée d'amandes ou noix non salées (~20–25 g)"},
+    {ar:"تفاحة خضراء أو حمراء متوسطة الحجم",en:"Medium green or red apple",fr:"Pomme verte ou rouge moyenne"},
+    {ar:"جزر وخيار مقطع مع ملعقة حمص",en:"Sliced carrots & cucumber with a spoonful of hummus",fr:"Bâtonnets de carotte et concombre avec une cuillère de houmous"},
+    {ar:"حفنة توت أو فراولة طازجة",en:"Handful of fresh berries or strawberries",fr:"Poignée de baies fraîches ou fraises"},
+    {ar:"ثمرة كيوي أو برتقال غنية بفيتامين سي",en:"Kiwi or orange rich in vitamin C",fr:"Kiwi ou orange riche en vitamine C"},
+    {ar:"موزة صغيرة أو نصف موزة",en:"Small banana or half a banana",fr:"Petite banane ou demi-banane"},
+    {ar:"كوب شاي أخضر أو أعشاب بدون سكر مع حبتين تمر",en:"Cup of unsweetened green/herbal tea with 2 dates",fr:"Tasse de thé vert ou tisane sans sucre avec 2 dattes"},
+    {ar:"شرائح كمثرى مع رشة قرفة",en:"Pear slices with a pinch of cinnamon",fr:"Tranches de poire avec une pincée de cannelle"},
+    {ar:"حفنة بذور يقطين أو عباد الشمس غير مملحة",en:"Handful of unsalted pumpkin or sunflower seeds",fr:"Poignée de graines de courge ou de tournesol non salées"},
+    {ar:"كوب صغير زبادي طبيعي",en:"Small cup of plain yogurt",fr:"Petit pot de yaourt nature"}
+  ]
+};
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    for ax, name in zip(axes, ("KNN", "SVM")):
-        cm = confusion_matrix(y_test, results[name]["preds"], labels=class_names)
-        sns.heatmap(
-            cm,
-            annot=True,
-            fmt="d",
-            cmap=soft_pink,
-            cbar=False,
-            linewidths=0.5,
-            xticklabels=class_names,
-            yticklabels=class_names,
-            ax=ax,
-        )
-        ax.set_title(f"{name} Confusion Matrix", fontsize=13)
-        ax.set_xlabel("Predicted Labels")
-        ax.set_ylabel("True Labels")
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/confusion_matrices.png", dpi=200)
-    if SHOW_PLOTS:
-        plt.show()
+let mealIndices = {breakfast:0, lunch:0, dinner:0, snack:0};
+let selectedMeals = {breakfast:0, lunch:0, dinner:0, snack:null};
+let activeWeekDay = 0;
+let weekChecks = ls("dermaWeekChecks", {});
+let lastResultMeta = {skinKey:"normal", tags:[], sensitive:false};
 
-    labels = ["Validation", "Test", "Repeated CV"]
-    knn_vals = [knn_val_acc, results["KNN"]["acc"], cv_knn.mean() * 100]
-    svm_vals = [svm_val_acc, results["SVM"]["acc"], cv_svm.mean() * 100]
-    x = np.arange(len(labels))
-    w = 0.35
-    plt.figure(figsize=(8, 5))
-    b1 = plt.bar(x - w / 2, knn_vals, w, label="KNN", color=PINK)
-    b2 = plt.bar(x + w / 2, svm_vals, w, label="SVM", color=PURPLE)
-    for bars in (b1, b2):
-        for b in bars:
-            plt.text(
-                b.get_x() + b.get_width() / 2,
-                b.get_height() + 1.5,
-                f"{b.get_height():.2f}%",
-                ha="center",
-                fontsize=9,
-            )
-    plt.xticks(x, labels)
-    plt.ylim(0, 115)
-    plt.ylabel("Accuracy (%)")
-    plt.title("Model Accuracy Comparison")
-    plt.legend(loc="lower center", ncol=2)
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/accuracy_comparison.png", dpi=200)
-    if SHOW_PLOTS:
-        plt.show()
+function cycleMeal(type){
+  mealIndices[type] = (mealIndices[type] + 1) % DIET_OPTIONS[type].length;
+  renderDietRoutine();
+}
+function pickMeal(type){
+  selectedMeals[type] = mealIndices[type];
+  renderDietRoutine();
+}
+function clearSnackChoice(){
+  selectedMeals.snack = null;
+  renderDietRoutine();
+}
+function renderDietRoutine(){
+  const grid = $("diet-meals-grid"), sumBox = $("selected-meals-summary");
+  if(!grid || !sumBox) return;
+  const l = getLang(), labels = I18N[l].meal_labels;
+  const order = ["breakfast","lunch","dinner","snack"];
+  grid.innerHTML = "";
+  order.forEach(type=>{
+    const idx = mealIndices[type];
+    const item = DIET_OPTIONS[type][idx];
+    const isChosen = selectedMeals[type] === idx;
+    const card = document.createElement("div");
+    card.className = "meal-card";
+    const clearBtn = (type === "snack" && selectedMeals.snack !== null)
+      ? `<button class="btn-mini" onclick="clearSnackChoice()">${escapeHtml(tr("btn_clear_snack"))}</button>` : "";
+    card.innerHTML = `
+      <div class="meal-top">
+        <b>${escapeHtml(labels[type])}</b>
+        <span class="meal-counter">${idx+1} / 10</span>
+      </div>
+      <div class="meal-text">${escapeHtml(item[l] || item.ar)}</div>
+      <div class="meal-actions">
+        <button class="btn-mini" onclick="cycleMeal('${type}')">${escapeHtml(tr("btn_next_meal"))}</button>
+        <button class="btn-mini ${isChosen?"chosen":""}" onclick="pickMeal('${type}')">${escapeHtml(isChosen?tr("btn_chosen_meal"):tr("btn_choose_meal"))}</button>
+        ${clearBtn}
+      </div>`;
+    grid.appendChild(card);
+  });
 
-    plt.figure(figsize=(7, 5))
-    plt.plot([f * 100 for f in fractions], lc["KNN"], marker="o", color="#ff8fa3", label="KNN")
-    plt.plot([f * 100 for f in fractions], lc["SVM"], marker="s", color="#b388eb", label="SVM")
-    plt.xlabel("Training data used (%)")
-    plt.ylabel("Test accuracy (%)")
-    plt.title("Learning Curve: KNN vs SVM")
-    plt.ylim(0, 105)
-    plt.grid(alpha=0.3)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/learning_curve.png", dpi=200)
-    if SHOW_PLOTS:
-        plt.show()
+  const parts = ["breakfast","lunch","dinner"].map(t=>{
+    const chosenIdx = selectedMeals[t] !== null ? selectedMeals[t] : 0;
+    const txt = DIET_OPTIONS[t][chosenIdx][l] || DIET_OPTIONS[t][chosenIdx].ar;
+    return `<div><b>${escapeHtml(labels[t])}:</b> ${escapeHtml(txt)} (${chosenIdx+1}/10)</div>`;
+  });
+  if(selectedMeals.snack !== null){
+    const sTxt = DIET_OPTIONS.snack[selectedMeals.snack][l] || DIET_OPTIONS.snack[selectedMeals.snack].ar;
+    parts.push(`<div><b>${escapeHtml(labels.snack)}:</b> ${escapeHtml(sTxt)} (${selectedMeals.snack+1}/10)</div>`);
+  }
+  sumBox.innerHTML = `<b>${escapeHtml(tr("meal_chosen_prefix"))}</b>` + parts.join("");
+}
 
-    plt.figure(figsize=(7, 5))
-    plt.plot(noise_levels, nz["KNN"], marker="o", color="#ff8fa3", label="KNN")
-    plt.plot(noise_levels, nz["SVM"], marker="s", color="#b388eb", label="SVM")
-    plt.xlabel("Noise level (x feature std)")
-    plt.ylabel("Test accuracy (%)")
-    plt.title("Robustness to Noise: KNN vs SVM")
-    plt.ylim(0, 105)
-    plt.grid(alpha=0.3)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(f"{OUT_DIR}/noise_robustness.png", dpi=200)
-    if SHOW_PLOTS:
-        plt.show()
+function getLang(){
+  const l = localStorage.getItem("dermaLang");
+  return (l && I18N[l]) ? l : "ar";
+}
+const tr = key => (I18N[getLang()] && I18N[getLang()][key]) || I18N.ar[key] || key;
 
-    print(f"Figures saved in ./{OUT_DIR}/")
+function applyLanguage(){
+  const lang = getLang(), d = I18N[lang];
+  document.documentElement.lang = d.lang;
+  document.documentElement.dir = d.dir;
+  const sel = $("lang-switcher");
+  if(sel) sel.value = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(d[k] !== undefined) el.textContent = d[k];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const k = el.getAttribute("data-i18n-placeholder");
+    if(d[k] !== undefined) el.placeholder = d[k];
+  });
+
+  if(currentUser){
+    $("user-badge").textContent = "👤 " + currentUser.name;
+    const h = new Date().getHours();
+    const g = h<12 ? tr("greet_morn") : h<18 ? tr("greet_aft") : tr("greet_eve");
+    $("home-greeting").textContent = g + " " + currentUser.name + " 🌸";
+  } else {
+    $("user-badge").innerHTML = '👤 <span data-i18n="guest">' + tr("guest") + '</span>';
+    $("home-greeting").textContent = tr("greet_def") + " 🌸";
+  }
+
+  loadTip();
+  loadDoctors();
+  loadProducts();
+  renderHistory();
+  updateCart();
+  refreshStats();
+  renderDietRoutine();
+  const banner = $("water-reminder-banner");
+  if(banner && banner.style.display !== "none" && $("water-reminder-text")){
+    $("water-reminder-text").textContent = formatWaterReminderMsg();
+  }
+  if($("scan-result") && $("scan-result").classList.contains("show")){
+    const last = ls("dermaLastScan", null);
+    if(last){
+      const m = {
+        oil: parseFloat($("m-oil").style.width) || 0,
+        red: parseFloat($("m-red").style.width) || 0,
+        dry: parseFloat($("m-dry").style.width) || 0
+      };
+      showResult(last.rawType || last.type, m);
+    }
+  }
+}
+
+function setLanguage(lang){
+  if(!I18N[lang]) return;
+  localStorage.setItem("dermaLang", lang);
+  applyLanguage();
+  toast(tr("toast_lang"));
+}
+
+/* ================= البيانات ================= */
+let cart = [];
+try{cart = JSON.parse(localStorage.getItem("dermaCart") || "[]");}catch(e){cart=[];}
+let historyLogs = [];
+try{historyLogs = JSON.parse(localStorage.getItem("dermaHistory") || "[]");}catch(e){historyLogs=[];}
+let currentUser = null, stream = null, modelsReady = false;
+
+const doctors = [
+  {name:"د. أحمد",name_en:"Dr. Ahmed",name_fr:"Dr Ahmed",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.8,emoji:"👨‍⚕️"},
+  {name:"د. سارة",name_en:"Dr. Sarah",name_fr:"Dr Sarah",specialty:"استشارية جلدية",specialty_en:"Dermatology Consultant",specialty_fr:"Consultante en dermatologie",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. محمد",name_en:"Dr. Mohammed",name_fr:"Dr Mohammed",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. نورة",name_en:"Dr. Noura",name_fr:"Dr Noura",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. خالد",name_en:"Dr. Khalid",name_fr:"Dr Khalid",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. ريم",name_en:"Dr. Reem",name_fr:"Dr Reem",specialty:"استشارية جلدية",specialty_en:"Dermatology Consultant",specialty_fr:"Consultante en dermatologie",rating:4.8,emoji:"👩‍⚕️"},
+  {name:"د. فهد",name_en:"Dr. Fahad",name_fr:"Dr Fahad",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.7,emoji:"👨‍⚕️"},
+  {name:"د. منى",name_en:"Dr. Mona",name_fr:"Dr Mona",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.9,emoji:"👩‍⚕️"},
+  {name:"د. عبدالله",name_en:"Dr. Abdullah",name_fr:"Dr Abdallah",specialty:"طبيب جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.6,emoji:"👨‍⚕️"},
+  {name:"د. لينا",name_en:"Dr. Lina",name_fr:"Dr Lina",specialty:"طبيبة جلدية",specialty_en:"Dermatologist",specialty_fr:"Dermatologue",rating:4.8,emoji:"👩‍⚕️"}
+];
+function docName(d){const l=getLang();return l==="en"?d.name_en:l==="fr"?d.name_fr:d.name;}
+function docSpec(d){const l=getLang();return l==="en"?d.specialty_en:l==="fr"?d.specialty_fr:d.specialty;}
+
+const PRODUCTS = [
+  {id:1,name:"CeraVe Foaming Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:70,icon:"🧴",img:"CeraVeFoamingCleanser.avif",for:["oily","combo","normal"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"غسول رغوي بالنياسيناميد والسيراميد",note_en:"Foaming cleanser with niacinamide & ceramides",note_fr:"Nettoyant moussant à la niacinamide et aux céramides"},
+  {id:2,name:"CeraVe Hydrating Facial Cleanser",brand:"CeraVe",cat:"cleanser",price:75,icon:"🧴",img:"CeraVe Hydrating Facial Cleanser.webp",for:["dry","sensitive","normal"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"غسول كريمي لطيف للبشرة الجافة والحساسة",note_en:"Gentle hydrating cream cleanser for dry & sensitive skin",note_fr:"Nettoyant crème hydratant doux pour peaux sèches et sensibles"},
+  {id:3,name:"La Roche-Posay Toleriane Purifying Foaming Cleanser",brand:"La Roche-Posay",cat:"cleanser",price:85,icon:"🧼",img:"La Roche-Posay Toleriane Purifying Foaming Cleanser.jpg",for:["sensitive","oily","combo"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"مخصص ومهدئ للبشرة الحساسة",note_en:"Formulated & soothing for sensitive skin",note_fr:"Formulé et apaisant pour les peaux sensibles"},
+  {id:4,name:"The Ordinary Niacinamide 10% + Zinc 1%",brand:"The Ordinary",cat:"serum",price:55,icon:"💧",img:"The Ordinary Niacinamide 10% + Zinc 1%.webp",for:["oily","combo","acne"],sensitiveSafe:false,ageMin:16,ageMax:55,note:"يقلل اللمعان والمسام والحبوب (للبشرة غير الحساسة)",note_en:"Reduces shine, pores & acne (for non-sensitive skin)",note_fr:"Réduit la brillance, les pores et l'acné (peau non sensible)"},
+  {id:5,name:"The Ordinary Hyaluronic Acid 2% + B5",brand:"The Ordinary",cat:"serum",price:60,icon:"💦",img:"The Ordinary Niacinamide 10% + Zinc 1%.webp",for:["dry","normal","combo","sensitive","aging"],sensitiveSafe:true,ageMin:14,ageMax:90,note:"ترطيب عميق وآمن لجميع الأعمار والبشرة الحساسة",note_en:"Deep hydration safe for all ages & sensitive skin",note_fr:"Hydratation intense sûre pour tous âges et peaux sensibles"},
+  {id:6,name:"The Ordinary Alpha Arbutin 2% + HA",brand:"The Ordinary",cat:"serum",price:65,icon:"✨",img:"The Ordinary Alpha Arbutin 2% + HA.webp",for:["dark","normal","combo"],sensitiveSafe:true,ageMin:18,ageMax:90,note:"يساعد على تفتيح التصبغات بلطف",note_en:"Helps fade dark spots gently",note_fr:"Aide à atténuer les taches pigmentaires en douceur"},
+  {id:7,name:"Paula's Choice 2% BHA Liquid Exfoliant",brand:"Paula's Choice",cat:"treatment",price:150,icon:"🧪",img:"Paula's Choice 2% BHA Liquid Exfoliant.webp",for:["oily","acne","combo"],sensitiveSafe:false,ageMin:18,ageMax:50,note:"مقشر بحمض الساليسيليك للمسام والحبوب (غير الحساسة)",note_en:"Salicylic acid exfoliant for pores & acne (non-sensitive)",note_fr:"Exfoliant acide salicylique pour pores et acné (non sensible)"},
+  {id:8,name:"La Roche-Posay Effaclar Duo+",brand:"La Roche-Posay",cat:"treatment",price:110,icon:"🎯",img:"La Roche-Posay Effaclar Duo+.webp",for:["acne","oily"],sensitiveSafe:false,ageMin:15,ageMax:45,note:"علاج مركز للحبوب والعيوب (للبشرة غير الحساسة)",note_en:"Targeted blemish & acne care (non-sensitive skin)",note_fr:"Soin ciblé imperfections et acné (peau non sensible)"},
+  {id:9,name:"CeraVe Moisturising Lotion",brand:"CeraVe",cat:"moisturizer",price:90,icon:"🧴",img:"CeraVe Moisturising Lotion.avif",for:["dry","normal","sensitive"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"مرطب خفيف بالسيراميد بدون عطور",note_en:"Fragrance-free lightweight moisturizer with ceramides",note_fr:"Hydratant léger sans parfum aux céramides"},
+  {id:10,name:"Neutrogena Hydro Boost Water Gel",brand:"Neutrogena",cat:"moisturizer",price:80,icon:"🌸",img:"Neutrogena Hydro Boost Water Gel.webp",for:["oily","combo","normal"],sensitiveSafe:false,ageMin:15,ageMax:55,note:"جل مرطب خفيف بحمض الهيالورونيك",note_en:"Lightweight water gel with hyaluronic acid",note_fr:"Gel d'eau léger à l'acide hyaluronique"},
+  {id:11,name:"La Roche-Posay Cicaplast Baume B5",brand:"La Roche-Posay",cat:"moisturizer",price:75,icon:"🩹",img:"La Roche-Posay Cicaplast Baume B5.jpg",for:["sensitive","dry","acne"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"يهدئ ويرمم البشرة الحساسة والمتهيجة",note_en:"Soothes and repairs sensitive & irritated skin",note_fr:"Apaise et répare les peaux sensibles et irritées"},
+  {id:12,name:"La Roche-Posay Anthelios UVMune 400 SPF 50+",brand:"La Roche-Posay",cat:"sunscreen",price:95,icon:"☀️",img:"La Roche-Posay Anthelios UVMune 400 SPF 50+.webp",for:["oily","combo","normal","dark","aging"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"واقي شمس عالي الحماية",note_en:"High-protection sunscreen",note_fr:"Écran solaire haute protection"},
+  {id:13,name:"Beauty of Joseon Relief Sun SPF 50+",brand:"Beauty of Joseon",cat:"sunscreen",price:70,icon:"🌞",img:"Beauty of Joseon Relief Sun SPF 50+.webp",for:["dry","normal","combo","sensitive"],sensitiveSafe:true,ageMin:12,ageMax:90,note:"واقي شمس كوري خفيف ومهدئ للبشرة الحساسة",note_en:"Lightweight soothing Korean sunscreen for sensitive skin",note_fr:"Écran solaire coréen léger et apaisant"},
+  {id:14,name:"Eucerin Anti-Pigment Day SPF 30",brand:"Eucerin",cat:"treatment",price:120,icon:"🌟",img:"Eucerin Anti-Pigment Day SPF 30.webp",for:["dark","aging"],sensitiveSafe:false,ageMin:25,ageMax:90,note:"مخصص للتصبغات وتوحيد اللون (25+ سنة)",note_en:"Targeted pigmentation & tone correction (25+ yrs)",note_fr:"Ciblé taches pigmentaires et teint (25+ ans)"},
+  {id:15,name:"The Ordinary Retinol 0.5% in Squalane",brand:"The Ordinary",cat:"treatment",price:55,icon:"🌙",img:"The Ordinary Retinol 0.5% in Squalane.webp",for:["aging"],sensitiveSafe:false,ageMin:28,ageMax:90,note:"ريتينول للخطوط الدقيقة وتجديد البشرة (28+ سنة، غير حساسة)",note_en:"Retinol for fine lines & renewal (28+ yrs, non-sensitive)",note_fr:"Rétinol contre les ridules (28+ ans, non sensible)"}
+];
+function prodNote(p){const l=getLang();return l==="en"?p.note_en:l==="fr"?p.note_fr:p.note;}
+
+const TIPS = [
+  {ar:"واقي الشمس أهم خطوة في الروتين، حتى لو كان الجو غائماً أو كنتِ داخل البيت.",
+   en:"Sunscreen is the most important step in your routine, even on cloudy days or indoors.",
+   fr:"La crème solaire est l'étape la plus importante de votre routine, même par temps nuageux ou à l'intérieur."},
+  {ar:"اغسلي وجهك مرتين يومياً فقط؛ الغسل الزائد يجفف البشرة ويزيد الدهون.",
+   en:"Wash your face only twice a day; overwashing dries skin and increases oil.",
+   fr:"Lavez votre visage deux fois par jour seulement : un lavage excessif assèche la peau et augmente le sébum."},
+  {ar:"غيّري غطاء الوسادة مرتين أسبوعياً لتقليل الحبوب.",
+   en:"Change your pillowcase twice a week to reduce breakouts.",
+   fr:"Changez votre taie d'oreiller deux fois par semaine pour réduire les imperfections."},
+  {ar:"لا تعصري الحبوب؛ تترك آثاراً وتزيد الالتهاب.",
+   en:"Don't squeeze pimples; it leaves marks and worsens inflammation.",
+   fr:"Ne percez pas les boutons : cela laisse des marques et aggrave l'inflammation."},
+  {ar:"جرّبي أي منتج جديد على منطقة صغيرة 24 ساعة قبل استخدامه على الوجه.",
+   en:"Patch-test any new product on a small area for 24 hours before applying to your face.",
+   fr:"Testez tout nouveau produit sur une petite zone pendant 24 heures avant de l'appliquer sur le visage."},
+  {ar:"كوني صبورة: النتائج الحقيقية للمنتجات تحتاج 4 إلى 8 أسابيع.",
+   en:"Be patient: real results from skincare products take 4 to 8 weeks.",
+   fr:"Soyez patiente : les vrais résultats des soins apparaissent en 4 à 8 semaines."},
+  {ar:"النوم الكافي والماء يظهران على بشرتك أكثر من أي كريم.",
+   en:"Enough sleep and water show on your skin more than any cream.",
+   fr:"Un bon sommeil et l'eau se voient sur votre peau plus que n'importe quelle crème."},
+  {ar:"لا تخلطي أكثر من منتج فعّال (ريتينول + مقشر) في نفس الليلة.",
+   en:"Don't mix multiple strong actives (retinol + exfoliant) on the same night.",
+   fr:"Ne mélangez pas plusieurs actifs puissants (rétinol + exfoliant) le même soir."}
+];
+
+/* ================= أدوات ================= */
+const $ = id => document.getElementById(id);
+const todayKey = () => new Date().toLocaleDateString("en-CA");
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),3500);}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.start();o.stop(a.currentTime+.6);}catch(e){}}
+function ls(key,def){try{const v=localStorage.getItem(key);return v===null?def:JSON.parse(v);}catch(e){return def;}}
+function scanStatus(msg){const e=$("scan-status");if(e)e.textContent=msg;}
+
+/* ================= الدخول ================= */
+function switchAuthTab(tab,btn){
+  document.querySelectorAll(".auth-tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".auth-form").forEach(f=>f.classList.remove("active"));
+  btn.classList.add("active"); $(tab+"-form").classList.add("active");
+}
+function enterApp(user){
+  currentUser=user;
+  $("auth-screen").style.display="none";
+  $("user-badge").textContent="👤 "+user.name;
+  $("settings-username").value=user.name; $("settings-email").value=user.email;
+  const h=new Date().getHours();
+  const g=h<12?tr("greet_morn"):h<18?tr("greet_aft"):tr("greet_eve");
+  $("home-greeting").textContent=g+" "+user.name+" 🌸";
+  refreshStats();
+}
+function handleLogin(e){
+  e.preventDefault();
+  const email=$("login-email").value.trim(), pass=$("login-pass").value;
+  const saved=ls("dermaUser",null);
+  if(saved&&saved.email===email&&saved.password===pass) enterApp(saved);
+  else alert(getLang()==="en"?"Invalid login details. Please create an account first.":getLang()==="fr"?"Identifiants invalides. Veuillez d'abord créer un compte.":"بيانات الدخول غير صحيحة. أنشئي حساباً أولاً.");
+}
+function handleSignUp(e){
+  e.preventDefault();
+  const user={name:$("signup-name").value.trim(),email:$("signup-email").value.trim(),password:$("signup-pass").value};
+  localStorage.setItem("dermaUser",JSON.stringify(user)); enterApp(user); toast(getLang()==="en"?"Account created 🌸":getLang()==="fr"?"Compte créé 🌸":"تم إنشاء الحساب بنجاح 🌸");
+}
+function logout(){stopCamera();stopListening();currentUser=null;$("auth-screen").style.display="flex";applyLanguage();}
+
+/* ================= التنقل ================= */
+function showSection(id){
+  document.querySelectorAll(".page-section").forEach(s=>s.classList.remove("active-section"));
+  $(id).classList.add("active-section");
+  const navId = id==="chat" ? "doctors" : id;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.section===navId));
+  if(id!=="ai-scanner") stopCamera();
+  if(id!=="chat") stopListening();
+  if(id==="history") renderHistory();
+  if(id==="home") refreshStats();
+  document.querySelector(".main-content").scrollTo({top:0});
+}
+function changeTheme(t){document.body.className="theme-"+t;localStorage.setItem("dermaTheme",t);}
+function saveSettings(){
+  const name=$("settings-username").value.trim(), email=$("settings-email").value.trim();
+  if(currentUser){currentUser.name=name;currentUser.email=email;localStorage.setItem("dermaUser",JSON.stringify(currentUser));$("user-badge").textContent="👤 "+name;}
+  toast(tr("toast_saved"));
+}
+
+/* ================= السجل ================= */
+function renderHistory(){
+  const list=$("history-list"); list.innerHTML="";
+  if(!historyLogs.length){list.innerHTML='<p style="color:#999;font-size:.85rem">'+escapeHtml(tr("hist_empty"))+'</p>';return;}
+  historyLogs.forEach(en=>{
+    const item=document.createElement("div");
+    item.style.cssText="background:#fafafa;padding:12px;border-radius:8px;border-right:4px solid var(--primary-color)";
+    const s=document.createElement("strong");s.textContent="🗓️ "+en.date;
+    const p=document.createElement("p");p.style.cssText="font-size:.8rem;color:#666;margin-top:5px";p.textContent=en.message;
+    item.append(s,p);list.appendChild(item);
+  });
+}
+function addHistoryLog(msg){
+  historyLogs.unshift({message:msg,date:new Date().toLocaleString(tr("locale"))});
+  historyLogs=historyLogs.slice(0,100);
+  localStorage.setItem("dermaHistory",JSON.stringify(historyLogs)); renderHistory();
+}
+function clearHistory(){historyLogs=[];localStorage.removeItem("dermaHistory");renderHistory();}
+
+/* ================= متابعة شرب الماء فقط ================= */
+function waterSettings(){return Object.assign({goal:8,interval:60,enabled:false},ls("dermaWaterSettings",{}));}
+function waterState(){const w=ls("dermaWater",{});return w.date===todayKey()?w:{date:todayKey(),cups:0,goalMet:false};}
+function waterStreakDays(){
+  const log=ls("dermaWaterDays",{});
+  let streak=0, d=new Date();
+  if(!log[d.toLocaleDateString("en-CA")]) d.setDate(d.getDate()-1);
+  while(log[d.toLocaleDateString("en-CA")]){streak++;d.setDate(d.getDate()-1);}
+  return streak;
+}
+let waterTimer=null;
+function renderWater(){
+  const s=waterSettings(), w=waterState(), pct=clamp(w.cups/s.goal,0,1);
+  document.querySelectorAll(".water-cups-text").forEach(e=>e.textContent=w.cups+" / "+s.goal);
+  document.querySelectorAll(".water-bar").forEach(e=>e.style.width=(pct*100)+"%");
+  const arc=$("water-arc"); if(arc) arc.style.strokeDashoffset=389.6*(1-pct);
+  $("st-water").textContent=w.cups;
+  if($("st-streak")) $("st-streak").textContent=waterStreakDays();
+}
+function addWater(n){
+  const s=waterSettings(), w=waterState();
+  w.cups=Math.max(0,w.cups+n);
+  const days=ls("dermaWaterDays",{});
+  if(w.cups>=s.goal){
+    days[todayKey()]=true;
+    localStorage.setItem("dermaWaterDays",JSON.stringify(days));
+    if(!w.goalMet){
+      w.goalMet=true;
+      toast(tr("toast_water_goal"));
+      addHistoryLog(tr("toast_water_goal"));
+    }
+  } else {
+    w.goalMet=false;
+  }
+  localStorage.setItem("dermaWater",JSON.stringify(w));
+  renderWater();
+}
+function saveWaterSettings(){
+  const s={goal:clamp(parseInt($("water-goal").value)||8,1,20),interval:parseInt($("water-interval").value)||60,enabled:$("water-enabled").checked};
+  localStorage.setItem("dermaWaterSettings",JSON.stringify(s));
+  if(s.enabled && "Notification" in window && Notification.permission==="default") Notification.requestPermission();
+  startWaterTimer(); renderWater();
+  toast(s.enabled?tr("toast_rem_on"):tr("toast_rem_off"));
+}
+function formatWaterReminderMsg(){
+  const s=waterSettings(), w=waterState();
+  return tr("rem_alert_msg")
+    .replace("{cups}", w.cups)
+    .replace("{goal}", s.goal)
+    .replace("{unit}", tr("cup_word"));
+}
+function showWaterReminderBanner(){
+  const banner=$("water-reminder-banner"), txt=$("water-reminder-text");
+  if(banner && txt){
+    txt.textContent = formatWaterReminderMsg();
+    banner.style.display = "block";
+  }
+}
+function dismissWaterReminderBanner(){
+  const banner=$("water-reminder-banner");
+  if(banner) banner.style.display = "none";
+}
+function confirmWaterReminderDrank(){
+  addWater(1);
+  dismissWaterReminderBanner();
+}
+function deliverWaterReminder(){
+  const s=waterSettings(), w=waterState();
+  if(w.cups >= s.goal) return;
+  const msg = formatWaterReminderMsg();
+  beep();
+  toast(msg);
+  showWaterReminderBanner();
+  if("Notification" in window && Notification.permission === "granted"){
+    try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+  }
+  addHistoryLog(msg);
+}
+function triggerWaterReminderNow(){
+  const msg = formatWaterReminderMsg();
+  beep();
+  toast(msg);
+  showWaterReminderBanner();
+  if("Notification" in window){
+    if(Notification.permission === "granted"){
+      try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+    } else if(Notification.permission === "default"){
+      Notification.requestPermission().then(perm=>{
+        if(perm === "granted"){
+          try{ new Notification("DermaSense", {body: msg}); }catch(e){}
+        }
+      }).catch(()=>{});
+    }
+  }
+  addHistoryLog(msg);
+}
+function startWaterTimer(){
+  clearInterval(waterTimer); const s=waterSettings(); if(!s.enabled) return;
+  const intervalMs = Math.max(1000, (parseInt(s.interval,10) || 60) * 60000);
+  waterTimer=setInterval(()=>{
+    const cur=waterSettings();
+    if(!cur.enabled) return;
+    deliverWaterReminder();
+  }, intervalMs);
+}
+function loadWaterUI(){const s=waterSettings();$("water-goal").value=s.goal;$("water-interval").value=s.interval;$("water-enabled").checked=s.enabled;startWaterTimer();renderWater();}
+
+/* ================= الرئيسية ================= */
+function refreshStats(){
+  $("st-scans").textContent=ls("dermaScans",0)||0;
+  renderWater();
+}
+function loadTip(){
+  const d=new Date(), t=TIPS[(d.getFullYear()*366+d.getMonth()*31+d.getDate())%TIPS.length], l=getLang();
+  $("tip-of-day").textContent=tr("tip_prefix")+(t[l]||t.ar);
+}
+
+/* ================= الأطباء + المحادثة ================= */
+let activeDoc=null, speakOn=false, recognition=null, listening=false;
+function loadDoctors(){
+  const c=$("doctors-container"); c.innerHTML="";
+  doctors.forEach((d,i)=>{
+    const card=document.createElement("div"); card.className="doctor-card";
+    card.innerHTML=`<div class="doc-avatar">${d.emoji}</div>
+      <div style="flex:1"><h4>${escapeHtml(docName(d))}</h4><small style="color:#888">${escapeHtml(docSpec(d))}</small>
+      <div class="stars">⭐ ${d.rating}</div></div>
+      <button class="btn-primary">${escapeHtml(tr("btn_chat"))}</button>`;
+    card.querySelector("button").addEventListener("click",()=>openChat(i)); c.appendChild(card);
+  });
+}
+const chatKey=()=>"dermaChat_"+activeDoc;
+function chatHistory(){return ls(chatKey(),[]);}
+function openChat(i){
+  toast(tr("doc_unavail_auto"));
+  activeDoc=i; const d=doctors[i];
+  $("chat-avatar").textContent=d.emoji; $("chat-name").textContent=docName(d); $("chat-spec").textContent=docSpec(d);
+  if(!chatHistory().length){
+    const uName=currentUser?currentUser.name:"";
+    const greeting = getLang()==="en"
+      ? `Doctor is currently unavailable; transferring you to automated reply.\nHello ${uName} 🌸 I'm ${docName(d)} (AI skincare assistant). How can I help? Tell me when it started and what products you use.`
+      : getLang()==="fr"
+      ? `Le médecin n'est pas disponible actuellement ; transfert vers la réponse automatique.\nBonjour ${uName} 🌸 Je suis ${docName(d)} (assistant IA en soins de la peau). Comment puis-je vous aider ? Dites-moi quand cela a commencé et quels produits vous utilisez.`
+      : `الدكتور غير متوفر حاليا سنحولك الى الرد الالي\nأهلاً ${uName} 🌸 أنا ${docName(d)} (مساعد ذكي متخصص في العناية بالبشرة). كيف أقدر أساعدك؟ احكي لي عن مشكلتك: من متى بدأت؟ وإيش المنتجات اللي تستخدمينها؟`;
+    pushMsg("assistant",greeting);
+  }
+  renderChat();
+  showSection("chat");
+}
+function pushMsg(role,content){
+  const h=chatHistory(); h.push({role,content}); localStorage.setItem(chatKey(),JSON.stringify(h.slice(-30))); renderChat();
+}
+function renderChat(){
+  const box=$("chat-msgs"); box.innerHTML="";
+  chatHistory().forEach(m=>{const d=document.createElement("div");d.className="msg "+(m.role==="user"?"user":"bot");d.textContent=m.content;box.appendChild(d);});
+  box.scrollTop=box.scrollHeight;
+}
+function clearChat(){localStorage.removeItem(chatKey());openChat(activeDoc);}
+function toggleSpeak(){speakOn=!speakOn;$("speak-toggle").textContent=speakOn?"🔊":"🔇";if(!speakOn&&window.speechSynthesis)speechSynthesis.cancel();}
+function speak(text){
+  if(!speakOn||!window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=tr("speechLang"); speechSynthesis.speak(u);
+}
+async function sendChat(){
+  const inp=$("chat-text"), text=inp.value.trim(); if(!text||activeDoc===null) return;
+  inp.value=""; pushMsg("user",text);
+  const reply=localDoctorReply(text);
+  pushMsg("assistant",reply); speak(reply);
+  addHistoryLog(docName(doctors[activeDoc]));
+}
+function localDoctorReply(text){
+  const l=getLang();
+  const red=/(نزيف|تورم|حمى|حرارة|صديد|صعوبة.*(تنفس|بلع)|ينتشر|انتشار سريع|ألم شديد|التهاب شديد|حساسية شديدة|العين|عيني|bleed|swelling|fever|pus|breath|spread|severe|eye|saignement|gonflement|fièvre|pus|respir|propag|grave|œil)/i;
+  if(red.test(text)){
+    return l==="en"?"⚠️ These symptoms may require in-person medical evaluation. Please see a dermatologist or urgent care promptly."
+      :l==="fr"?"⚠️ Ces symptômes peuvent nécessiter une évaluation médicale directe. Veuillez consulter un dermatologue ou les urgences rapidement."
+      :"⚠️ الأعراض اللي وصفتيها قد تحتاج تقييم طبي مباشر. أنصحك بمراجعة طبيب جلدية أو الطوارئ بأقرب وقت، ولا تعتمدي على المحادثة هنا في هذي الحالة.";
+  }
+  const scan=ls("dermaLastScan",null);
+  const rules = l==="en" ? [
+    [/(acne|pimple|breakout)/i,"For breakouts: use a gentle cleanser twice daily, 2% salicylic acid twice a week at first, niacinamide, light moisturizer, and sunscreen. Never squeeze breakouts; see a doctor if painful/cystic or no improvement after 8 weeks."],
+    [/(dry|flak)/i,"For dryness: use a cream cleanser, hyaluronic acid on damp skin, then a ceramide moisturizer. Avoid hot water and exfoliants for now."],
+    [/(oil|shine|pore)/i,"For oily skin: gentle foaming cleanser, niacinamide, and a light gel moisturizer. Don't skip moisturizer as dehydration can trigger more oil."],
+    [/(sensit|red|irritat|burn)/i,"For sensitivity: keep it simple (gentle cleanser + soothing moisturizer + sunscreen), pause actives temporarily, and patch-test new products."],
+    [/(pigment|spot|dark|melasma)/i,"For pigmentation: daily sunscreen is key, paired with alpha arbutin or vitamin C. Results take 8–12 weeks; consult a doctor for stubborn melasma."],
+    [/(retinol|retinoid)/i,"Retinol: start low twice a week at night on dry skin, don't combine with exfoliants the same night, and avoid during pregnancy or breastfeeding."],
+    [/(sun|spf|screen)/i,"Apply SPF 50 every morning and reapply every 2 hours during direct sun exposure."],
+    [/(line|wrinkle|aging)/i,"For fine lines: retinol at night, vitamin C in the morning, daily sunscreen, and good hydration."]
+  ] : l==="fr" ? [
+    [/(acné|bouton|imperfection)/i,"Pour les imperfections : utilisez un nettoyant doux deux fois par jour, de l'acide salicylique 2% deux fois par semaine au début, de la niacinamide, un hydratant léger et un écran solaire. Ne percez jamais les boutons."],
+    [/(sec|sèche|desquam)/i,"Pour la sécheresse : nettoyant crème, acide hyaluronique sur peau humide puis crème aux céramides. Évitez l'eau chaude et les exfoliants pour le moment."],
+    [/(gras|brillance|pore)/i,"Pour peau grasse : nettoyant moussant doux, niacinamide et gel hydratant léger. N'ignorez pas l'hydratation car la déshydratation peut augmenter le sébum."],
+    [/(sensibl|rougeur|irrit|brûl)/i,"Pour peau sensible : routine simple (nettoyant doux + hydratant apaisant + SPF), pause des actifs et test cutané préalable."],
+    [/(pigment|tache|mélasma)/i,"Pour la pigmentation : écran solaire quotidien essentiel, avec alpha arbutine ou vitamine C. Résultats en 8 à 12 semaines."],
+    [/(rétinol|rétinoïde)/i,"Rétinol : commencez faiblement deux fois par semaine le soir sur peau sèche, sans exfoliant le même soir, et à éviter pendant la grossesse ou l'allaitement."],
+    [/(soleil|spf|solaire)/i,"Appliquez un SPF 50 chaque matin et renouvelez toutes les 2 heures en cas d'exposition directe au soleil."],
+    [/(ridule|ride|âge|vieill)/i,"Pour les ridules : rétinol le soir, vitamine C le matin, SPF quotidien et bonne hydratation."]
+  ] : [
+    [/(حبوب|حب الشباب|بثور|أكن)/,"بالنسبة للحبوب: غسول لطيف مرتين يومياً، وحمض الساليسيليك 2% مرتين أسبوعياً بالبداية، ونياسيناميد، ومرطب خفيف، وواقي شمس. لا تعصريها أبداً. إذا كانت مؤلمة أو متكيسة أو ما تحسنت بعد 8 أسابيع فلازم طبيب."],
+    [/(جاف|جفاف|تقشر)/,"للجفاف: غسول كريمي، سيروم هيالورونيك على بشرة رطبة، ثم مرطب فيه سيراميد. قلّلي الماء الساخن وتجنبي المقشرات حالياً."],
+    [/(دهن|لمعان|مسام)/,"للدهنية: غسول رغوي لطيف، نياسيناميد، ومرطب جل خفيف. لا تتركين المرطب نهائياً لأن هذا يزيد إفراز الدهون."],
+    [/(حساس|احمرار|تهيج|حرقان)/,"للحساسية: بسّطي الروتين (غسول لطيف + مرطب مهدئ + واقي شمس) وأوقفي أي مقشر أو ريتينول مؤقتاً، وجرّبي أي منتج جديد على منطقة صغيرة أولاً."],
+    [/(تصبغ|بقع|هالات|كلف)/,"للتصبغات: واقي الشمس يومياً أهم شي، مع ألفا أربوتين أو فيتامين سي. النتائج تحتاج 8 إلى 12 أسبوعاً. الكلف الشديد يحتاج تقييم طبيب."],
+    [/(ريتينول|ريتينويد)/,"الريتينول: ابدئي بتركيز منخفض مرتين أسبوعياً مساءً، وطبقيه على بشرة جافة، ولا تخلطيه مع المقشرات في نفس الليلة. ممنوع في الحمل والرضاعة."],
+    [/(شمس|spf|واقي)/,"واقي الشمس SPF 50 كل صباح، وجددي كل ساعتين عند التعرض المباشر للشمس."],
+    [/(خطوط|تجاعيد|شيخوخة)/,"للخطوط الدقيقة: ريتينول مساءً، وفيتامين سي صباحاً، وواقي شمس يومياً، وترطيب جيد."]
+  ];
+  const tail = scan ? (l==="en"?`\n\n(Last scan: ${scan.type})`:l==="fr"?`\n\n(Dernière analyse : ${scan.type})`:`\n\n(نتيجة فحصك الأخير: بشرة ${scan.type})`) : "";
+  for(const [re,ans] of rules) if(re.test(text)) return ans+tail;
+  return (l==="en"?"Could you share more details? For example: when did it start, where on the face, is there itching or pain, and what products are you using?"
+    :l==="fr"?"Pourriez-vous donner plus de détails ? Par exemple : quand cela a commencé, où sur le visage, y a-t-il des démangeaisons ou douleurs, et quels produits utilisez-vous ?"
+    :"ممكن توضحين أكثر؟ مثلاً: من متى المشكلة؟ في أي مكان بالوجه؟ هل في حكة أو ألم؟ وإيش المنتجات اللي تستخدمينها حالياً؟")+tail;
+}
+function toggleMic(){listening?stopListening():startListening();}
+function startListening(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert(getLang()==="en"?"Browser does not support speech recognition. Try Chrome.":getLang()==="fr"?"Le navigateur ne prend pas en charge la reconnaissance vocale. Essayez Chrome.":"المتصفح لا يدعم التعرف على الصوت. جرّبي Chrome.");return;}
+  recognition=new SR(); recognition.lang=tr("speechLang"); recognition.interimResults=false;
+  recognition.onresult=e=>{$("chat-text").value=e.results[0][0].transcript; stopListening(); sendChat();};
+  recognition.onerror=()=>stopListening(); recognition.onend=()=>stopListening();
+  recognition.start(); listening=true; $("mic-btn").classList.add("rec");
+}
+function stopListening(){
+  try{recognition&&recognition.stop();}catch(e){}
+  listening=false; const b=$("mic-btn"); if(b) b.classList.remove("rec");
+}
+
+/* ================= المتجر والسلة ================= */
+function productCardHTML(p){
+  const disc=Math.round(p.price*0.5);
+  const visual=p.img?`<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.parentNode.textContent='${p.icon}'">`:p.icon;
+  return `<span class="discount-badge">${escapeHtml(tr("discount_badge"))}</span>
+    <div class="product-visual-box">${visual}</div>
+    <small>${escapeHtml(p.brand)}</small><strong style="font-size:.88rem">${escapeHtml(p.name)}</strong>
+    <small>${escapeHtml(prodNote(p))}</small>
+    <p><del>${p.price} SAR</del> <strong>${disc} SAR</strong></p>
+    <button class="btn-add">${escapeHtml(tr("btn_add_cart"))}</button>`;
+}
+function renderProducts(container,list){
+  container.innerHTML="";
+  list.forEach(p=>{
+    const card=document.createElement("div"); card.className="product-card"; card.innerHTML=productCardHTML(p);
+    card.querySelector(".btn-add").addEventListener("click",()=>addToCart(p.id)); container.appendChild(card);
+  });
+}
+function loadProducts(){
+  const f=$("store-filter").value;
+  renderProducts($("store-grid-container"),PRODUCTS.filter(p=>f==="all"||p.cat===f));
+  renderProducts($("home-products"),[PRODUCTS[3],PRODUCTS[11],PRODUCTS[9],PRODUCTS[0]]);
+  const sel=$("rating-product-select");
+  const prev=sel.value;
+  sel.innerHTML=`<option value="">${escapeHtml(tr("choose_prod"))}</option>`+PRODUCTS.map(p=>`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
+  if(prev) sel.value=prev;
+}
+function saveCart(){localStorage.setItem("dermaCart",JSON.stringify(cart));}
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const ex=cart.find(c=>c.id===id); if(ex) ex.qty++; else cart.push({id,qty:1});
+  saveCart(); updateCart(); toast(tr("toast_added")+p.name);
+}
+function changeQty(id,d){
+  const it=cart.find(c=>c.id===id); if(!it) return;
+  it.qty+=d; if(it.qty<=0) cart=cart.filter(c=>c.id!==id);
+  saveCart(); updateCart();
+}
+function cartTotal(){return cart.reduce((s,c)=>{const p=PRODUCTS.find(x=>x.id===c.id);return p?s+Math.round(p.price*0.5)*c.qty:s;},0);}
+function updateCart(){
+  cart=cart.filter(c=>PRODUCTS.some(p=>p.id===c.id));
+  const list=$("cart-items-list"); list.innerHTML="";
+  if(!cart.length) list.innerHTML='<p style="color:#999;font-size:.85rem">'+escapeHtml(tr("cart_empty"))+'</p>';
+  cart.forEach(c=>{
+    const p=PRODUCTS.find(x=>x.id===c.id); const row=document.createElement("div"); row.className="cart-row";
+    row.innerHTML=`<span style="flex:1">${escapeHtml(p.name)}</span>
+      <span class="qty"><button>−</button><b>${c.qty}</b><button>+</button></span>
+      <span>${Math.round(p.price*0.5)*c.qty} SAR</span>`;
+    const b=row.querySelectorAll("button"); b[0].onclick=()=>changeQty(c.id,-1); b[1].onclick=()=>changeQty(c.id,1);
+    list.appendChild(row);
+  });
+  $("cart-total").textContent=cartTotal()+" SAR";
+  document.querySelectorAll(".cart-count").forEach(e=>e.textContent=cart.reduce((s,c)=>s+c.qty,0));
+}
+function toggleCartModal(){$("cart-modal").classList.toggle("active");backToCart();}
+function openCheckout(){
+  if(!cart.length){alert(tr("cart_empty"));return;}
+  const online=false;
+  $("pay-online").disabled=!online;
+  $("pay-online-box").classList.toggle("disabled",!online);
+  $("online-hint").textContent=tr("online_unavail");
+  $("pay-cod").checked=true;
+  $("cart-view").style.display="none"; $("checkout-view").style.display="flex";
+  $("cart-title").textContent=tr("checkout_modal_title"); $("co-total").textContent=cartTotal()+" SAR";
+}
+function backToCart(){$("cart-view").style.display="block";$("checkout-view").style.display="none";$("cart-title").textContent=tr("cart_modal_title");}
+async function submitOrder(){
+  const customer={name:$("co-name").value.trim(),phone:$("co-phone").value.trim(),city:$("co-city").value.trim(),address:$("co-address").value.trim()};
+  if(!customer.name||!/^05\d{8}$/.test(customer.phone)||!customer.city||!customer.address){alert(getLang()==="en"?"Fill all fields; mobile format: 05xxxxxxxx.":getLang()==="fr"?"Remplissez tous les champs ; format mobile : 05xxxxxxxx.":"عبّي كل البيانات، ورقم الجوال بصيغة 05xxxxxxxx.");return;}
+  const items=cart.map(c=>({id:c.id,qty:c.qty}));
+  const btn=$("co-pay-btn"); btn.disabled=true; btn.textContent="...";
+  try{
+    const orders=ls("dermaOrders",[]); orders.unshift({items,customer,total:cartTotal(),method:"cod",date:new Date().toISOString()});
+    localStorage.setItem("dermaOrders",JSON.stringify(orders));
+    addHistoryLog(tr("pay_cod")+": "+cartTotal()+" SAR");
+    cart=[]; saveCart(); updateCart(); toggleCartModal(); toast(tr("toast_order_ok"));
+  }catch(e){alert(getLang()==="en"?"Error completing order. Please try again.":getLang()==="fr"?"Erreur lors de la commande. Veuillez réessayer.":"حصل خطأ أثناء إتمام الطلب، حاولي مرة ثانية.");}
+  finally{btn.disabled=false;btn.textContent=tr("btn_confirm_order");}
+}
+function submitProductFeedback(){
+  const product=$("rating-product-select").value, opinion=$("rating-opinion").value, notes=$("rating-notes").value.trim();
+  if(!notes||!product){alert(getLang()==="en"?"Select a product and write your notes.":getLang()==="fr"?"Sélectionnez un produit et écrivez vos remarques.":"اختاري المنتج واكتبي ملاحظاتك.");return;}
+  $("feedback-alert").textContent=getLang()==="en"?"Thank you! Your review was recorded.":getLang()==="fr"?"Merci ! Votre avis a été enregistré.":"شكراً لك! تم تسجيل تقييمك.";
+  addHistoryLog(product+" - "+opinion); $("rating-notes").value="";
+}
+
+/* ================= جلب feature_cols من السيرفر (/api/info) ================= */
+async function fetchModelInfo(){
+  try{
+    const r = await fetch(CONFIG.API_BASE + CONFIG.INFO_ENDPOINT);
+    if(r.ok){
+      const info = await r.json();
+      if(Array.isArray(info.feature_cols)) mlFeatureCols = info.feature_cols;
+    }
+  }catch(e){}
+}
+
+/* ================= فحص الوجه المربوط بـ /api/predict ================= */
+async function loadModels(){
+  try{
+    await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights");
+    modelsReady=true; scanStatus(tr("scan_ready"));
+  }catch(e){scanStatus(tr("scan_no_face_model"));}
+}
+async function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert(getLang()==="en"?"Camera not supported or page is not on HTTPS/localhost.":getLang()==="fr"?"Caméra non prise en charge ou page non ouverte en HTTPS/localhost.":"المتصفح لا يدعم الكاميرا، أو الصفحة ليست على HTTPS/localhost.");return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720}},audio:false});
+    $("scan-video").srcObject=stream; $("video-wrap").classList.add("show"); $("camera-controls").style.display="flex"; $("img-wrap").classList.remove("show");
+    scanStatus(tr("scan_cam_guide"));
+  }catch(e){alert(getLang()==="en"?"Camera access denied. Enable permission in browser settings.":getLang()==="fr"?"Accès à la caméra refusé. Autorisez-le dans les paramètres du navigateur.":"لم يتم السماح بالوصول للكاميرا. فعّلي الإذن من إعدادات المتصفح.");}
+}
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $("video-wrap").classList.remove("show"); $("camera-controls").style.display="none";
+}
+let pendingImageReady = false;
+
+function capturePhoto(){
+  const v=$("scan-video"); if(!v.videoWidth){alert(getLang()==="en"?"Camera is not ready yet.":getLang()==="fr"?"La caméra n'est pas encore prête.":"الكاميرا لم تجهز بعد.");return;}
+  const c=$("work-canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  const ctx=c.getContext("2d"); ctx.translate(c.width,0); ctx.scale(-1,1); ctx.drawImage(v,0,0);
+  const img=$("scan-img");
+  img.onload=()=>{ pendingImageReady=true; scanStatus(tr("scan_img_ready")); };
+  img.src=c.toDataURL("image/jpeg",.9);
+  $("img-wrap").classList.add("show");
+  $("scan-result").classList.remove("show");
+  stopCamera();
+}
+function loadImageFile(e){
+  const f=e.target.files[0]; if(!f) return; stopCamera();
+  const img=$("scan-img");
+  img.onload=()=>{ pendingImageReady=true; scanStatus(tr("scan_img_ready")); };
+  img.src=URL.createObjectURL(f);
+  $("img-wrap").classList.add("show");
+  $("scan-result").classList.remove("show");
+}
+function startManualAnalysis(){
+  const ageVal = parseInt($("scan-age").value);
+  if(!ageVal || ageVal < 10 || ageVal > 90){
+    alert(tr("scan_need_age"));
+    $("scan-age").focus();
+    return;
+  }
+  const img = $("scan-img");
+  if(!pendingImageReady || !img.src || !img.complete || !img.naturalWidth){
+    alert(tr("scan_need_img"));
+    return;
+  }
+  analyzeImage(img);
+}
+async function analyzeImage(img){
+  scanStatus(tr("scan_analyzing"));
+  const c=$("work-canvas"), W=img.naturalWidth, H=img.naturalHeight; c.width=W; c.height=H;
+  const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,W,H);
+  let box={x:W*.3,y:H*.25,w:W*.4,h:H*.45};
+  if(modelsReady){
+    try{
+      const det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5}));
+      if(det){const b=det.box;box={x:b.x+b.width*.2,y:b.y+b.height*.25,w:b.width*.6,h:b.height*.55};}
+      else{scanStatus(tr("scan_no_face"));return;}
+    }catch(e){}
+  }
+  const data=ctx.getImageData(Math.max(0,box.x|0),Math.max(0,box.y|0),Math.max(1,box.w|0),Math.max(1,box.h|0)).data;
+  let n=0,sumL=0,sumR=0,sumG=0,sumB=0,bright=0,sumSq=0;
+  for(let i=0;i<data.length;i+=16){
+    const r=data[i],g=data[i+1],b=data[i+2],L=.299*r+.587*g+.114*b;
+    sumL+=L; sumSq+=L*L; n++; sumR+=(r-(g+b)/2); sumG+=g; sumB+=b; if(L>215) bright++;
+  }
+  const meanL=sumL/n, meanR=(sumR/n)+15, meanG=sumG/n, meanB=sumB/n;
+  const std=Math.sqrt(Math.max(0,sumSq/n-meanL*meanL));
+  const oil=clamp((bright/n)*600,0,100), red=clamp((sumR/n-15)*2.2,0,100), dry=clamp((std-25)*2.2,0,100);
+
+  const payload = {
+    age: parseInt($("scan-age").value) || null,
+    sensitive: $("scan-sensitivity").value === "yes",
+    concern: $("scan-concern").value,
+    metrics: {oil, red, dry}
+  };
+  mlFeatureCols.forEach((col, idx)=>{
+    const low = col.toLowerCase();
+    if(low.includes("oil") || low.includes("gloss") || low.includes("shine") || low.includes("sebum")) payload[col] = oil;
+    else if(low.includes("red") || low.includes("erythema")) payload[col] = red;
+    else if(low.includes("dry") || low.includes("hydrat") || low.includes("moisture")) payload[col] = dry;
+    else if(low === "r" || low.includes("_r")) payload[col] = meanR;
+    else if(low === "g" || low.includes("_g")) payload[col] = meanG;
+    else if(low === "b" || low.includes("_b")) payload[col] = meanB;
+    else payload[col] = (idx % 3 === 0 ? oil : idx % 3 === 1 ? red : dry);
+  });
+
+  try{
+    const res = await fetch(CONFIG.API_BASE + CONFIG.PREDICT_ENDPOINT, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("API status " + res.status);
+    const mlData = await res.json();
+    const rawPred = mlData.predicted_skin_type || mlData.skin_type_en || mlData.skin_type_ar || "normal";
+    showResult(rawPred, {oil, red, dry});
+    scanStatus(tr("scan_done"));
+  }catch(err){
+    scanStatus(tr("scan_api_err"));
+  }
+}
+
+function normalizeSkinKey(raw){
+  const s=String(raw||"").toLowerCase();
+  if(s.includes("oily")||s.includes("دهن")||s.includes("gras")) return "oily";
+  if(s.includes("dry")||s.includes("جاف")||s.includes("sèch")||s.includes("sech")) return "dry";
+  if(s.includes("combo")||s.includes("comb")||s.includes("مختلط")||s.includes("mixt")) return "combo";
+  if(s.includes("sens")||s.includes("حساس")) return "sensitive";
+  return "normal";
+}
+function localizeSkinType(raw){
+  const k=normalizeSkinKey(raw);
+  const map=I18N[getLang()].skin_types;
+  return (map && map[k]) || raw;
+}
+
+/* جدول الروتين الأسبوعي المتنوع لكل يوم حسب نوع البشرة */
+function dayPeriodKey(dayIdx, pIdx){return `day${dayIdx}_p${pIdx}`;}
+function toggleWeekPeriodCheck(dayIdx, pIdx){
+  const key = dayPeriodKey(dayIdx, pIdx);
+  weekChecks[key] = !weekChecks[key];
+  localStorage.setItem("dermaWeekChecks", JSON.stringify(weekChecks));
+  const totalPeriods = I18N[getLang()].periods.length;
+  let doneCount = 0;
+  for(let i=0;i<totalPeriods;i++) if(weekChecks[dayPeriodKey(dayIdx,i)]) doneCount++;
+  if(doneCount === totalPeriods && activeWeekDay < 6){
+    activeWeekDay = dayIdx + 1;
+    toast(getLang()==="en"?"Day completed! Moved to next day ✓":getLang()==="fr"?"Jour terminé ! Passage au jour suivant ✓":"تم إتمام اليوم بنجاح ✓ تم الانتقال لليوم التالي");
+  }
+  renderWeekRoutineSection();
+}
+function selectWeekDay(dayIdx){
+  activeWeekDay = dayIdx;
+  renderWeekRoutineSection();
+}
+function pickLocalizedText(obj){
+  const l = getLang();
+  return obj[l] || obj.ar;
+}
+function buildDayScheduleRows(skinKey, sensitive, dayIdx){
+  const periods = I18N[getLang()].periods;
+  const baseKey = sensitive ? "sensitive" : (WEEKLY_BY_SKIN[skinKey] ? skinKey : "normal");
+  const dayPlan = WEEKLY_BY_SKIN[baseKey][dayIdx % 7];
+
+  const rowsData = [
+    {p:periods[0], r:pickLocalizedText(dayPlan.am), special:false},
+    {p:periods[1], r:pickLocalizedText(dayPlan.mid), special:false},
+    {p:periods[2], r:pickLocalizedText(dayPlan.aft), special:false},
+    {p:periods[3], r:pickLocalizedText(dayPlan.pm), special:!!dayPlan.pm.special},
+    {p:periods[4], r:pickLocalizedText(dayPlan.sleep), special:false}
+  ];
+
+  return rowsData.map((x, pIdx)=>{
+    const isChecked = !!weekChecks[dayPeriodKey(dayIdx, pIdx)];
+    return `<tr>
+      <td><b>${escapeHtml(x.p)}</b></td>
+      <td class="${x.special?"special":""}">${escapeHtml(x.r)}</td>
+      <td><button type="button" class="check-btn-mini ${isChecked?"done":""}" onclick="toggleWeekPeriodCheck(${dayIdx},${pIdx})">${isChecked?"✓":"○"}</button></td>
+    </tr>`;
+  });
+}
+function renderWeekRoutineSection(){
+  const tabsBox = $("week-day-tabs"), tbl = $("res-schedule");
+  if(!tabsBox || !tbl) return;
+  const days = I18N[getLang()].week_days;
+  const totalPeriods = I18N[getLang()].periods.length;
+  tabsBox.innerHTML = "";
+  days.forEach((dLabel, idx)=>{
+    let doneCount = 0;
+    for(let p=0;p<totalPeriods;p++) if(weekChecks[dayPeriodKey(idx,p)]) doneCount++;
+    const isCompleted = doneCount >= totalPeriods;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "day-tab-btn" + (idx===activeWeekDay?" active":"") + (isCompleted?" completed-day":"");
+    btn.textContent = (isCompleted ? "✓ " : "") + dLabel;
+    btn.onclick = ()=>selectWeekDay(idx);
+    tabsBox.appendChild(btn);
+  });
+  const rows = buildDayScheduleRows(lastResultMeta.skinKey, lastResultMeta.sensitive, activeWeekDay);
+  tbl.innerHTML = `<thead><tr><th>${tr("sched_th_period")}</th><th>${tr("sched_th_routine")}</th><th>${tr("sched_th_done")}</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+function showResult(type,m){
+  const l=getLang();
+  const key=normalizeSkinKey(type);
+  const displayType=localizeSkinType(type);
+  const age=parseInt($("scan-age").value)||22;
+  const isSensitive=$("scan-sensitivity").value==="yes" || key==="sensitive";
+  const concern=$("scan-concern").value;
+
+  $("res-type").textContent=displayType;
+  $("m-oil").style.width=m.oil+"%";
+  $("m-red").style.width=m.red+"%";
+  $("m-dry").style.width=m.dry+"%";
+
+  const sol=[];
+  const tags=[key];
+
+  // 1. توصيات مخصصة حسب الفئة العمرية
+  if(age < 25){
+    sol.push(l==="en"
+      ? `Age (${age}): Focus on gentle cleansing, lightweight hydration, and daily SPF 50 without heavy anti-aging actives.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Privilégiez un nettoyage doux, une hydratation légère et un SPF 50 quotidien sans actifs anti-âge forts.`
+      : `الفئة العمرية (${age} سنة): ركّزي على التنظيف اللطيف والترطيب الخفيف وواقي الشمس اليومي دون إجهاد البشرة بأحماض أو ريتينول قوي.`);
+  } else if(age >= 25 && age < 35){
+    sol.push(l==="en"
+      ? `Age (${age}): Preventive care stage—add antioxidants (Vitamin C or Niacinamide) in the morning to protect collagen and even skin tone.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Phase préventive — ajoutez des antioxydants (Vitamine C ou Niacinamide) le matin pour protéger le collagène.`
+      : `الفئة العمرية (${age} سنة): مرحلة الوقاية والحفاظ على النضارة—أضيفي مضادات الأكسدة صباحاً لحماية الكولاجين وتوحيد اللون.`);
+  } else {
+    sol.push(l==="en"
+      ? `Age (${age}): Renewal & firming stage—prioritize barrier-repair ceramides, peptides/retinol (if non-sensitive), and strict sun protection.`
+      : l==="fr"
+      ? `Âge (${age} ans) : Phase renouvellement — privilégiez les céramides réparateurs, le rétinol doux (si non sensible) et une protection solaire stricte.`
+      : `الفئة العمرية (${age} سنة): مرحلة تجديد الخلايا ودعم المرونة—ركّزي على السيراميد المرمم، وتجديد البشرة مساءً مع ترطيب عميق وواقي شمس يومي.`);
+    if(!isSensitive) tags.push("aging");
+  }
+
+  // 2. توصيات مخصصة حسب نوع البشرة + هل هي حساسة أم غير حساسة
+  if(isSensitive){
+    tags.push("sensitive");
+    sol.push(l==="en"
+      ? "Sensitive skin protocol: Use fragrance-free, alcohol-free soothing formulas (Panthenol, Centella, Ceramides) and avoid harsh acids/scrubs."
+      : l==="fr"
+      ? "Protocole peau sensible : Utilisez des formules apaisantes sans parfum ni alcool (Panthénol, Céramides) et évitez les acides irritants."
+      : "بما أن بشرتك حساسة: تم استبعاد المقشرات القوية والعطور، والتركيز على المكونات المهدئة والمرممة للحاجز مثل البانثينول والسيراميد.");
+    if(key==="oily"||key==="combo"){
+      sol.push(l==="en"?"For sensitive oily/combination skin: use a gentle foaming cleanser (Toleriane/CeraVe) and lightweight non-comedogenic soothing gel."
+        :l==="fr"?"Pour peau mixte/grasse sensible : nettoyant moussant très doux et gel apaisant léger non comédogène."
+        :"لبشرتك الدهنية/المختلطة الحساسة: استخدمي غسولاً رغوياً لطيفاً خالياً من العطور مع ترطيب خفيف يهدئ الاحمرار دون سد المسام.");
+    } else if(key==="dry"){
+      sol.push(l==="en"?"For sensitive dry skin: creamy soap-free cleanser + Hyaluronic Acid on damp skin + rich barrier balm."
+        :l==="fr"?"Pour peau sèche sensible : nettoyant crème sans savon + acide hyaluronique + baume réparateur riche."
+        :"لبشرتك الجافة الحساسة: غسول كريمي بدون صابون + هيالورونيك على بشرة رطبة + بلسم مرمم غني بالسيراميد.");
+    }
+  } else {
+    if(key==="oily"){
+      sol.push(l==="en"?"Non-sensitive oily skin: use Niacinamide 10% in the morning and Salicylic Acid (BHA 2%) 2–3 nights/week to control sebum and pores."
+        :l==="fr"?"Peau grasse non sensible : Niacinamide 10% le matin et acide salicylique (BHA 2%) 2 à 3 soirs/semaine pour réguler le sébum."
+        :"لبشرتك الدهنية غير الحساسة: استخدمي النياسيناميد صباحاً ومقشر BHA (ساليسيليك 2%) مرتين إلى 3 مرات أسبوعياً لتنظيم الدهون وتنقية المسام.");
+    } else if(key==="dry"){
+      sol.push(l==="en"?"Non-sensitive dry skin: layer Hyaluronic Acid serum under a rich Ceramide cream and avoid hot water."
+        :l==="fr"?"Peau sèche non sensible : superposez un sérum hyaluronique sous une crème riche aux céramides."
+        :"لبشرتك الجافة غير الحساسة: ضعي سيروم الهيالورونيك على بشرة رطبة ثم مرطب غني بالسيراميد لحبس الرطوبة.");
+    } else if(key==="combo"){
+      sol.push(l==="en"?"Non-sensitive combination skin: apply Niacinamide/BHA on the T-zone and richer hydration on the cheeks."
+        :l==="fr"?"Peau mixte non sensible : Niacinamide/BHA sur la zone T et hydratation plus riche sur les joues."
+        :"لبشرتك المختلطة غير الحساسة: وزّعي النياسيناميد على منطقة الجبهة والأنف، ومرطباً أغنى على الخدين.");
+    } else {
+      sol.push(l==="en"?"Balanced normal skin: maintain glow with gentle cleansing, antioxidant serum, moisturizer, and daily SPF 50."
+        :l==="fr"?"Peau normale équilibrée : maintenez l'éclat avec nettoyage doux, sérum antioxydant, hydratant et SPF 50."
+        :"لبشرتك العادية: حافظي على توازنها بغسول لطيف، وسيروم مرطب ومضاد للأكسدة، وواقي شمس SPF 50 يومياً.");
+    }
+  }
+
+  // 3. توصيات مخصصة حسب المشكلة الأساسية المختارة
+  if(concern==="acne"){
+    tags.push("acne");
+    sol.push(isSensitive
+      ? (l==="en"?"Acne on sensitive skin: avoid harsh scrubs; use soothing B5 repair care and spot-treat gently."
+        :l==="fr"?"Acné sur peau sensible : évitez les exfoliants forts ; privilégiez un soin réparateur apaisant B5."
+        :"للحبوب مع البشرة الحساسة: تجنبي المقشرات القوية والأحماض المركزة، واعتمدي على تهدئة الالتهاب وترميم الحاجز بمنتجات لطيفة.")
+      : (l==="en"?"Acne on non-sensitive skin: incorporate 2% Salicylic Acid (BHA) and Niacinamide to unclog pores; never squeeze blemishes."
+        :l==="fr"?"Acné sur peau non sensible : intégrez l'acide salicylique 2% (BHA) et la niacinamide pour désincruster les pores."
+        :"للحبوب مع البشرة غير الحساسة: استخدمي حمض الساليسيليك 2% (BHA) أو علاج الحبوب الموضعي مع النياسيناميد لتنظيف المسام وتقليل البثور."));
+  } else if(concern==="dark"){
+    tags.push("dark");
+    sol.push(l==="en"
+      ? "Pigmentation & dark spots: pair Alpha Arbutin or Anti-Pigment care with strict daily SPF 50 reapplication to prevent darkening."
+      : l==="fr"
+      ? "Pigmentation et taches : associez l'Alpha Arbutine ou un soin anti-taches à une application stricte de SPF 50."
+      : "للتصبغات والهالات: استخدمي ألفا أربوتين أو سيروم تفتيح لطيف مع الالتزام بواقي الشمس SPF 50 وتجديده نهاراً لمنع عودة التصبغ.");
+  } else if(concern==="aging"){
+    tags.push("aging");
+    sol.push(isSensitive
+      ? (l==="en"?"Fine lines on sensitive skin: prioritize deep Hyaluronic + Ceramide plumping hydration rather than strong retinol."
+        :l==="fr"?"Ridules sur peau sensible : privilégiez l'hydratation repulpante acide hyaluronique + céramides plutôt qu'un rétinol fort."
+        :"للخطوط الدقيقة مع البشرة الحساسة: اعتمدي على الترطيب المكثف بالهيالورونيك والسيراميد لملء الخطوط بلطف دون تهيج.")
+      : (l==="en"?"Fine lines on non-sensitive skin: apply Retinol 0.5% at night 2–3 times a week (avoid during pregnancy/breastfeeding) + SPF 50 every morning."
+        :l==="fr"?"Ridules sur peau non sensible : appliquez du Rétinol 0,5% le soir 2 à 3 fois/semaine + SPF 50 chaque matin."
+        :"للخطوط الدقيقة مع البشرة غير الحساسة: استخدمي الريتينول مساءً بالتدريج (ممنوع في الحمل والرضاعة) مع ترطيب جيد وواقي شمس صباحاً."));
+  }
+
+  if(m.red>70){
+    sol.push(l==="en"?"High redness detected in photo: keep routine minimal and consult a dermatologist if persistent."
+      :l==="fr"?"Rougeurs élevées détectées : gardez une routine minimale et consultez un dermatologue si cela persiste."
+      :"نسبة الاحمرار مرتفعة في الصورة: التزمي بالمنتجات المهدئة فقط، وراجعي طبيب جلدية إذا استمر التهيج.");
+  }
+
+  $("res-solutions").innerHTML=sol.map(s=>`<li>${escapeHtml(s)}</li>`).join("");
+  lastResultMeta = {skinKey:key, tags, sensitive: isSensitive};
+  renderWeekRoutineSection();
+  renderDietRoutine();
+
+  // تصفية وترتيب المنتجات بدقة حسب: الحساسية أولاً، ثم العمر، ثم المشكلة ونوع البشرة
+  const scoredProducts = PRODUCTS.filter(p => {
+    if(isSensitive && !p.sensitiveSafe) return false;
+    if(age < p.ageMin || age > p.ageMax) return false;
+    return true;
+  }).map(p => {
+    let score = 0;
+    if(concern !== "none" && p.for.includes(concern)) score += 5;
+    if(p.for.includes(key)) score += 3;
+    if(isSensitive && p.for.includes("sensitive")) score += 4;
+    if(!isSensitive && concern === "acne" && !p.sensitiveSafe) score += 2;
+    if(age >= 30 && p.for.includes("aging")) score += 3;
+    return {product: p, score};
+  }).filter(x => x.score > 0 || x.product.cat === "sunscreen")
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 5)
+    .map(x => x.product);
+
+  const box=$("res-products"); box.innerHTML="";
+  scoredProducts.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="btn-secondary";
+    b.textContent=tr("btn_add_short")+p.name;
+    b.onclick=()=>{addToCart(p.id);b.disabled=true;};
+    box.appendChild(b);
+  });
+
+  $("scan-result").classList.add("show");
+  localStorage.setItem("dermaScans",String((ls("dermaScans",0)||0)+1));
+  localStorage.setItem("dermaLastScan",JSON.stringify({type:displayType,rawType:type,tags,age,sensitive:isSensitive,concern}));
+  addHistoryLog(`${displayType} (${age} ${l==="en"?"yrs":l==="fr"?"ans":"سنة"} - ${isSensitive?(l==="en"?"Sensitive":l==="fr"?"Sensible":"حساسة"):(l==="en"?"Non-sensitive":l==="fr"?"Non sensible":"غير حساسة")})`);
+}
+
+
+window.addEventListener("load",()=>{
+  const t=localStorage.getItem("dermaTheme"); if(t) document.body.className="theme-"+t;
+  applyLanguage();
+  loadWaterUI();
+  fetchModelInfo();
+  if(window.faceapi) loadModels(); else scanStatus(tr("scan_no_face_api"));
+});
+</script>
+</body>
+</html>
