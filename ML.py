@@ -8,13 +8,26 @@ import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
-from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
+from sklearn.model_selection import (
+    train_test_split,
+    cross_val_score,
+    cross_validate,
+    RepeatedStratifiedKFold,
+)
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    classification_report,
+    make_scorer,
+    recall_score,
+)
 
 RANDOM_STATE = 42
 
@@ -51,12 +64,14 @@ ENGINEERED_COLS = [
     "Acne_Index",
     "Aging_Lines_Index",
     "Oil_vs_Dry_Diff",
+    "Dry_vs_Oil_Axis",
+    "Dry_Not_Oily",
 ]
 
 FEATURE_COLS = BASE_COLS + ENGINEERED_COLS
 
 
-def _make_knn(k_feat: int, k: int, weights: str = "distance", p: int = 1):
+def _make_knn(k_feat, k: int, weights: str = "distance", p: int = 1):
     return make_pipeline(
         StandardScaler(),
         SelectKBest(f_classif, k=k_feat),
@@ -64,11 +79,12 @@ def _make_knn(k_feat: int, k: int, weights: str = "distance", p: int = 1):
     )
 
 
-def _make_svm(k_feat: int, C: float, kernel: str, gamma: str = "scale"):
+def _make_svm(k_feat, C: float, kernel: str, gamma="scale", class_weight="balanced"):
     return make_pipeline(
         StandardScaler(),
         SelectKBest(f_classif, k=k_feat),
-        SVC(C=C, kernel=kernel, gamma=gamma, random_state=RANDOM_STATE),
+        SVC(C=C, kernel=kernel, gamma=gamma, class_weight=class_weight,
+            random_state=RANDOM_STATE),
     )
 
 
@@ -101,6 +117,11 @@ def _add_features(df_num: pd.DataFrame) -> pd.DataFrame:
     ) / 2.0
     out["Oil_vs_Dry_Diff"] = (
         out["Excessive oil (0-5)"] - out["Dehydration (0-5)(5 very dehydrated)"]
+    )
+    out["Dry_vs_Oil_Axis"] = out["Dryness_Index"] - out["Shine_Oil_Index"]
+    out["Dry_Not_Oily"] = (
+        out["Dehydration (0-5)(5 very dehydrated)"]
+        * (5.0 - out["Excessive oil (0-5)"]) / 5.0
     )
     return out[FEATURE_COLS]
 
@@ -149,40 +170,6 @@ def load_dataset():
 
 def load_and_train_models():
     X, y, medians, _ = load_dataset()
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
-
-    feat_counts = [10, 12, 14, 15, 16, 18]
-    knn_grid = [
-        (kf, k, w, p)
-        for kf in feat_counts
-        for k in (3, 5, 7, 9, 11)
-        for w in ("uniform", "distance")
-        for p in (1, 2)
-    ]
-    svm_grid = [
-        (kf, c, kern, "scale")
-        for kf in feat_counts
-        for c in (0.1, 0.25, 0.5, 1.0, 2.0, 5.0)
-        for kern in ("linear", "rbf")
-    ]
-
-    knn_cv_scores = {
-        params: float(cross_val_score(_make_knn(*params), X, y, cv=cv).mean() * 100)
-        for params in knn_grid
-    }
-    svm_cv_scores = {
-        params: float(cross_val_score(_make_svm(*params), X, y, cv=cv).mean() * 100)
-        for params in svm_grid
-    }
-
-    best_knn_params = max(
-        knn_cv_scores,
-        key=lambda prm: (knn_cv_scores[prm], prm[2] == "distance", -abs(prm[1] - 7)),
-    )
-    best_svm_params = max(
-        svm_cv_scores,
-        key=lambda prm: (svm_cv_scores[prm], prm[2] == "linear", -abs(prm[1] - 0.5)),
-    )
 
     X_trainval, X_test, y_trainval, y_test = train_test_split(
         X, y, test_size=0.15, random_state=RANDOM_STATE, stratify=y
@@ -193,6 +180,54 @@ def load_and_train_models():
         test_size=15 / 85,
         random_state=RANDOM_STATE,
         stratify=y_trainval,
+    )
+
+    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=RANDOM_STATE)
+
+    feat_counts = [10, 14, 18, 22, "all"]
+    knn_grid = [
+        (kf, k, w, p)
+        for kf in feat_counts
+        for k in (3, 5, 7, 9, 11, 13)
+        for w in ("uniform", "distance")
+        for p in (1, 2)
+    ]
+    svm_grid = [
+        (kf, c, "linear", "scale")
+        for kf in feat_counts
+        for c in (0.05, 0.1, 0.25, 0.5, 1.0)
+    ] + [
+        (kf, c, "rbf", g)
+        for kf in feat_counts
+        for c in (0.5, 1.0, 5.0, 10.0)
+        for g in ("scale", 0.01, 0.03)
+    ]
+
+    print(f"Searching KNN settings ({len(knn_grid)})...", flush=True)
+    knn_cv_scores = {}
+    for i, params in enumerate(knn_grid, 1):
+        knn_cv_scores[params] = float(
+            cross_val_score(_make_knn(*params), X_trainval, y_trainval, cv=cv).mean() * 100
+        )
+        if i % 20 == 0:
+            print(f"  KNN {i}/{len(knn_grid)}", flush=True)
+
+    print(f"Searching SVM settings ({len(svm_grid)})...", flush=True)
+    svm_cv_scores = {}
+    for i, params in enumerate(svm_grid, 1):
+        svm_cv_scores[params] = float(
+            cross_val_score(_make_svm(*params), X_trainval, y_trainval, cv=cv).mean() * 100
+        )
+        if i % 20 == 0:
+            print(f"  SVM {i}/{len(svm_grid)}", flush=True)
+
+    best_knn_params = max(
+        knn_cv_scores,
+        key=lambda prm: (knn_cv_scores[prm], prm[2] == "distance", -abs(prm[1] - 7)),
+    )
+    best_svm_params = max(
+        svm_cv_scores,
+        key=lambda prm: (svm_cv_scores[prm], prm[2] == "linear", -abs(prm[1] - 0.5)),
     )
 
     knn_model = _make_knn(*best_knn_params).fit(X_train, y_train)
@@ -334,10 +369,10 @@ if __name__ == "__main__":
         print(classification_report(y_test, preds, labels=class_names, zero_division=0))
         print("=" * 60)
 
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
-    cv_knn = cross_val_score(_make_knn(*knn_cfg), X, y, cv=cv)
-    cv_svm = cross_val_score(_make_svm(*svm_cfg), X, y, cv=cv)
-    print("5-Fold Stratified CV Accuracy (mean +/- std):")
+    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=RANDOM_STATE)
+    cv_knn = cross_val_score(_make_knn(*knn_cfg), X_trainval, y_trainval, cv=cv)
+    cv_svm = cross_val_score(_make_svm(*svm_cfg), X_trainval, y_trainval, cv=cv)
+    print("Repeated 5-Fold CV on train+val (mean +/- std):")
     print(f"  KNN: {cv_knn.mean() * 100:.2f}% +/- {cv_knn.std() * 100:.2f}")
     print(f"  SVM: {cv_svm.mean() * 100:.2f}% +/- {cv_svm.std() * 100:.2f}")
     print("=" * 60)
@@ -397,6 +432,25 @@ if __name__ == "__main__":
     print("=" * 60)
     print(" Pipeline Execution Completed Successfully.")
 
+    # مقارنة نماذج إضافية (قبل الرسومات حتى تظهر النتائج بدون انتظار النوافذ)
+    print("=" * 60)
+    print("Extra models (Repeated CV on train+val):")
+    dry_recall = make_scorer(recall_score, labels=["dry"], average="macro")
+    candidates = {
+        "SVM (current)": _make_svm(*svm_cfg),
+        "KNN (current)": _make_knn(*knn_cfg),
+        "LogReg C=0.1": make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=2000)),
+        "LogReg C=1": make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000)),
+        "RandomForest": RandomForestClassifier(n_estimators=300, random_state=RANDOM_STATE),
+    }
+    for nm, mdl in candidates.items():
+        r = cross_validate(
+            mdl, X_trainval, y_trainval, cv=cv,
+            scoring={"acc": "accuracy", "dry": dry_recall},
+        )
+        print(f"  {nm:<16} acc {r['test_acc'].mean() * 100:5.2f}% | dry recall {r['test_dry'].mean() * 100:5.2f}%")
+    print("=" * 60)
+
     soft_pink = LinearSegmentedColormap.from_list(
         "soft_pink", ["#fff0f3", "#ffccd5", "#ffb3c6", "#ff8fa3"]
     )
@@ -424,7 +478,7 @@ if __name__ == "__main__":
     if SHOW_PLOTS:
         plt.show()
 
-    labels = ["Validation", "Test", "5-Fold CV"]
+    labels = ["Validation", "Test", "Repeated CV"]
     knn_vals = [knn_val_acc, results["KNN"]["acc"], cv_knn.mean() * 100]
     svm_vals = [svm_val_acc, results["SVM"]["acc"], cv_svm.mean() * 100]
     x = np.arange(len(labels))
