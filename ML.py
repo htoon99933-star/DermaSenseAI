@@ -1,13 +1,17 @@
 import os
+import warnings
+warnings.filterwarnings("ignore")
+
 import numpy as np
 import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
-from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
@@ -15,86 +19,217 @@ from sklearn.metrics import accuracy_score, confusion_matrix, classification_rep
 RANDOM_STATE = 42
 
 SKIN_FILES = [
-    "skinalaysis_labeling_train1.csv",
-    "skinanalysis_valid1.csv",
+    ("skinalaysis_labeling_train1.csv", "dark spots(0-5)"),
+    ("skinanalysis_valid1.csv", "pigmentation(0-5)"),
 ]
 
+BASE_COLS = [
+    "Acne_Severity (0-5)",
+    "blackheads",
+    "whiteheads",
+    "Open pores (0-5)",
+    "Excessive oil (0-5)",
+    "Skin irritation (0-5)",
+    "Skin sensitivity (0-5)",
+    "Redness Severity (0-5)",
+    "Fine line around eyes(0-5)",
+    "Eye puffiness(0-5)",
+    "Dark circles around eyes(0-5)",
+    "Wrinkes on forehead(0-5)",
+    "Skin elasticity(0-5)(5-not elastic at all)",
+    "Dehydration (0-5)(5 very dehydrated)",
+    "post acne marks(0-5)",
+    "uneven skin(0-5)",
+    "freckles(0-5)",
+    "Pigmentation_Score (0-5)",
+]
 
-def _make_knn(k: int):
-    return make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+ENGINEERED_COLS = [
+    "Shine_Oil_Index",
+    "Redness_Irritation_Index",
+    "Dryness_Index",
+    "Acne_Index",
+    "Aging_Lines_Index",
+    "Oil_vs_Dry_Diff",
+]
+
+FEATURE_COLS = BASE_COLS + ENGINEERED_COLS
 
 
-def _make_svm(C: float, kernel: str):
-    return make_pipeline(StandardScaler(), SVC(C=C, kernel=kernel, random_state=RANDOM_STATE))
+def _make_knn(k_feat: int, k: int, weights: str = "distance", p: int = 1):
+    return make_pipeline(
+        StandardScaler(),
+        SelectKBest(f_classif, k=k_feat),
+        KNeighborsClassifier(n_neighbors=k, weights=weights, p=p),
+    )
 
 
-def load_and_train_models():
+def _make_svm(k_feat: int, C: float, kernel: str, gamma: str = "scale"):
+    return make_pipeline(
+        StandardScaler(),
+        SelectKBest(f_classif, k=k_feat),
+        SVC(C=C, kernel=kernel, gamma=gamma, random_state=RANDOM_STATE),
+    )
+
+
+def _add_features(df_num: pd.DataFrame) -> pd.DataFrame:
+    out = pd.DataFrame(index=df_num.index)
+    for col in BASE_COLS:
+        if col in df_num.columns:
+            out[col] = pd.to_numeric(df_num[col], errors="coerce").clip(0, 5)
+        else:
+            out[col] = np.nan
+
+    out["Shine_Oil_Index"] = (out["Excessive oil (0-5)"] + out["Open pores (0-5)"]) / 2.0
+    out["Redness_Irritation_Index"] = (
+        out["Redness Severity (0-5)"]
+        + out["Skin irritation (0-5)"]
+        + out["Skin sensitivity (0-5)"]
+    ) / 3.0
+    out["Dryness_Index"] = (
+        out["Dehydration (0-5)(5 very dehydrated)"]
+        + out["Skin elasticity(0-5)(5-not elastic at all)"]
+    ) / 2.0
+    out["Acne_Index"] = (
+        out["Acne_Severity (0-5)"]
+        + out["blackheads"]
+        + out["whiteheads"]
+        + out["post acne marks(0-5)"]
+    ) / 4.0
+    out["Aging_Lines_Index"] = (
+        out["Fine line around eyes(0-5)"] + out["Wrinkes on forehead(0-5)"]
+    ) / 2.0
+    out["Oil_vs_Dry_Diff"] = (
+        out["Excessive oil (0-5)"] - out["Dehydration (0-5)(5 very dehydrated)"]
+    )
+    return out[FEATURE_COLS]
+
+
+def load_dataset():
     frames = []
-    for name in SKIN_FILES:
-        if not os.path.exists(name):
+    missing_before = 0
+
+    for fname, pig_col in SKIN_FILES:
+        if not os.path.exists(fname):
             continue
-        df = pd.read_csv(name, sep=None, engine="python", encoding="utf-8-sig")
+        df = pd.read_csv(fname, sep=None, engine="python", encoding="utf-8-sig")
         df.columns = df.columns.str.strip()
-        frames.append(df)
+        df = df.dropna(subset=["Image_ID"]).copy()
+        df["Skin_Type"] = (
+            df["Image_ID"].astype(str).str.split("_").str[0].str.strip().str.lower()
+        )
+        df = df[df["Skin_Type"].isin(["dry", "normal", "oily"])].copy()
+
+        if "Pigmentation_Score (0-5)" not in df.columns and pig_col in df.columns:
+            df["Pigmentation_Score (0-5)"] = df[pig_col]
+
+        sub_num = pd.DataFrame(index=df.index)
+        for col in BASE_COLS:
+            if col in df.columns:
+                sub_num[col] = pd.to_numeric(df[col], errors="coerce")
+                missing_before += int(sub_num[col].isna().sum())
+            else:
+                sub_num[col] = np.nan
+                missing_before += int(len(df))
+
+        eng_df = _add_features(sub_num)
+        eng_df["Skin_Type"] = df["Skin_Type"].values
+        frames.append(eng_df)
 
     if not frames:
         raise FileNotFoundError("No skin-analysis CSV files found.")
 
-    common_cols = list(frames[0].columns)
-    for df in frames[1:]:
-        common_cols = [c for c in common_cols if c in df.columns]
-
-    data = pd.concat([df[common_cols] for df in frames], ignore_index=True)
-    data = data.dropna(subset=["Image_ID"])
-    data["Skin_Type"] = data["Image_ID"].astype(str).str.split("_").str[0].str.strip().str.lower()
-    data = data[data["Skin_Type"].isin(["dry", "normal", "oily"])]
-
-    ignore_cols = {"Number", "Image_ID", "Skin_Type"}
-    feature_cols = [c for c in data.columns if c not in ignore_cols]
-
-    X = data[feature_cols].apply(pd.to_numeric, errors="coerce")
+    data = pd.concat(frames, ignore_index=True)
     y = data["Skin_Type"]
+    X_raw = data[FEATURE_COLS]
+    medians = X_raw.median()
+    X = X_raw.fillna(medians)
+    return X, y, medians, missing_before
 
-    medians = X.median()
-    X = X.fillna(medians)
+
+def load_and_train_models():
+    X, y, medians, _ = load_dataset()
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+
+    feat_counts = [10, 12, 14, 15, 16, 18]
+    knn_grid = [
+        (kf, k, w, p)
+        for kf in feat_counts
+        for k in (3, 5, 7, 9, 11)
+        for w in ("uniform", "distance")
+        for p in (1, 2)
+    ]
+    svm_grid = [
+        (kf, c, kern, "scale")
+        for kf in feat_counts
+        for c in (0.1, 0.25, 0.5, 1.0, 2.0, 5.0)
+        for kern in ("linear", "rbf")
+    ]
+
+    knn_cv_scores = {
+        params: float(cross_val_score(_make_knn(*params), X, y, cv=cv).mean() * 100)
+        for params in knn_grid
+    }
+    svm_cv_scores = {
+        params: float(cross_val_score(_make_svm(*params), X, y, cv=cv).mean() * 100)
+        for params in svm_grid
+    }
+
+    best_knn_params = max(
+        knn_cv_scores,
+        key=lambda prm: (knn_cv_scores[prm], prm[2] == "distance", -abs(prm[1] - 7)),
+    )
+    best_svm_params = max(
+        svm_cv_scores,
+        key=lambda prm: (svm_cv_scores[prm], prm[2] == "linear", -abs(prm[1] - 0.5)),
+    )
 
     X_trainval, X_test, y_trainval, y_test = train_test_split(
         X, y, test_size=0.15, random_state=RANDOM_STATE, stratify=y
     )
     X_train, X_val, y_train, y_val = train_test_split(
-        X_trainval, y_trainval, test_size=15 / 85,
-        random_state=RANDOM_STATE, stratify=y_trainval
+        X_trainval,
+        y_trainval,
+        test_size=15 / 85,
+        random_state=RANDOM_STATE,
+        stratify=y_trainval,
     )
 
-    knn_grid = [1, 3, 5, 7, 9, 11, 15]
-    svm_grid = [(C, k) for C in (0.1, 1, 10) for k in ("linear", "rbf")]
+    knn_model = _make_knn(*best_knn_params).fit(X_train, y_train)
+    svm_model = _make_svm(*best_svm_params).fit(X_train, y_train)
 
-    knn_val = {
-        k: accuracy_score(y_val, _make_knn(k).fit(X_train, y_train).predict(X_val)) * 100
-        for k in knn_grid
-    }
-    svm_val = {
-        (C, k): accuracy_score(y_val, _make_svm(C, k).fit(X_train, y_train).predict(X_val)) * 100
-        for C, k in svm_grid
-    }
-
-    best_k = max(knn_val, key=lambda k: (knn_val[k], -abs(k - 5)))
-    best_svm = max(svm_val, key=lambda p: (svm_val[p], p[1] == "rbf", -abs(p[0] - 1)))
-
-    knn_model = _make_knn(best_k).fit(X_train, y_train)
-    svm_model = _make_svm(*best_svm).fit(X_train, y_train)
+    selected_svm_features = [
+        str(col)
+        for col in np.array(FEATURE_COLS)[svm_model.named_steps["selectkbest"].get_support()]
+    ]
 
     test_acc = {
-        "KNN": round(accuracy_score(y_test, knn_model.predict(X_test)) * 100, 2),
-        "SVM": round(accuracy_score(y_test, svm_model.predict(X_test)) * 100, 2),
+        "KNN": round(float(accuracy_score(y_test, knn_model.predict(X_test)) * 100), 2),
+        "SVM": round(float(accuracy_score(y_test, svm_model.predict(X_test)) * 100), 2),
     }
 
     return {
-        "feature_cols": feature_cols,
+        "feature_cols": FEATURE_COLS,
+        "selected_svm_features": selected_svm_features,
         "knn_model": knn_model,
         "svm_model": svm_model,
-        "best_k": best_k,
-        "best_svm": {"C": best_svm[0], "kernel": best_svm[1]},
+        "best_k": best_knn_params[1],
+        "best_knn": {
+            "top_features": best_knn_params[0],
+            "n_neighbors": best_knn_params[1],
+            "weights": best_knn_params[2],
+            "p": best_knn_params[3],
+        },
+        "best_svm": {
+            "top_features": best_svm_params[0],
+            "C": best_svm_params[1],
+            "kernel": best_svm_params[2],
+            "gamma": best_svm_params[3],
+        },
+        "cv_accuracy": {
+            "KNN": round(knn_cv_scores[best_knn_params], 2),
+            "SVM": round(svm_cv_scores[best_svm_params], 2),
+        },
         "test_accuracy": test_acc,
         "medians": medians.to_dict(),
     }
@@ -104,22 +239,29 @@ BUNDLE = load_and_train_models()
 
 
 def predict_skin_type(features_dict: dict, model_name: str = "SVM") -> dict:
-    feature_cols = BUNDLE["feature_cols"]
-    row_data = {col: float(features_dict.get(col, BUNDLE["medians"].get(col, 0.0))) for col in feature_cols}
-    row = pd.DataFrame([row_data], columns=feature_cols)
-    row = row.fillna(BUNDLE["medians"])
+    base_input = {}
+    for col in BASE_COLS:
+        val = features_dict.get(col, BUNDLE["medians"].get(col, 0.0))
+        try:
+            num_val = float(val)
+        except (TypeError, ValueError):
+            num_val = float(BUNDLE["medians"].get(col, 0.0))
+        base_input[col] = num_val
+
+    row_df = _add_features(pd.DataFrame([base_input]))
+    row_df = row_df.fillna(BUNDLE["medians"])
 
     chosen = model_name.upper()
     if chosen == "KNN":
-        pred = BUNDLE["knn_model"].predict(row)[0]
+        pred = BUNDLE["knn_model"].predict(row_df)[0]
     else:
         chosen = "SVM"
-        pred = BUNDLE["svm_model"].predict(row)[0]
+        pred = BUNDLE["svm_model"].predict(row_df)[0]
 
     return {
         "model_used": chosen,
         "predicted_skin_type": str(pred),
-        "inputs": row_data,
+        "inputs": row_df.iloc[0].to_dict(),
     }
 
 
@@ -131,68 +273,54 @@ if __name__ == "__main__":
     OUT_DIR = "outputs"
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    frames = []
-    for name in SKIN_FILES:
-        if not os.path.exists(name):
-            continue
-        df = pd.read_csv(name, sep=None, engine="python", encoding="utf-8-sig")
-        df.columns = df.columns.str.strip()
-        frames.append(df)
-
-    common_cols = list(frames[0].columns)
-    for df in frames[1:]:
-        common_cols = [c for c in common_cols if c in df.columns]
-
-    data = pd.concat([df[common_cols] for df in frames], ignore_index=True)
-    missing_before = int(
-        data.drop(columns=[c for c in ["Number", "Image_ID"] if c in data.columns])
-        .apply(pd.to_numeric, errors="coerce")
-        .isna()
-        .sum()
-        .sum()
-    )
-    data = data.dropna(subset=["Image_ID"])
-    data["Skin_Type"] = data["Image_ID"].astype(str).str.split("_").str[0].str.strip().str.lower()
-    data = data[data["Skin_Type"].isin(["dry", "normal", "oily"])]
-
-    feature_cols = BUNDLE["feature_cols"]
-    X = data[feature_cols].apply(pd.to_numeric, errors="coerce")
-    y = data["Skin_Type"]
-    X = X.fillna(X.median())
+    X, y, medians, missing_before = load_dataset()
     class_names = sorted(y.unique())
 
     X_trainval, X_test, y_trainval, y_test = train_test_split(
         X, y, test_size=0.15, random_state=RANDOM_STATE, stratify=y
     )
     X_train, X_val, y_train, y_val = train_test_split(
-        X_trainval, y_trainval, test_size=15 / 85,
-        random_state=RANDOM_STATE, stratify=y_trainval
+        X_trainval,
+        y_trainval,
+        test_size=15 / 85,
+        random_state=RANDOM_STATE,
+        stratify=y_trainval,
     )
 
-    knn_grid = [1, 3, 5, 7, 9, 11, 15]
-    svm_grid = [(C, k) for C in (0.1, 1, 10) for k in ("linear", "rbf")]
+    knn_cfg = (
+        BUNDLE["best_knn"]["top_features"],
+        BUNDLE["best_knn"]["n_neighbors"],
+        BUNDLE["best_knn"]["weights"],
+        BUNDLE["best_knn"]["p"],
+    )
+    svm_cfg = (
+        BUNDLE["best_svm"]["top_features"],
+        BUNDLE["best_svm"]["C"],
+        BUNDLE["best_svm"]["kernel"],
+        BUNDLE["best_svm"]["gamma"],
+    )
 
-    knn_val_raw = {
-        k: accuracy_score(y_val, _make_knn(k).fit(X_train, y_train).predict(X_val)) * 100
-        for k in knn_grid
-    }
-    svm_val_raw = {
-        (c, kn): accuracy_score(y_val, _make_svm(c, kn).fit(X_train, y_train).predict(X_val)) * 100
-        for (c, kn) in svm_grid
-    }
-
-    best_k = BUNDLE["best_k"]
-    best_svm = (BUNDLE["best_svm"]["C"], BUNDLE["best_svm"]["kernel"])
+    knn_val_acc = accuracy_score(y_val, BUNDLE["knn_model"].predict(X_val)) * 100
+    svm_val_acc = accuracy_score(y_val, BUNDLE["svm_model"].predict(X_val)) * 100
 
     print("=" * 60)
-    print(f" Total samples: {len(X)} | Features count: {len(feature_cols)} | Missing values before imputation: {missing_before}")
+    print(
+        f" Total samples: {len(X)} | Total features: {len(FEATURE_COLS)} "
+        f"| Missing values before imputation: {missing_before}"
+    )
     print(" Class distribution:", y.value_counts().to_dict())
     print("=" * 60)
     print(f"Train: {len(X_train)} | Validation: {len(X_val)} | Test: {len(X_test)}")
     print("=" * 60)
-    print("Validation accuracy (KNN):", {k: round(v, 2) for k, v in knn_val_raw.items()})
-    print("Validation accuracy (SVM):", {f"C={c},{kn}": round(v, 2) for (c, kn), v in svm_val_raw.items()})
-    print(f"-> Selected KNN: k={best_k} | Selected SVM: C={best_svm[0]}, kernel={best_svm[1]}")
+    print(
+        f"-> Selected KNN: top_features={knn_cfg[0]}, k={knn_cfg[1]}, "
+        f"weights={knn_cfg[2]}, p={knn_cfg[3]}"
+    )
+    print(
+        f"-> Selected SVM: top_features={svm_cfg[0]}, C={svm_cfg[1]}, "
+        f"kernel={svm_cfg[2]}, gamma={svm_cfg[3]}"
+    )
+    print("-> Top informative features kept for SVM:", BUNDLE["selected_svm_features"])
     print("=" * 60)
 
     results = {}
@@ -206,9 +334,10 @@ if __name__ == "__main__":
         print(classification_report(y_test, preds, labels=class_names, zero_division=0))
         print("=" * 60)
 
-    cv_knn = cross_val_score(_make_knn(best_k), X, y, cv=5)
-    cv_svm = cross_val_score(_make_svm(*best_svm), X, y, cv=5)
-    print("5-Fold Cross-Validation Accuracy (mean +/- std):")
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    cv_knn = cross_val_score(_make_knn(*knn_cfg), X, y, cv=cv)
+    cv_svm = cross_val_score(_make_svm(*svm_cfg), X, y, cv=cv)
+    print("5-Fold Stratified CV Accuracy (mean +/- std):")
     print(f"  KNN: {cv_knn.mean() * 100:.2f}% +/- {cv_knn.std() * 100:.2f}")
     print(f"  SVM: {cv_svm.mean() * 100:.2f}% +/- {cv_svm.std() * 100:.2f}")
     print("=" * 60)
@@ -225,12 +354,25 @@ if __name__ == "__main__":
             if frac < 1.0:
                 n_sub = max(n_classes, int(np.floor(len(X_train) * frac)))
                 Xs, _, ys, _ = train_test_split(
-                    X_train, y_train, train_size=n_sub, random_state=RANDOM_STATE + r, stratify=y_train
+                    X_train,
+                    y_train,
+                    train_size=n_sub,
+                    random_state=RANDOM_STATE + r,
+                    stratify=y_train,
                 )
             else:
                 Xs, ys = X_train, y_train
-            accs_k.append(accuracy_score(y_test, _make_knn(best_k).fit(Xs, ys).predict(X_test)) * 100)
-            accs_s.append(accuracy_score(y_test, _make_svm(*best_svm).fit(Xs, ys).predict(X_test)) * 100)
+            k_eff = max(1, min(knn_cfg[1], len(Xs)))
+            accs_k.append(
+                accuracy_score(
+                    y_test,
+                    _make_knn(knn_cfg[0], k_eff, knn_cfg[2], knn_cfg[3]).fit(Xs, ys).predict(X_test),
+                )
+                * 100
+            )
+            accs_s.append(
+                accuracy_score(y_test, _make_svm(*svm_cfg).fit(Xs, ys).predict(X_test)) * 100
+            )
         lc["KNN"].append(np.mean(accs_k))
         lc["SVM"].append(np.mean(accs_s))
         n = max(n_classes, int(np.floor(len(X_train) * frac))) if frac < 1.0 else len(X_train)
@@ -246,7 +388,7 @@ if __name__ == "__main__":
         for r in range(reps):
             rng = np.random.RandomState(RANDOM_STATE + r)
             noise = rng.normal(0, 1, X_test.shape) * feat_std * lvl
-            X_noisy = pd.DataFrame(X_test.values + noise, columns=feature_cols)
+            X_noisy = pd.DataFrame(X_test.values + noise, columns=FEATURE_COLS)
             accs_k.append(accuracy_score(y_test, BUNDLE["knn_model"].predict(X_noisy)) * 100)
             accs_s.append(accuracy_score(y_test, BUNDLE["svm_model"].predict(X_noisy)) * 100)
         nz["KNN"].append(np.mean(accs_k))
@@ -263,8 +405,17 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     for ax, name in zip(axes, ("KNN", "SVM")):
         cm = confusion_matrix(y_test, results[name]["preds"], labels=class_names)
-        sns.heatmap(cm, annot=True, fmt="d", cmap=soft_pink, cbar=False, linewidths=0.5,
-                    xticklabels=class_names, yticklabels=class_names, ax=ax)
+        sns.heatmap(
+            cm,
+            annot=True,
+            fmt="d",
+            cmap=soft_pink,
+            cbar=False,
+            linewidths=0.5,
+            xticklabels=class_names,
+            yticklabels=class_names,
+            ax=ax,
+        )
         ax.set_title(f"{name} Confusion Matrix", fontsize=13)
         ax.set_xlabel("Predicted Labels")
         ax.set_ylabel("True Labels")
@@ -274,8 +425,8 @@ if __name__ == "__main__":
         plt.show()
 
     labels = ["Validation", "Test", "5-Fold CV"]
-    knn_vals = [knn_val_raw[best_k], results["KNN"]["acc"], cv_knn.mean() * 100]
-    svm_vals = [svm_val_raw[best_svm], results["SVM"]["acc"], cv_svm.mean() * 100]
+    knn_vals = [knn_val_acc, results["KNN"]["acc"], cv_knn.mean() * 100]
+    svm_vals = [svm_val_acc, results["SVM"]["acc"], cv_svm.mean() * 100]
     x = np.arange(len(labels))
     w = 0.35
     plt.figure(figsize=(8, 5))
@@ -283,8 +434,13 @@ if __name__ == "__main__":
     b2 = plt.bar(x + w / 2, svm_vals, w, label="SVM", color=PURPLE)
     for bars in (b1, b2):
         for b in bars:
-            plt.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5,
-                     f"{b.get_height():.2f}%", ha="center", fontsize=9)
+            plt.text(
+                b.get_x() + b.get_width() / 2,
+                b.get_height() + 1.5,
+                f"{b.get_height():.2f}%",
+                ha="center",
+                fontsize=9,
+            )
     plt.xticks(x, labels)
     plt.ylim(0, 115)
     plt.ylabel("Accuracy (%)")
